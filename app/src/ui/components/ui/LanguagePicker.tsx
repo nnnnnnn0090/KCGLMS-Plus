@@ -4,7 +4,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { APP_LANGUAGES, APP_LANGUAGE_LABELS, useI18n } from '../../../i18n';
-import type { AppLanguage } from '../../../i18n/messages';
+import type { AppLanguage } from '../../../domain/i18n/messages';
 
 const LANG_PICKER_EXIT_MS = 360;
 

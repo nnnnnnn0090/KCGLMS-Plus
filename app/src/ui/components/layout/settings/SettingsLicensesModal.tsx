@@ -48,12 +48,6 @@ const LIBRARY_LICENSES: ThirdPartyLicense[] = [
     url: 'https://github.com/facebook/react/blob/v19.2.5/LICENSE',
   },
   {
-    name: 'Motion Icons React',
-    license: 'MIT',
-    copyright: 'Copyright (c) 2025 Gravityy',
-    url: 'https://github.com/Garvit1000/motion-icons/blob/main/LICENSE',
-  },
-  {
     name: 'Lucide',
     license: 'ISC (some icons: MIT)',
     copyright: 'Copyright (c) 2026 Lucide Icons and Contributors',

@@ -1,4 +1,4 @@
-/** DOM ID / class 凍結値（§4.4.4 / §10.1）。 */
+/** オーバーレイが使う DOM の ID とクラス名。CSS や早期スクリプトと揃える必要があるので勝手に変えない。 */
 
 export const PORTAL_DOM = {
   bootCover: 'kcg-portal-boot-cover' /* 起動フラッシュ防止＋オーバーレイ下の固定背景 */,

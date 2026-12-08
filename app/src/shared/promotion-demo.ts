@@ -1,5 +1,4 @@
-import type { DuePayload } from '../ui/calendar';
-import type { CalEvent } from '../ui/calendar/types';
+import type { CalEvent, DuePayload } from '../domain/calendar';
 import { addDaysIso, toIsoLocal } from '../lib/date';
 import type { NewsListItem } from './types';
 

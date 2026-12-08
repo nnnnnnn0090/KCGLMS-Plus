@@ -6,8 +6,8 @@ import { useEffect, useRef } from 'react';
 import {
   EXTENSION_AUTHOR_CREDIT_TEXT,
   EXTENSION_AUTHOR_PROFILE_URL,
-  PORTAL_DOM,
-} from '../../../shared/constants';
+} from '../../../contract/origins';
+import { PORTAL_DOM } from '../../../contract/dom';
 import { useI18n } from '../../../i18n';
 
 /** ポータル用フッターが無いとき、ホストの `.footer` 文言を載せる */

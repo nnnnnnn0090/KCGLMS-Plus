@@ -1,4 +1,4 @@
-/** Origin / URL / content script matches 凍結値。 */
+/** 対象サイトの origin・URL と、content script の matches。manifest と実行時の判定で同じ値を使う。 */
 
 import { isPortalDistributionBuild } from './distribution-build';
 

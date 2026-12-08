@@ -1,15 +1,15 @@
 import { openPortalHome } from '../support/flow-helpers';
-import {
-  ensureKingLmsCalendarPage,
-  postKingLmsAssignmentDue,
-} from '../support/king-lms-helpers';
+import { ensureKingLmsCalendarPage, postKingLmsAssignmentDue } from '../support/king-lms-helpers';
 import { readExtensionStorage, SK } from '../support/storage-helpers';
 import { expect, test, skipUnlessRealServerReady } from '../support/test-fixtures';
 
 test.describe('FL-06 assignment sync', () => {
   skipUnlessRealServerReady();
 
-  test('refresh assignments → storage + toast + hash cleared', async ({ extensionHandle, worker }) => {
+  test('refresh assignments → storage + toast + hash cleared', async ({
+    extensionHandle,
+    worker,
+  }) => {
     test.setTimeout(180_000);
     const { page } = await openPortalHome(extensionHandle.context, { skipOnboarding: true });
     await expect(page.locator('#p-assignment-refresh-btn')).toBeVisible({ timeout: 30_000 });

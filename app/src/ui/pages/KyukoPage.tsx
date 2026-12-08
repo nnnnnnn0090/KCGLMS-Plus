@@ -307,7 +307,7 @@ export function KyukoPage() {
         <aside className="p-news-aside" aria-label={t.kyukoPage.filterAria}>
           <h2 className="p-news-filter-page-title">{t.newsPage.filterTitle}</h2>
           <div className="p-news-mat">
-            <label className="p-settings-row tw-m-0 tw-cursor-pointer tw-py-[.35rem]">
+            <label className="p-settings-row p-kyuko-rishu-row">
               <input
                 type="checkbox"
                 disabled={!rishuReady}

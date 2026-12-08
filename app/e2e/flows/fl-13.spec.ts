@@ -6,7 +6,10 @@ import { expect, test, skipUnlessRealServerReady } from '../support/test-fixture
 test.describe('FL-13 extension update', () => {
   skipUnlessRealServerReady();
 
-  test('version bump → update toast + extensionVersionSeen', async ({ extensionHandle, worker }) => {
+  test('version bump → update toast + extensionVersionSeen', async ({
+    extensionHandle,
+    worker,
+  }) => {
     test.setTimeout(180_000);
     await seedOnboardingDone(worker);
     await writeExtensionStorage(worker, { [SK.extensionVersionSeen]: '6.2.5' });

@@ -1,23 +1,38 @@
-import { APP_LANGUAGES, DEFAULT_LANGUAGE, type AppLanguage } from './messages';
+import { APP_LANGUAGES, DEFAULT_LANGUAGE, type AppLanguage } from './languages';
 
-/** 初回インストール時: ブラウザ言語から UI 言語を推定（F-022） */
+/** 前方一致で判定する言語タグ。上から順に見る（繁体字は zh より先に完全一致で拾う）。 */
+const LANGUAGE_TAG_PREFIXES: ReadonlyArray<readonly [string, AppLanguage]> = [
+  ['ja', 'ja'],
+  ['en', 'en'],
+  ['zh', 'zh'],
+  ['ko', 'ko'],
+  ['vi', 'vi'],
+  ['ne', 'ne'],
+  ['id', 'id'],
+  ['th', 'th'],
+];
+
+const TRADITIONAL_CHINESE_TAGS = new Set(['zh-tw', 'zh-hk', 'zh-hant']);
+
+function languageForTag(raw: unknown): AppLanguage | null {
+  const tag = String(raw ?? '')
+    .trim()
+    .toLowerCase();
+  if (!tag) return null;
+  if (TRADITIONAL_CHINESE_TAGS.has(tag)) return 'zh_TW';
+  for (const [prefix, language] of LANGUAGE_TAG_PREFIXES) {
+    if (tag.startsWith(prefix)) return language;
+  }
+  return null;
+}
+
+/** 初回インストール時: ブラウザの言語から UI の言語を推定する */
 export function detectDefaultLanguage(): AppLanguage {
   try {
     const langs = navigator.languages?.length ? navigator.languages : [navigator.language];
     for (const raw of langs) {
-      const tag = String(raw ?? '')
-        .trim()
-        .toLowerCase();
-      if (!tag) continue;
-      if (tag.startsWith('ja')) return 'ja';
-      if (tag.startsWith('en')) return 'en';
-      if (tag === 'zh-tw' || tag === 'zh-hk' || tag === 'zh-hant') return 'zh_TW';
-      if (tag.startsWith('zh')) return 'zh';
-      if (tag.startsWith('ko')) return 'ko';
-      if (tag.startsWith('vi')) return 'vi';
-      if (tag.startsWith('ne')) return 'ne';
-      if (tag.startsWith('id')) return 'id';
-      if (tag.startsWith('th')) return 'th';
+      const language = languageForTag(raw);
+      if (language) return language;
     }
   } catch {
     /* ignore */
@@ -25,7 +40,7 @@ export function detectDefaultLanguage(): AppLanguage {
   return DEFAULT_LANGUAGE;
 }
 
-/** `document.documentElement.lang` 用の BCP 47 タグ（F-022） */
+/** `document.documentElement.lang` に入れる BCP 47 タグ */
 export function documentElementLangForLanguage(language: AppLanguage): string {
   return language === 'zh_TW' ? 'zh-Hant' : language.replace('_', '-');
 }

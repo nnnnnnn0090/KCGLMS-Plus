@@ -1,5 +1,5 @@
 /**
- * MAIN ワールド用 postMessage バス（§10.2）。
+ * MAIN ワールド用の postMessage バス。
  */
 
 import { FETCH_HOOK, KING_LMS_HOOK } from '../../contract/messages';

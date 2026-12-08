@@ -4,7 +4,7 @@
  */
 
 import { lazy, Suspense } from 'react';
-import { PAGE } from '../../shared/constants';
+import { PAGE } from '../../contract/storage-keys';
 import type { PortalAppRoute } from './types';
 import { isHome2MailRoute } from './types';
 import type { Settings } from '../../context/settings';

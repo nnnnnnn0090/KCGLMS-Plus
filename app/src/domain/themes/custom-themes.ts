@@ -81,6 +81,45 @@ export function editableTokens(tokens: ThemeTokens): EditableThemeTokens {
   return result;
 }
 
+function stringOr(value: unknown, fallback: string): string {
+  return typeof value === 'string' ? value : fallback;
+}
+
+function parseBaseTheme(value: unknown): string {
+  return typeof value === 'string' && THEMES[value] ? value : DEFAULT_THEME;
+}
+
+function parseThemeName(value: unknown): string {
+  return typeof value === 'string' && value.trim() ? value.trim().slice(0, 50) : 'Custom theme';
+}
+
+/** 安全でない値や欠けた値は、元にしたテーマの値で埋める */
+function parseEditableTokens(raw: unknown, baseTheme: string): EditableThemeTokens {
+  const base = THEMES[baseTheme];
+  const source = (raw && typeof raw === 'object' ? raw : {}) as Partial<EditableThemeTokens>;
+  const tokens = {} as EditableThemeTokens;
+  for (const key of THEME_TOKEN_KEYS) {
+    const value = source[key];
+    tokens[key] = isSafeThemeValue(value) ? value.trim() : base[key];
+  }
+  return tokens;
+}
+
+function parseCustomThemeEntry(candidate: unknown, id: string): CustomTheme {
+  const item = candidate as Partial<CustomTheme>;
+  const baseTheme = parseBaseTheme(item.baseTheme);
+  const now = new Date().toISOString();
+  return {
+    schemaVersion: CUSTOM_THEME_SCHEMA_VERSION,
+    id,
+    name: parseThemeName(item.name),
+    tokens: parseEditableTokens(item.tokens, baseTheme),
+    baseTheme,
+    createdAt: stringOr(item.createdAt, now),
+    updatedAt: stringOr(item.updatedAt, now),
+  };
+}
+
 export function parseCustomThemeCollection(raw: unknown): StoredCustomThemeCollection {
   if (!raw || typeof raw !== 'object') return EMPTY_CUSTOM_THEMES;
   const input = raw as { schemaVersion?: unknown; themes?: unknown };
@@ -91,31 +130,9 @@ export function parseCustomThemeCollection(raw: unknown): StoredCustomThemeColle
   const seen = new Set<string>();
   for (const candidate of input.themes) {
     if (!candidate || typeof candidate !== 'object') continue;
-    const item = candidate as Partial<CustomTheme>;
-    const id = safeId(item.id);
+    const id = safeId((candidate as Partial<CustomTheme>).id);
     if (!id || seen.has(id)) continue;
-    const baseTheme =
-      typeof item.baseTheme === 'string' && THEMES[item.baseTheme] ? item.baseTheme : DEFAULT_THEME;
-    const base = THEMES[baseTheme];
-    const source = item.tokens && typeof item.tokens === 'object' ? item.tokens : {};
-    const tokens = {} as EditableThemeTokens;
-    for (const key of THEME_TOKEN_KEYS) {
-      const value = (source as Partial<EditableThemeTokens>)[key];
-      tokens[key] = isSafeThemeValue(value) ? value.trim() : base[key];
-    }
-    const now = new Date().toISOString();
-    themes.push({
-      schemaVersion: CUSTOM_THEME_SCHEMA_VERSION,
-      id,
-      name:
-        typeof item.name === 'string' && item.name.trim()
-          ? item.name.trim().slice(0, 50)
-          : 'Custom theme',
-      tokens,
-      baseTheme,
-      createdAt: typeof item.createdAt === 'string' ? item.createdAt : now,
-      updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : now,
-    });
+    themes.push(parseCustomThemeEntry(candidate, id));
     seen.add(id);
   }
   return { schemaVersion: CUSTOM_THEME_SCHEMA_VERSION, themes };
@@ -154,27 +171,38 @@ export function createCustomTheme(
 
 type Rgb = { r: number; g: number; b: number; a: number };
 
-export function parseColor(value: string): Rgb | null {
-  const hex = value.trim().match(/^#([\da-f]{3,8})$/i)?.[1];
-  if (hex) {
-    const expanded =
-      hex.length === 3 || hex.length === 4 ? [...hex].map((c) => c + c).join('') : hex;
-    if (expanded.length !== 6 && expanded.length !== 8) return null;
-    return {
-      r: parseInt(expanded.slice(0, 2), 16),
-      g: parseInt(expanded.slice(2, 4), 16),
-      b: parseInt(expanded.slice(4, 6), 16),
-      a: expanded.length === 8 ? parseInt(expanded.slice(6, 8), 16) / 255 : 1,
-    };
-  }
-  const rgb = value.trim().match(/^rgba?\((.+)\)$/i)?.[1];
+function parseHexColor(value: string): Rgb | null | undefined {
+  const hex = value.match(/^#([\da-f]{3,8})$/i)?.[1];
+  if (!hex) return undefined;
+  const expanded = hex.length === 3 || hex.length === 4 ? [...hex].map((c) => c + c).join('') : hex;
+  if (expanded.length !== 6 && expanded.length !== 8) return null;
+  return {
+    r: parseInt(expanded.slice(0, 2), 16),
+    g: parseInt(expanded.slice(2, 4), 16),
+    b: parseInt(expanded.slice(4, 6), 16),
+    a: expanded.length === 8 ? parseInt(expanded.slice(6, 8), 16) / 255 : 1,
+  };
+}
+
+function isValidRgbParts(parts: number[]): boolean {
+  if (parts.length < 3 || parts.some((part) => !Number.isFinite(part))) return false;
+  if (parts.slice(0, 3).some((part) => part < 0 || part > 255)) return false;
+  return parts.length <= 3 || (parts[3] >= 0 && parts[3] <= 1);
+}
+
+function parseRgbColor(value: string): Rgb | null {
+  const rgb = value.match(/^rgba?\((.+)\)$/i)?.[1];
   if (!rgb) return null;
   const parts = rgb
     .split(/[\s,/]+/)
     .filter(Boolean)
     .map(Number);
-  if (parts.length < 3 || parts.some((part) => !Number.isFinite(part))) return null;
-  if (parts.slice(0, 3).some((part) => part < 0 || part > 255)) return null;
-  if (parts.length > 3 && (parts[3] < 0 || parts[3] > 1)) return null;
+  if (!isValidRgbParts(parts)) return null;
   return { r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1 };
+}
+
+export function parseColor(value: string): Rgb | null {
+  const trimmed = value.trim();
+  const hex = parseHexColor(trimmed);
+  return hex === undefined ? parseRgbColor(trimmed) : hex;
 }

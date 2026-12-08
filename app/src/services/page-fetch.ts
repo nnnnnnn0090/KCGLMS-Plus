@@ -1,5 +1,5 @@
 /**
- * オーバーレイから MAIN ワールドの pageFetch ブリッジへ再取得を依頼する（F-005）。
+ * オーバーレイから MAIN ワールドの pageFetch ブリッジへ再取得を依頼する。
  */
 
 import { postPageFetchRequest } from '../platform/messaging/page-bus';

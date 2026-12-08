@@ -3,7 +3,7 @@
  * シラバス URL と King LMS コース URL の対応付けを行います。
  */
 
-import { PORTAL_ORIGIN } from '../../shared/constants';
+import { PORTAL_ORIGIN } from '../../contract/origins';
 
 const SYLLABUS_BASE = `${PORTAL_ORIGIN}/Gakusei/web/Syllabus/WebSyllabusSansho/UI/WSL_SyllabusSansho.aspx`;
 

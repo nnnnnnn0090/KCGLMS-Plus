@@ -2,7 +2,7 @@
  * King LMS ページ種別の判定（ログイン誘導・コース・カレンダー等）と、同期後のポータル URL へのハッシュ付与です。
  */
 
-import { KING_LMS_HOSTNAME } from '../../shared/constants';
+import { KING_LMS_HOSTNAME } from '../../contract/origins';
 import { isKingLmsSamlLoginUrl } from '../../shared/king-lms-url';
 
 export function isSamlLoginPage(): boolean {

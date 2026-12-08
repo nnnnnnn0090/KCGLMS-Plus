@@ -4,10 +4,10 @@
  */
 
 import { useEffect } from 'react';
-import { SK } from '../shared/constants';
+import { SK } from '../contract/storage-keys';
 import storage from '../lib/storage';
 import { pageFetch, urls } from '../lib/api';
-import type { DuePayload } from '../ui/calendar';
+import type { DuePayload } from '../domain/calendar';
 import { migrateLocalCustomLinks, refreshPortalUserLinks } from '../services/user-html-link';
 import { parseShortcutLayout, saveShortcutLayout } from '../services/shortcut-layout';
 

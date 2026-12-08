@@ -1,5 +1,5 @@
 /**
- * isolated ワールド用 postMessage バス（§10.2）。
+ * isolated ワールド用の postMessage バス。
  */
 
 import { FETCH_HOOK } from '../../contract/messages';

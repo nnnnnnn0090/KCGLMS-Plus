@@ -4,7 +4,7 @@
  */
 
 import { devWarn } from '../../lib/debug';
-import { FETCH_HOOK } from '../../shared/constants';
+import { FETCH_HOOK } from '../../contract/messages';
 import { dispatch, replayAllSentMessages } from './portal-hook-dispatch';
 import { shouldHook } from './portal-hook-paths';
 import { captureHeaders } from './portal-header-cache';

@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { SK } from '../../../../contract/storage-keys';
+import { PORTAL_SYNC_BACKUPS_KEY, SK } from '../../../../contract/storage-keys';
+import { reportFailure } from '../../../../lib/report-failure';
 import storage from '../../../../lib/storage';
 import {
   listPortalSyncBackups,
   PORTAL_SYNC_BACKUP_LIMIT,
-  PORTAL_SYNC_BACKUPS_KEY,
   restorePortalSyncBackup,
   type PortalSyncBackup,
 } from '../../../../services/portal-settings-sync';
-import type { RunTask, SyncCopy } from './SettingsMyLinksSyncSection';
+import type { RunTask, SyncCopy } from './sync-status-view';
 
 function countItems(value: unknown, field: 'events' | 'themes'): number {
   if (!value || typeof value !== 'object') return 0;
@@ -41,7 +41,7 @@ export function SettingsSyncBackups({
   const refresh = useCallback(() => {
     void listPortalSyncBackups()
       .then(setBackups)
-      .catch(() => undefined);
+      .catch((error: unknown) => reportFailure('sync', 'list backups', error));
   }, []);
 
   useEffect(() => {

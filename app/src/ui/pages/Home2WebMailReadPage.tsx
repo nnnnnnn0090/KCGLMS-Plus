@@ -7,6 +7,7 @@ import {
   home2MailDateTimeIso,
 } from '../../lib/format-home2-mail-date';
 import { useI18n } from '../../i18n';
+import { navBtnDisabled, nativeSubmitClick } from './home2-mail-native';
 
 interface Home2ReadSnap {
   subject: string;
@@ -19,16 +20,6 @@ interface Home2ReadSnap {
     forward: boolean;
     binSave: boolean;
   };
-}
-
-function navBtnDisabled(id: string): boolean {
-  const el = document.getElementById(id);
-  return !(el instanceof HTMLInputElement) || el.disabled;
-}
-
-function nativeSubmitClick(id: string): void {
-  const el = document.getElementById(id);
-  if (el instanceof HTMLInputElement) el.click();
 }
 
 function parseReadmailFromDom(): Home2ReadSnap {

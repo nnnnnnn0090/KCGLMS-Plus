@@ -21,7 +21,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type WheelEvent as ReactWheelEvent,
 } from 'react';
-import type { I18nMessages } from '../../../../i18n/messages';
+import type { I18nMessages } from '../../../../domain/i18n/messages';
 import {
   blockersAround,
   flightDurationMs,

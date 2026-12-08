@@ -1,5 +1,5 @@
 /**
- * Home2 Web メールルート判定（F-034〜F-039）。
+ * Home2 Web メールの URL から、どの画面かを判定する。
  */
 
 import { HOME2_HOSTNAME } from '../../contract/origins';

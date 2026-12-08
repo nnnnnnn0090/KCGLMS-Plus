@@ -3,28 +3,15 @@
  */
 
 import { isoToMonthRef, calEventDayIso } from '../../lib/date';
-import { KING_LMS_ORIGIN } from '../../shared/constants';
-import type { CalEvent } from './types';
-import { localeForLanguage, messagesForLanguage, type AppLanguage } from '../../i18n/messages';
+import { KING_LMS_ORIGIN } from '../../contract/origins';
+import type { CalEvent, DueItem } from '../../domain/calendar';
+import {
+  localeForLanguage,
+  messagesForLanguage,
+  type AppLanguage,
+} from '../../domain/i18n/messages';
 
-// ─── 型 ───────────────────────────────────────────────────────────────────
-
-export interface DueItem {
-  /** コース ID（数値または文字列）。URL 組み立てに使用 */
-  courseId?: string | number;
-  courseName?: string;
-  title?: string;
-  dueDate?: string;
-  /** calendarItems.itemSourceId（同一課題のマージに使用） */
-  sourceId?: string;
-  /** gradebook user status から取得。true=提出済み, false=未提出 */
-  submitted?: boolean;
-}
-
-export interface DuePayload {
-  items: DueItem[];
-  capturedAt: number;
-}
+export type { DueItem, DuePayload } from '../../domain/calendar';
 
 /** 課題カレンダーの描画オプション（授業カレンダー用のコース一覧は使わない） */
 export const assignmentViewMeta = {
@@ -152,8 +139,36 @@ export function formatDueLabel(iso: string, language: AppLanguage = 'ja'): strin
   }
 }
 
+const MINUTE_MS = 60_000;
+const HOUR_MS = 3_600_000;
+const DAY_MS = 86_400_000;
+
+type CalendarText = ReturnType<typeof messagesForLanguage>['calendar'];
+
+/** 締切を過ぎた時間を、日・時間・分のうち一番大きい単位で表す */
+function formatOverdue(overMs: number, text: CalendarText): string {
+  const days = Math.floor(overMs / DAY_MS);
+  if (days >= 1) return text.overdueDays(days);
+  const hours = Math.floor(overMs / HOUR_MS);
+  if (hours >= 1) return text.overdueHours(hours);
+  const mins = Math.floor(overMs / MINUTE_MS);
+  if (mins >= 1) return text.overdueMinutes(mins);
+  return text.overdue;
+}
+
+/** 残り時間を「日と時間」で表す。どちらも 0 のときだけ分を出す */
+function remainingParts(ms: number, text: CalendarText): string[] {
+  const days = Math.floor(ms / DAY_MS);
+  const hours = Math.floor((ms - days * DAY_MS) / HOUR_MS);
+  const mins = Math.floor((ms - days * DAY_MS - hours * HOUR_MS) / MINUTE_MS);
+  if (days || hours) {
+    return [days ? text.days(days) : '', hours ? text.hours(hours) : ''].filter(Boolean);
+  }
+  return mins ? [text.minutes(mins)] : [];
+}
+
 /**
- * 課題ツールチップ用: 締切まで（または超過後）の残り時間を日本語で返す。
+ * 課題ツールチップ用: 締切まで（または超過後）の残り時間を返す。
  */
 export function formatRemainingUntilDue(
   iso: string,
@@ -163,27 +178,10 @@ export function formatRemainingUntilDue(
   const text = messagesForLanguage(language).calendar;
   const dueMs = Date.parse(iso);
   if (Number.isNaN(dueMs)) return null;
-  let ms = dueMs - nowMs;
-  if (ms <= 0) {
-    const over = -ms;
-    const days = Math.floor(over / 86400000);
-    if (days >= 1) return text.overdueDays(days);
-    const hours = Math.floor(over / 3600000);
-    if (hours >= 1) return text.overdueHours(hours);
-    const mins = Math.floor(over / 60000);
-    if (mins >= 1) return text.overdueMinutes(mins);
-    return text.overdue;
-  }
-  const days = Math.floor(ms / 86400000);
-  ms -= days * 86400000;
-  const hours = Math.floor(ms / 3600000);
-  ms -= hours * 3600000;
-  const mins = Math.floor(ms / 60000);
-  const parts: string[] = [];
-  if (days) parts.push(text.days(days));
-  if (hours) parts.push(text.hours(hours));
-  if (!days && !hours && mins) parts.push(text.minutes(mins));
-  if (!days && !hours && !mins) return text.dueSoon;
+  const ms = dueMs - nowMs;
+  if (ms <= 0) return formatOverdue(-ms, text);
+  const parts = remainingParts(ms, text);
+  if (parts.length === 0) return text.dueSoon;
   return text.remaining(parts.join(language === 'en' ? ' ' : ''));
 }
 

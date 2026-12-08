@@ -1,4 +1,4 @@
-/** Cplan スナップショット読取（F-040）。ホスト DOM から現在ページ状態を抽出する。 */
+/** Cplan のページ DOM から、いまのページの状態を読み取る。 */
 
 import type { CplanAttendanceSnapshot, CplanLink, CplanRoute, CplanSnapshot } from './types';
 
@@ -88,71 +88,106 @@ function readCategoryLinks(): CplanLink[] {
   });
 }
 
-function detectCulture(route: CplanRoute, links: CplanLink[]): 'ja' | 'en' {
+type CplanCulture = 'ja' | 'en';
+
+function cultureFromMenuLabels(links: CplanLink[]): CplanCulture | null {
   const menuLabels = links.map((link) => link.label).filter(Boolean);
-  if (menuLabels.length > 0) {
-    return menuLabels.every((label) => ASCII_MENU_LABEL.test(label)) ? 'en' : 'ja';
-  }
+  if (menuLabels.length === 0) return null;
+  return menuLabels.every((label) => ASCII_MENU_LABEL.test(label)) ? 'en' : 'ja';
+}
 
+function cultureFromQuery(): CplanCulture | null {
   const requested = new URL(location.href).searchParams.get('culture')?.toLowerCase();
-  if (requested === 'ja' || requested === 'en') return requested;
+  return requested === 'ja' || requested === 'en' ? requested : null;
+}
 
+function cultureFromDocumentLanguage(): CplanCulture | null {
   const documentLanguage = normalizeText(
     document.documentElement.lang || document.body?.lang,
   ).toLowerCase();
   if (documentLanguage === 'ja' || documentLanguage.startsWith('ja-')) return 'ja';
   if (documentLanguage === 'en' || documentLanguage.startsWith('en-')) return 'en';
+  return null;
+}
 
-  if (route === 'attendance') {
-    const attendanceUiText = [
+function joinedText(values: Array<string | null | undefined>, dropEmpty: boolean): string {
+  const normalized = values.map(normalizeText);
+  return (dropEmpty ? normalized.filter(Boolean) : normalized).join(' ');
+}
+
+function cultureFromAttendancePage(): CplanCulture | null {
+  const attendanceUiText = joinedText(
+    [
       document.getElementById('ucMainHeader_hdrMenuV2_lblTitle')?.textContent,
       document.getElementById('ucMainHeader_hdrMenuV2_lbtnLogout')?.textContent,
       document.getElementById('lblOnetimeMessage')?.textContent,
       (document.getElementById('btnUpdate') as HTMLInputElement | null)?.value,
-    ]
-      .map(normalizeText)
-      .filter(Boolean)
-      .join(' ');
-    if (attendanceUiText && ASCII_MENU_LABEL.test(attendanceUiText)) return 'en';
-    if (JAPANESE_CPLAN_TEXT.test(attendanceUiText)) return 'ja';
-  }
+    ],
+    true,
+  );
+  if (attendanceUiText && ASCII_MENU_LABEL.test(attendanceUiText)) return 'en';
+  if (JAPANESE_CPLAN_TEXT.test(attendanceUiText)) return 'ja';
+  return null;
+}
 
-  if (route === 'login') {
-    const loginText = [
+function cultureFromLoginPage(): CplanCulture | null {
+  const loginText = joinedText(
+    [
       document.querySelector('label[for="txtUserID"]')?.textContent,
       document.querySelector('label[for="txtPassword"]')?.textContent,
       document.getElementById('btnLogin2')?.textContent,
       document.querySelector('form')?.textContent,
-    ]
-      .map(normalizeText)
-      .join(' ');
-    if (ENGLISH_CPLAN_TEXT.test(loginText)) return 'en';
-    if (JAPANESE_CPLAN_TEXT.test(loginText)) return 'ja';
-  }
+    ],
+    false,
+  );
+  if (ENGLISH_CPLAN_TEXT.test(loginText)) return 'en';
+  if (JAPANESE_CPLAN_TEXT.test(loginText)) return 'ja';
+  return null;
+}
 
-  return 'ja';
+function cultureFromPageText(route: CplanRoute): CplanCulture | null {
+  if (route === 'attendance') return cultureFromAttendancePage();
+  if (route === 'login') return cultureFromLoginPage();
+  return null;
+}
+
+/** メニューの文字、URL の指定、文書の言語、画面の文言の順に見て、Cplan の表示言語を決める */
+function detectCulture(route: CplanRoute, links: CplanLink[]): CplanCulture {
+  return (
+    cultureFromMenuLabels(links) ??
+    cultureFromQuery() ??
+    cultureFromDocumentLanguage() ??
+    cultureFromPageText(route) ??
+    'ja'
+  );
+}
+
+function textOfFirstElement(...ids: string[]): string {
+  for (const id of ids) {
+    const text = document.getElementById(id)?.textContent;
+    if (text != null) return normalizeText(text);
+  }
+  return '';
+}
+
+function readLinksForRoute(route: CplanRoute): CplanLink[] {
+  if (route === 'main') return readMainLinks();
+  if (route === 'category') return readCategoryLinks();
+  return [];
 }
 
 export function readCplanSnapshot(): CplanSnapshot | null {
   const route = detectRoute();
   if (!route) return null;
-  const title = normalizeText(
-    document.getElementById('hdrMenu_lblTitle')?.textContent ??
-      document.getElementById('ucMainHeader_hdrMenuV2_lblTitle')?.textContent,
-  );
-  const links =
-    route === 'main' ? readMainLinks() : route === 'category' ? readCategoryLinks() : [];
+  const links = readLinksForRoute(route);
   const attendance = route === 'attendance' ? (readAttendance() ?? undefined) : undefined;
   if (route === 'main' && links.length === 0) return null;
   if (route === 'attendance' && !attendance) return null;
   return {
     route,
     culture: detectCulture(route, links),
-    userName: normalizeText(
-      document.getElementById('hdrMenu_lblUserName')?.textContent ??
-        document.getElementById('ucMainHeader_hdrMenuV2_lblUserName')?.textContent,
-    ),
-    title,
+    userName: textOfFirstElement('hdrMenu_lblUserName', 'ucMainHeader_hdrMenuV2_lblUserName'),
+    title: textOfFirstElement('hdrMenu_lblTitle', 'ucMainHeader_hdrMenuV2_lblTitle'),
     announcementHtml: document.getElementById('lblInfo')?.innerHTML ?? '',
     links,
     attendance,

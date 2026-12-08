@@ -1,4 +1,4 @@
-/** King LMS 同期ハッシュ・SAML URL（§4.6.4）。 */
+/** King LMS との同期に使う URL ハッシュと SAML の URL。 */
 
 export const SYNC_HASH = {
   courseDone: 'portal-king-lms-sync-ok',

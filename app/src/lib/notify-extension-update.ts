@@ -7,7 +7,7 @@ import {
   CLIENT_PREVIOUS_VERSION_HEADER,
   EXTENSION_UPDATE_NOTIFY_URL,
   EXTENSION_VERSION_HEADER,
-} from '../shared/constants';
+} from '../contract/origins';
 
 /** 通知失敗はユーザー操作に影響させない */
 export async function notifyExtensionInstallToWeb(currentVersion: string): Promise<void> {

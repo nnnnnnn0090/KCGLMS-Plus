@@ -9,6 +9,28 @@ export function getMailheadForm(): HTMLFormElement | null {
   return el instanceof HTMLFormElement ? el : null;
 }
 
+const BUTTON_INPUT_TYPES = new Set(['submit', 'button', 'reset', 'image']);
+
+/** input 要素が送る値。送らないものは空配列 */
+function inputValues(input: HTMLInputElement, submitter: HTMLInputElement): string[] {
+  const { type } = input;
+  // ボタンは押されたものだけを送る（ASP.NET がどのボタンかを判別するため）
+  if (BUTTON_INPUT_TYPES.has(type)) return input === submitter ? [input.value] : [];
+  if (type === 'checkbox' || type === 'radio') return input.checked ? [input.value || 'on'] : [];
+  if (type === 'file' || input.disabled) return [];
+  return [input.value];
+}
+
+function controlValues(raw: Element, submitter: HTMLInputElement): string[] {
+  if (raw instanceof HTMLInputElement) return inputValues(raw, submitter);
+  if (raw instanceof HTMLSelectElement) {
+    return raw.disabled ? [] : [...raw.selectedOptions].map((opt) => opt.value);
+  }
+  if (raw instanceof HTMLTextAreaElement) return raw.disabled ? [] : [raw.value];
+  return [];
+}
+
+/** ブラウザがフォームを送るときと同じ規則で、POST 本文を組み立てる */
 export function serializeMailheadPost(
   form: HTMLFormElement,
   submitter: HTMLInputElement,
@@ -18,31 +40,7 @@ export function serializeMailheadPost(
     if (!(raw instanceof HTMLElement)) continue;
     const name = (raw as HTMLInputElement).name;
     if (!name) continue;
-
-    if (raw instanceof HTMLInputElement) {
-      const { type } = raw;
-      if (type === 'submit' || type === 'button' || type === 'reset' || type === 'image') {
-        if (raw === submitter) p.append(name, raw.value);
-        continue;
-      }
-      if (type === 'checkbox' || type === 'radio') {
-        if (raw.checked) p.append(name, raw.value || 'on');
-        continue;
-      }
-      if (type === 'file') continue;
-      if (raw.disabled) continue;
-      p.append(name, raw.value);
-      continue;
-    }
-    if (raw instanceof HTMLSelectElement) {
-      if (raw.disabled) continue;
-      for (const opt of raw.selectedOptions) p.append(name, opt.value);
-      continue;
-    }
-    if (raw instanceof HTMLTextAreaElement) {
-      if (raw.disabled) continue;
-      p.append(name, raw.value);
-    }
+    for (const value of controlValues(raw, submitter)) p.append(name, value);
   }
   return p;
 }

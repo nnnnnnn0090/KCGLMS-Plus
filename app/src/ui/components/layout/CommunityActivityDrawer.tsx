@@ -5,9 +5,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BRIDGE_MESSAGE } from '@community-boundary/bridge';
 import { COMMUNITY_BOUNDARY_TIMING } from '@community-boundary/timing';
-import type { AppLanguage } from '../../../i18n/messages';
-import { messagesForLanguage } from '../../../i18n/messages';
-import { PORTAL_DOM } from '../../../shared/constants';
+import type { AppLanguage } from '../../../domain/i18n/messages';
+import { messagesForLanguage } from '../../../domain/i18n/messages';
+import { PORTAL_DOM } from '../../../contract/dom';
+import { reportFailure } from '../../../lib/report-failure';
 import {
   readCommunityUrlParams,
   writeCommunityUrlParams,
@@ -18,7 +19,7 @@ import {
   CommunityConnectionFallback,
   type CommunityConnectionReason,
 } from './CommunityConnectionFallback';
-import '../../../styles/tailwind-overlay.css';
+import '../../../styles/overlay.css';
 
 type LoadState = 'checking' | 'loading' | 'ready' | 'unavailable';
 
@@ -75,7 +76,8 @@ async function checkCommunityHealth(origin: string): Promise<boolean> {
       signal: AbortSignal.timeout(COMMUNITY_BOUNDARY_TIMING.healthTimeoutMs),
     });
     return response.ok;
-  } catch {
+  } catch (error) {
+    reportFailure('community', 'health check', error);
     return false;
   }
 }
@@ -252,14 +254,14 @@ export function CommunityActivityDrawer({
             onClose={requestClose}
           />
         ) : (
-          <div className="tw-relative tw-h-full tw-min-h-0">
+          <div className="p-community-activity-frame-wrap">
             {iframeSrc ? (
               <iframe
                 ref={frameRef}
                 id="p-community-activity-drawer"
                 title={messages.drawerTitle}
                 src={iframeSrc}
-                className="tw-h-full tw-w-full tw-border-0 tw-bg-transparent"
+                className="p-community-activity-frame"
                 style={{
                   colorScheme: 'normal',
                   visibility: loadState === 'ready' ? 'visible' : 'hidden',
@@ -267,7 +269,7 @@ export function CommunityActivityDrawer({
               />
             ) : null}
             {loadState === 'loading' ? (
-              <div className="tw-absolute tw-inset-0">
+              <div className="p-community-activity-loading">
                 <CommunityConnectionFallback
                   messages={messages.connection}
                   reason="reconnecting"

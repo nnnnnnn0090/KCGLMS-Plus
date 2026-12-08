@@ -3,8 +3,9 @@
  * 授業カレンダー・課題カレンダー・お知らせ・ショートカットをまとめて表示します。
  */
 
-import { useState, useCallback, useMemo, useEffect } from 'react';
-import { MSG, SK } from '../../shared/constants';
+import { useState, useCallback, useMemo, useEffect, type ComponentProps } from 'react';
+import { MSG } from '../../contract/messages';
+import { SK } from '../../contract/storage-keys';
 import storage from '../../lib/storage';
 import { urls } from '../../lib/api';
 import type { Settings } from '../../context/settings';
@@ -12,15 +13,20 @@ import { useSettings } from '../../context/settings';
 import { useCourses } from '../../context/courses';
 import { usePortalDom } from '../../context/portalDom';
 import { useHomeStorageBootstrap } from '../../hooks/useHomeStorageBootstrap';
-import { useHomePortalInbox } from '../../hooks/useHomePortalInbox';
+import { useHomePortalInbox } from '../../services/portal-inbox';
 import { useLastLogin } from '../../hooks/useLastLogin';
-import { useDeveloperNotice } from '../../hooks/useDeveloperNotice';
+import {
+  useDeveloperNotice,
+  type DeveloperNoticeI18n,
+  type DeveloperNoticeLang,
+} from '../../hooks/useDeveloperNotice';
 import { useDeveloperSurvey } from '../../hooks/useDeveloperSurvey';
 import { PageShell } from '../components/layout/PageShell';
 import { KinoPanel } from '../components/ui/KinoPanel';
 import { NewsList } from '../components/ui/NewsList';
 import { NewsTabs, type NewsTab } from '../components/ui/NewsTabs';
 import { isLostPropertyNews } from '../../lib/news-classification';
+import type { NewsListItem } from '../../shared/types';
 import { DeveloperSurveyPanel } from '../components/ui/DeveloperSurveyPanel';
 import { HomeCornerCharacter } from '../components/ui/HomeCornerCharacter';
 import { LinkEditor } from '../components/ui/LinkEditor';
@@ -62,37 +68,8 @@ function scrollElementToVerticalCenter(
   }
 }
 
-// ─── コンポーネント ────────────────────────────────────────────────────────
-
-export function HomePage({ settings }: HomePageProps) {
-  const { language, t } = useI18n();
-  const { settingsReady } = useSettings();
-  const { courses } = useCourses();
-  const { overlayRoot } = usePortalDom();
-
-  const { kinoData, kogiNews, newTopicsItems, linkItems, userLinkRecords } = useHomePortalInbox();
-  const demoKogiCalendar = useMemo(
-    () => (PROMOTION_DEMO_MODE ? createPromotionDemoKogiCalendar() : undefined),
-    [],
-  );
-  const demoAssignmentPayload = useMemo(
-    () => (PROMOTION_DEMO_MODE ? createPromotionDemoAssignments() : null),
-    [],
-  );
-  const demoTodayIso = PROMOTION_DEMO_MODE ? promotionDemoTodayIso() : undefined;
-  const displayedNews = PROMOTION_DEMO_MODE ? PROMOTION_DEMO_NEWS : newTopicsItems;
-
-  const [assignmentPayload, setAssignmentPayload] = useState<DuePayload | null>(null);
-  const [linksEditing, setLinksEditing] = useState(false);
-  const [newsTab, setNewsTab] = useState<NewsTab>('general');
-
-  const tabbedNews = displayedNews.filter((item) =>
-    newsTab === 'lostProperty' ? isLostPropertyNews(item) : !isLostPropertyNews(item),
-  );
-
-  useHomeStorageBootstrap({ settingsReady, setAssignmentPayload });
-
-  // King LMS 課題同期でホームへ戻った直後、課題カレンダーへスクロール（bridge が立てたフラグ）
+/** King LMS 課題同期でホームへ戻った直後、課題カレンダーへスクロールする（bridge が立てたフラグ） */
+function useScrollToAssignmentOnce(overlayRoot: HTMLElement): void {
   useEffect(() => {
     let cancelled = false;
     let settleTimer: number | null = null;
@@ -133,6 +110,117 @@ export function HomePage({ settings }: HomePageProps) {
       if (settleTimer != null) window.clearTimeout(settleTimer);
     };
   }, [overlayRoot]);
+}
+
+/** 宣伝用デモ表示のときだけ、カレンダーとお知らせにデモデータを使う */
+function usePromotionDemo(newTopicsItems: NewsListItem[]) {
+  const demoKogiCalendar = useMemo(
+    () => (PROMOTION_DEMO_MODE ? createPromotionDemoKogiCalendar() : undefined),
+    [],
+  );
+  const demoAssignmentPayload = useMemo(
+    () => (PROMOTION_DEMO_MODE ? createPromotionDemoAssignments() : null),
+    [],
+  );
+  return {
+    demoKogiCalendar,
+    demoAssignmentPayload,
+    demoTodayIso: PROMOTION_DEMO_MODE ? promotionDemoTodayIso() : undefined,
+    displayedNews: PROMOTION_DEMO_MODE ? PROMOTION_DEMO_NEWS : newTopicsItems,
+  };
+}
+
+function DeveloperNoticePanel({
+  notice,
+  lang,
+  fallbackTitle,
+}: {
+  notice: DeveloperNoticeI18n;
+  lang: DeveloperNoticeLang;
+  fallbackTitle: string;
+}) {
+  const entry = notice.byLang?.[lang];
+  const title = entry?.title || fallbackTitle;
+  const message = entry?.message ?? '';
+  const html = useMemo(() => (message ? renderMarkdown(message) : ''), [message]);
+  return (
+    <section className="p-panel">
+      <span className="p-panel-head p-developer-notice-head">
+        <span className="p-developer-notice-head-title">{title}</span>
+      </span>
+      {message ? (
+        <div className="p-panel-body" id="p-developer-notice">
+          <div className="p-developer-notice-markdown" dangerouslySetInnerHTML={{ __html: html }} />
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function HomeNewsPanel({ items }: { items: NewsListItem[] }) {
+  const { t } = useI18n();
+  const [newsTab, setNewsTab] = useState<NewsTab>('general');
+  const tabbedNews = items.filter((item) =>
+    newsTab === 'lostProperty' ? isLostPropertyNews(item) : !isLostPropertyNews(item),
+  );
+  return (
+    <section className="p-panel">
+      <span className="p-panel-head">{t.home.news}</span>
+      <div className="p-panel-body" id="p-news">
+        <NewsTabs
+          activeTab={newsTab}
+          generalLabel={t.newsPage.generalTab}
+          lostPropertyLabel={t.newsPage.lostPropertyTab}
+          onChange={setNewsTab}
+        />
+        <NewsList items={tabbedNews} />
+      </div>
+    </section>
+  );
+}
+
+function HomeShortcutsPanel({
+  items,
+  userLinks,
+}: Pick<ComponentProps<typeof LinkEditor>, 'items' | 'userLinks'>) {
+  const { t } = useI18n();
+  const [linksEditing, setLinksEditing] = useState(false);
+  return (
+    <section className="p-panel p-panel-links">
+      <span className="p-panel-head">
+        <span>{t.home.shortcuts}</span>
+        <button
+          type="button"
+          className={`p-link-edit-btn${linksEditing ? ' is-active' : ''}`}
+          id="p-link-edit-btn"
+          onClick={() => setLinksEditing((v) => !v)}
+        >
+          {linksEditing ? t.common.done : t.common.edit}
+        </button>
+      </span>
+      <div className={`p-panel-body${linksEditing ? ' is-editing' : ''}`} id="p-links">
+        <LinkEditor items={items} userLinks={userLinks} editing={linksEditing} />
+      </div>
+    </section>
+  );
+}
+
+// ─── コンポーネント ────────────────────────────────────────────────────────
+
+export function HomePage({ settings }: HomePageProps) {
+  const { language, t } = useI18n();
+  const { settingsReady } = useSettings();
+  const { courses } = useCourses();
+  const { overlayRoot } = usePortalDom();
+
+  const { kinoData, kogiNews, newTopicsItems, linkItems, userLinkRecords } = useHomePortalInbox();
+  const { demoKogiCalendar, demoAssignmentPayload, demoTodayIso, displayedNews } =
+    usePromotionDemo(newTopicsItems);
+
+  const [assignmentPayload, setAssignmentPayload] = useState<DuePayload | null>(null);
+
+  useHomeStorageBootstrap({ settingsReady, setAssignmentPayload });
+  useScrollToAssignmentOnce(overlayRoot);
 
   const kogiDisplayDeps = useMemo(
     () =>
@@ -146,14 +234,6 @@ export function HomePage({ settings }: HomePageProps) {
   const { notice: developerNotice, lang: noticeLang } = useDeveloperNotice(language);
   const developerSurvey = useDeveloperSurvey(language);
 
-  const developerNoticeTitle =
-    developerNotice?.byLang?.[noticeLang]?.title || t.developerNotice.fallbackTitle;
-  const developerNoticeMessage = developerNotice?.byLang?.[noticeLang]?.message ?? '';
-  const developerNoticeHtml = useMemo(
-    () => (developerNoticeMessage ? renderMarkdown(developerNoticeMessage) : ''),
-    [developerNoticeMessage],
-  );
-
   return (
     <PageShell
       title={t.home.title}
@@ -161,19 +241,11 @@ export function HomePage({ settings }: HomePageProps) {
     >
       <div className="p-stack">
         {developerNotice ? (
-          <section className="p-panel">
-            <span className="p-panel-head p-developer-notice-head">
-              <span className="p-developer-notice-head-title">{developerNoticeTitle}</span>
-            </span>
-            {developerNoticeMessage ? (
-              <div className="p-panel-body" id="p-developer-notice">
-                <div
-                  className="p-developer-notice-markdown"
-                  dangerouslySetInnerHTML={{ __html: developerNoticeHtml }}
-                />
-              </div>
-            ) : null}
-          </section>
+          <DeveloperNoticePanel
+            notice={developerNotice}
+            lang={noticeLang}
+            fallbackTitle={t.developerNotice.fallbackTitle}
+          />
         ) : null}
 
         {developerSurvey.ready && developerSurvey.survey ? (
@@ -243,34 +315,8 @@ export function HomePage({ settings }: HomePageProps) {
 
         {/* お知らせ & ショートカット */}
         <div className="p-grid">
-          <section className="p-panel">
-            <span className="p-panel-head">{t.home.news}</span>
-            <div className="p-panel-body" id="p-news">
-              <NewsTabs
-                activeTab={newsTab}
-                generalLabel={t.newsPage.generalTab}
-                lostPropertyLabel={t.newsPage.lostPropertyTab}
-                onChange={setNewsTab}
-              />
-              <NewsList items={tabbedNews} />
-            </div>
-          </section>
-          <section className="p-panel p-panel-links">
-            <span className="p-panel-head">
-              <span>{t.home.shortcuts}</span>
-              <button
-                type="button"
-                className={`p-link-edit-btn${linksEditing ? ' is-active' : ''}`}
-                id="p-link-edit-btn"
-                onClick={() => setLinksEditing((v) => !v)}
-              >
-                {linksEditing ? t.common.done : t.common.edit}
-              </button>
-            </span>
-            <div className={`p-panel-body${linksEditing ? ' is-editing' : ''}`} id="p-links">
-              <LinkEditor items={linkItems} userLinks={userLinkRecords} editing={linksEditing} />
-            </div>
-          </section>
+          <HomeNewsPanel items={displayedNews} />
+          <HomeShortcutsPanel items={linkItems} userLinks={userLinkRecords} />
         </div>
       </div>
       {settings.showHomeCornerCharacter ? <HomeCornerCharacter /> : null}

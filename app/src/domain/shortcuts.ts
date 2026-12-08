@@ -10,53 +10,52 @@ export interface ShortcutLink {
 
 const USER_HTML_LINK_ID = MSG.userHtmlLink;
 
-/** shortcutConfig のマージ規則（F-025）: order/hidden/custom + 固定 extras */
-export function mergeShortcutLinks(
+function linksById(
   apiLinks: ShortcutLink[],
   config: ShortcutConfig | undefined,
-): ShortcutLink[] {
+): Map<string, ShortcutLink> {
   const byId = new Map<string, ShortcutLink>();
   for (const link of apiLinks) {
     const id = link.id ?? link.url;
     byId.set(id, { ...link, id });
   }
-
-  const custom = config?.custom ?? [];
-  for (const entry of custom) {
+  for (const entry of config?.custom ?? []) {
     byId.set(entry.id, { id: entry.id, midashi: entry.midashi, url: entry.url });
   }
+  return byId;
+}
 
+/** 保存された並び順のものを先に、残りを元の順で並べる。非表示のものは除く。 */
+function orderVisibleLinks(
+  byId: Map<string, ShortcutLink>,
+  config: ShortcutConfig | undefined,
+): ShortcutLink[] {
   const hidden = new Set(config?.hidden ?? []);
-  const order = config?.order ?? [];
   const ordered: ShortcutLink[] = [];
   const seen = new Set<string>();
-
-  for (const id of order) {
-    if (hidden.has(id) || seen.has(id)) continue;
+  const take = (id: string): void => {
+    if (hidden.has(id) || seen.has(id)) return;
     const link = byId.get(id);
-    if (link) {
-      ordered.push(link);
-      seen.add(id);
-    }
-  }
-
-  for (const [id, link] of byId) {
-    if (hidden.has(id) || seen.has(id)) continue;
+    if (!link) return;
     ordered.push(link);
     seen.add(id);
+  };
+  for (const id of config?.order ?? []) take(id);
+  for (const id of byId.keys()) take(id);
+  return ordered;
+}
+
+/** shortcutConfig のマージ規則: 並び順・非表示・利用者の追加リンクに、固定の追加項目を足す */
+export function mergeShortcutLinks(
+  apiLinks: ShortcutLink[],
+  config: ShortcutConfig | undefined,
+): ShortcutLink[] {
+  const result = orderVisibleLinks(linksById(apiLinks, config), config);
+  for (const extra of HOME_SHORTCUT_EXTRAS) {
+    if (!result.some((link) => link.url === extra.url)) {
+      result.push({ midashi: extra.midashi, url: extra.url, id: extra.url });
+    }
   }
-
-  const extras: ShortcutLink[] = HOME_SHORTCUT_EXTRAS.map((e) => ({
-    midashi: e.midashi,
-    url: e.url,
-    id: e.url,
-  }));
-
-  const result = [...ordered];
-  for (const extra of extras) {
-    if (!result.some((link) => link.url === extra.url)) result.push(extra);
-  }
-
   return result;
 }
 

@@ -5,7 +5,7 @@ import {
   deletePortalSyncData,
   PORTAL_SETTINGS_MARKER_MAX,
 } from '../../../../services/portal-settings-sync';
-import type { RunTask, SyncCopy } from './SettingsMyLinksSyncSection';
+import type { RunTask, SyncCopy } from './sync-status-view';
 import { SettingsSyncBackups } from './SettingsSyncBackups';
 
 /** 学校のサーバー上に同期のデータがあるかもしれないか（ないと分かっているときは false） */

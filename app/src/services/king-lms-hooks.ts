@@ -11,7 +11,7 @@ import {
 import { enrichDueItemsWithSubmissionStatus } from '../lib/gradebook-submission-status';
 import { appendKingLmsApiCapture, isKingLmsApiUrl } from '../lib/king-lms-api-capture';
 import { normalizeCalendarItemsResponse } from '../lib/king-lms-calendar-response';
-import type { DueItem } from '../ui/calendar/assignment';
+import type { DueItem } from '../domain/calendar';
 import { KING_LMS_HOOK } from '../contract/messages';
 import { KING_LMS_HOSTNAME, KING_LMS_ORIGIN } from '../contract/origins';
 import { TIMING } from '../contract/timing';

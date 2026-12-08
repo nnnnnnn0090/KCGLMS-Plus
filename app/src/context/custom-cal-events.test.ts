@@ -23,8 +23,7 @@ describe('CustomCalEventsProvider', () => {
   it('returns the updated event synchronously and persists the same collection', async () => {
     let addEvent: ((input: CustomCalEventDraft) => { id: string } | null) | undefined;
     let updateEvent:
-      | ((id: string, input: CustomCalEventDraft) => { title: string } | null)
-      | undefined;
+      ((id: string, input: CustomCalEventDraft) => { title: string } | null) | undefined;
 
     function Probe() {
       const context = useCustomCalEvents();

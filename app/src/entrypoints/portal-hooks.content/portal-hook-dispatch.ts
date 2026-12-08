@@ -2,7 +2,7 @@
  * フックで得た JSON を、定数 `MSG` の種別ごとにオーバーレイへ `postMessage` します。
  */
 
-import { FETCH_HOOK, MSG } from '../../shared/constants';
+import { FETCH_HOOK, MSG } from '../../contract/messages';
 import {
   isCampusCalendar,
   isDeliveredDetail,
@@ -42,36 +42,57 @@ function postWithUrl(type: string, url: string, items: unknown[]): void {
   post(type, { items, requestUrl: toAbs(url) });
 }
 
-export function dispatch(url: string, json: unknown): void {
-  if (isKinoMessage(url) && json && typeof json === 'object' && !Array.isArray(json)) {
+function isPlainObject(json: unknown): json is Record<string, unknown> {
+  return !!json && typeof json === 'object' && !Array.isArray(json);
+}
+
+/** 単体のオブジェクトを返す API。送ったら true */
+function dispatchObject(url: string, json: unknown): boolean {
+  if (!isPlainObject(json)) return false;
+  if (isKinoMessage(url)) {
     post(MSG.kinoMessage, { data: json });
-    return;
+    return true;
   }
-  if (
-    isDeliveredDetail(url) &&
-    json &&
-    !Array.isArray(json) &&
-    (json as Record<string, unknown>).id != null
-  ) {
-    const data = json as Record<string, unknown>;
-    if (String(data.id).length > 0) {
-      post(MSG.deliveredNewsDetail, { data, requestUrl: toAbs(url) });
-      return;
-    }
+  if (isDeliveredDetail(url) && json.id != null && String(json.id).length > 0) {
+    post(MSG.deliveredNewsDetail, { data: json, requestUrl: toAbs(url) });
+    return true;
   }
-  if (!Array.isArray(json)) return;
+  return false;
+}
+
+type ArrayRoute = readonly [matches: (url: string) => boolean, type: string, withUrl: boolean];
+
+/**
+ * 配列を返す API と送る種別。withUrl は取得元 URL（期間などの判定に使う）も渡すもの。
+ * UserHtmlLink は me とそうでないものの片方だけを送るので、この表には入れない。
+ */
+const ARRAY_ROUTES_AFTER_LINKS: readonly ArrayRoute[] = [
+  [isKogiCalendar, MSG.kogiCalendar, true],
+  [isHoshuCalendar, MSG.hoshuCalendar, true],
+  [isCampusCalendar, MSG.campusCalendar, true],
+  [isKogiNews, MSG.kogiNews, false],
+  [isKyukoInfo, MSG.kyukoInfo, true],
+  [isHokoInfo, MSG.hokoInfo, true],
+  [isKyoshitsuChange, MSG.kyoshitsuChange, true],
+  [isDeliveredNendo, MSG.deliveredNews, true],
+  [isQuestionnaireInfo, MSG.questionnaireInfo, true],
+];
+
+function dispatchArray(url: string, json: unknown[]): void {
   if (isNewTopics(url)) post(MSG.newTopics, { items: json });
+  // UserHtmlLink/me も UserHtmlLink に当たるので、me を先に見る
   if (isUserHtmlLinkMe(url)) post(MSG.userHtmlLinkMe, { items: json });
   else if (isUserHtmlLink(url)) post(MSG.userHtmlLink, { items: json });
-  if (isKogiCalendar(url)) postWithUrl(MSG.kogiCalendar, url, json);
-  if (isHoshuCalendar(url)) postWithUrl(MSG.hoshuCalendar, url, json);
-  if (isCampusCalendar(url)) postWithUrl(MSG.campusCalendar, url, json);
-  if (isKogiNews(url)) post(MSG.kogiNews, { items: json });
-  if (isKyukoInfo(url)) postWithUrl(MSG.kyukoInfo, url, json);
-  if (isHokoInfo(url)) postWithUrl(MSG.hokoInfo, url, json);
-  if (isKyoshitsuChange(url)) postWithUrl(MSG.kyoshitsuChange, url, json);
-  if (isDeliveredNendo(url)) postWithUrl(MSG.deliveredNews, url, json);
-  if (isQuestionnaireInfo(url)) postWithUrl(MSG.questionnaireInfo, url, json);
+  for (const [matches, type, withUrl] of ARRAY_ROUTES_AFTER_LINKS) {
+    if (!matches(url)) continue;
+    if (withUrl) postWithUrl(type, url, json);
+    else post(type, { items: json });
+  }
+}
+
+export function dispatch(url: string, json: unknown): void {
+  if (dispatchObject(url, json)) return;
+  if (Array.isArray(json)) dispatchArray(url, json);
 }
 
 export function replayAllSentMessages(): void {

@@ -7,7 +7,7 @@ import {
   type SyncMachineContext,
 } from '../domain/king-lms/sync-machine';
 
-/** King LMS 同期オーケストレーション（F-029〜F-033） */
+/** King LMS との同期の流れをまとめる */
 export function createKingLmsSyncSession(): SyncMachineContext {
   return initialSyncMachine();
 }

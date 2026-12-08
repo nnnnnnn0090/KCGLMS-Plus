@@ -2,16 +2,10 @@
  * ポータル本体のナビ（ホスト DOM 由来の日本語ラベル）を拡張 UI 言語へ写す。
  */
 
-import type { AppLanguage, I18nMessages } from '../i18n/messages';
+import type { AppLanguage, I18nMessages } from '../domain/i18n/messages';
 
 export type PortalNavHostKey =
-  | 'home'
-  | 'newsList'
-  | 'kyukoHoko'
-  | 'questionnaire'
-  | 'cabinet'
-  | 'campusPlan'
-  | 'profile';
+  'home' | 'newsList' | 'kyukoHoko' | 'questionnaire' | 'cabinet' | 'campusPlan' | 'profile';
 
 /** ホスト側の表示文言（完全一致）→ 翻訳キー */
 const HOST_LABEL_KEYS: Record<string, PortalNavHostKey> = {

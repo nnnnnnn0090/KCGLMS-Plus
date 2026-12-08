@@ -1,7 +1,8 @@
 /** King LMS コース一覧同期の開始（返却 URL を保存して遷移） */
 
 import { canonicalPortalHref } from '../domain/portal/portal-location-url';
-import { SK, KING_LMS_COURSE_SYNC_URL } from '../shared/constants';
+import { SK } from '../contract/storage-keys';
+import { KING_LMS_COURSE_SYNC_URL } from '../contract/sync';
 import storage from './storage';
 
 export interface BeginKingLmsCourseListSyncOptions {

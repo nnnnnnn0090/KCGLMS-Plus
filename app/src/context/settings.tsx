@@ -13,7 +13,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { SK } from '../shared/constants';
+import { SK } from '../contract/storage-keys';
 import storage from '../lib/storage';
 import { syncPortalTheme } from '../domain/themes';
 import { syncPortalFont } from '../domain/ui-font';

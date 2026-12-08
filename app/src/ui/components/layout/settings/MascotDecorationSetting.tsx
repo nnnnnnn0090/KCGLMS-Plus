@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import calendarMascotUrl from '../../../../assets/mascot.png';
+import calendarMascotUrl from '../../../../assets/mascot-display.webp';
 import homeCornerCharacterUrl from '../../../../assets/914_20260621035718-display.webp';
 
 type MascotArtwork = 'calendar' | 'homeCorner';

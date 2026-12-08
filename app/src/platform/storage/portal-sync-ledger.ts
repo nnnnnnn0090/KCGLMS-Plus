@@ -11,7 +11,14 @@ import {
   PORTAL_SYNC_HOUSEKEEPING_KEYS,
   PORTAL_SYNCED_STORAGE_KEYS,
 } from '../../contract/portal-synced-storage';
-import { SK } from '../../contract/storage-keys';
+import {
+  LEGACY_PORTAL_SYNC_CACHE_META_KEY,
+  PORTAL_SYNC_BACKUPS_KEY,
+  PORTAL_SYNC_DEVICE_KEY,
+  PORTAL_SYNC_LEDGER_KEY,
+  PORTAL_SYNC_STAMP_KEY_PREFIX,
+  SK,
+} from '../../contract/storage-keys';
 import {
   buildPortalSyncDoc,
   isPortalSyncCollectionKey,
@@ -30,13 +37,8 @@ import { LEGACY_DEFAULT_UI_FONT } from '../../domain/ui-font';
 import { chromeStorageClient } from './chrome-storage-client';
 import { parseSyncViaMyLinks } from './parsers';
 
-export const PORTAL_SYNC_STAMP_KEY_PREFIX = 'portalThemeSyncStamp:';
-export const PORTAL_SYNC_DEVICE_KEY = 'portalThemeSyncDevice';
-export const PORTAL_SYNC_LEDGER_KEY = 'portalThemeSyncLedger';
 /** 既定テーマが変わる前（〜7.1）の既定テーマ */
 const LEGACY_DEFAULT_THEME = 'dark';
-/** 旧実装の端末キャッシュ状態（移行後に削除） */
-export const LEGACY_PORTAL_SYNC_CACHE_META_KEY = 'portalThemePortalSyncCacheMeta';
 
 export interface PortalSyncLedgerMeta {
   version: 1;
@@ -415,7 +417,6 @@ export async function updatePortalSyncLedgerMeta(
 
 /* ── 同期前の自動バックアップ ── */
 
-export const PORTAL_SYNC_BACKUPS_KEY = 'portalThemeSyncBackups';
 /** 残すバックアップの数 */
 export const PORTAL_SYNC_BACKUP_LIMIT = 10;
 

@@ -3,7 +3,7 @@
  * Home2 Mail のヘッダー帯のみ表示時は `scrollTopScope="window"` でホストページをスクロールする。
  */
 
-import { EXTENSION_PROMO_PAGE_URL } from '../../../shared/constants';
+import { EXTENSION_PROMO_PAGE_URL } from '../../../contract/origins';
 import { usePortalDom } from '../../../context/portalDom';
 import { useI18n } from '../../../i18n';
 

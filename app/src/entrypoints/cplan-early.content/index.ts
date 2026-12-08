@@ -1,6 +1,5 @@
 import { PORTAL_DOM } from '../../contract/dom';
 import { CPLAN_CONTENT_SCRIPT_MATCHES } from '../../contract/origins';
-import { SK } from '../../contract/storage-keys';
 import { isCplanTargetPage } from '../../domain/home2/router';
 import { syncCplanSurfaceRuntime } from '../../domain/themes';
 import {
@@ -24,8 +23,6 @@ export default defineContentScript({
       syncCplanSurfaceRuntime();
       const cover = document.createElement('div');
       cover.id = PORTAL_DOM.bootCover;
-      cover.className =
-        'tw-fixed tw-inset-0 tw-z-boot-cover tw-pointer-events-none tw-m-0 tw-h-full tw-w-full tw-border-0 tw-p-0';
       cover.setAttribute('aria-hidden', 'true');
       (document.body ?? document.documentElement).appendChild(cover);
     })();

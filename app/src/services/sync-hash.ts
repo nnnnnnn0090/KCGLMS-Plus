@@ -3,9 +3,10 @@
  */
 
 import { buildPortalHistoryUrl } from '../domain/portal/portal-location-url';
-import { SK, SYNC_HASH } from '../shared/constants';
+import { SK } from '../contract/storage-keys';
+import { SYNC_HASH } from '../contract/sync';
 import storage from '../lib/storage';
-import { messagesForLanguage, normalizeLanguage, type AppLanguage } from '../i18n/messages';
+import { messagesForLanguage, normalizeLanguage, type AppLanguage } from '../domain/i18n/messages';
 
 export function kingLmsCourseListSyncSuccessGuideToast(language: AppLanguage): string {
   return messagesForLanguage(language).sync.courseGuideToast;

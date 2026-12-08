@@ -48,9 +48,12 @@ test.describe('FL-11 community first post', () => {
     await createForm.locator('textarea[name="caption"]').fill('E2E community post');
     await createForm.getByRole('button', { name: /審査へ送信|Submit/ }).click();
 
-    await expect(frame.locator('.community-sent h2')).toContainText(/投稿を受け付けました|Post submitted/, {
-      timeout: 60_000,
-    });
+    await expect(frame.locator('.community-sent h2')).toContainText(
+      /投稿を受け付けました|Post submitted/,
+      {
+        timeout: 60_000,
+      },
+    );
 
     const storage = await readExtensionStorage(worker, [SK.communityDisclaimerAccepted]);
     expect(storage[SK.communityDisclaimerAccepted]).toBe(true);

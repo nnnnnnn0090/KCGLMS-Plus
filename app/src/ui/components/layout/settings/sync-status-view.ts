@@ -14,6 +14,9 @@ import { SK } from '../../../../contract/storage-keys';
 import type { I18nMessages } from '../../../../i18n';
 
 export type SyncCopy = I18nMessages['settings']['myLinksSyncUi'];
+
+/** 同期の操作を実行する関数。前の操作が終わるまで次の操作は始めない */
+export type RunTask = (task: () => Promise<unknown>) => void;
 export type SyncTone = 'ok' | 'busy' | 'pending' | 'warn' | 'error' | 'off';
 
 export interface SyncViewState {

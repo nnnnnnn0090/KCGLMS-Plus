@@ -21,6 +21,7 @@ import {
   type PortalSyncStatus,
 } from '../contract/portal-sync-status';
 import { SK } from '../contract/storage-keys';
+import { reportFailure } from '../lib/report-failure';
 import { chromeStorageClient } from '../platform/storage/chrome-storage-client';
 import { parseSyncViaMyLinks } from '../platform/storage/parsers';
 import {
@@ -66,7 +67,6 @@ export { countPendingPortalSyncChanges, hasPendingPortalSyncChanges, isPortalSyn
 export {
   listPortalSyncBackups,
   PORTAL_SYNC_BACKUP_LIMIT,
-  PORTAL_SYNC_BACKUPS_KEY,
   type PortalSyncBackup,
 } from '../platform/storage/portal-sync-ledger';
 
@@ -325,7 +325,9 @@ async function runPortalExtensionBootstrap(): Promise<void> {
 /** 起動時に1回だけ: 台帳の準備 → ポータル上なら同期 */
 export function ensurePortalExtensionBootstrapped(): Promise<void> {
   if (!bootstrapPromise) {
-    bootstrapPromise = runPortalExtensionBootstrap().catch(() => undefined);
+    bootstrapPromise = runPortalExtensionBootstrap().catch((error: unknown) => {
+      reportFailure('sync', 'startup', error);
+    });
   }
   return bootstrapPromise;
 }
@@ -354,7 +356,8 @@ export async function detectPortalSyncData(): Promise<boolean> {
   try {
     const links = await fetchPortalUserLinks();
     return links.some((link) => !link.delFlg && isPortalSettingsMarkerLink(link));
-  } catch {
+  } catch (error) {
+    reportFailure('sync', 'detect existing data', error);
     return false;
   }
 }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { AppLanguage } from '../i18n/messages';
+import type { AppLanguage } from '../domain/i18n/messages';
+import { reportFailure } from '../lib/report-failure';
 import storage from '../lib/storage';
-import { SK } from '../shared/constants';
+import { SK } from '../contract/storage-keys';
 import {
   developerSurveyKey,
   fetchDeveloperSurveyJson,
@@ -57,7 +58,8 @@ export function useDeveloperSurvey(language: AppLanguage): UseDeveloperSurveyRes
         setAnsweredKeys(answeredList(stored[SK.developerSurveyAnswered]));
         setRawSurvey(json);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        reportFailure('survey', 'load survey', error);
         if (!cancelled) {
           setRawSurvey(null);
           setError('');

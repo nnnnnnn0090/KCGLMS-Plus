@@ -13,10 +13,7 @@ test('loads MV3 service worker', async () => {
   const userDataDir = mkdtempSync(path.join(tmpdir(), 'kcg-portal-e2e-'));
   const context = await chromium.launchPersistentContext(userDataDir, {
     headless: false,
-    args: [
-      `--disable-extensions-except=${extensionPath}`,
-      `--load-extension=${extensionPath}`,
-    ],
+    args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`],
   });
 
   try {

@@ -3,7 +3,7 @@ import type { CalendarWeekStart } from '../platform/storage/parsers';
 import { DEFAULT_UI_FONT, type UiFont } from './ui-font';
 import { DEFAULT_THEME } from './themes/definitions';
 
-/** 設定パネル項目のドメインモデル（§4.6.2） */
+/** 設定パネルの項目の型と既定値 */
 export interface Settings {
   theme: string;
   hideProfileName: boolean;

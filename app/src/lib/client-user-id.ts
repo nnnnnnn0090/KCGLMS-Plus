@@ -1,6 +1,6 @@
 /** 匿名ユーザー ID。端末キャッシュとマイリンク同期 JSON に保存する。 */
 
-import { SK } from '../shared/constants';
+import { SK } from '../contract/storage-keys';
 import storage from './storage';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -33,7 +33,10 @@ export async function ensureClientUserIdInMemory(): Promise<string> {
   return id;
 }
 
-/** @deprecated ensurePortalExtensionBootstrapped 後に ensureClientUserIdInMemory を使う */
+/**
+ * 初回の同期（ほかの端末で作られた ID の取り込み）を待ってから ID を確定する。
+ * 同期が済んでいると分かっている場所では ensureClientUserIdInMemory を直接使う。
+ */
 export async function getOrCreateClientUserId(): Promise<string> {
   const { ensurePortalExtensionBootstrapped } = await import('../services/portal-settings-sync');
   await ensurePortalExtensionBootstrapped();

@@ -1,12 +1,16 @@
-/* Soften motion-icons presets inside the connection status control only. */
-.community-connection-status .motion-pulse {
-  animation-name: community-connection-pulse;
-  animation-timing-function: cubic-bezier(0.45, 0.05, 0.55, 0.95);
+/* 接続状態のアイコン。回転（接続中）と、ゆっくり明滅（つながらない）の 2 種類だけ。 */
+.community-connection-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.community-connection-status .motion-spin {
-  animation-name: community-connection-spin;
-  animation-timing-function: linear;
+.community-connection-icon.is-spinning {
+  animation: community-connection-spin 1400ms linear infinite;
+}
+
+.community-connection-icon.is-pulsing {
+  animation: community-connection-pulse 2800ms cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
 }
 
 @keyframes community-connection-pulse {
@@ -28,8 +32,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .community-connection-status .motion-pulse,
-  .community-connection-status .motion-spin {
+  .community-connection-icon.is-spinning,
+  .community-connection-icon.is-pulsing {
     animation: none !important;
     opacity: 1;
     transform: none;

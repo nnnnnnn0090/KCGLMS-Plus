@@ -10,7 +10,7 @@ import {
   formatCustomCalEventUrlLabel,
   type CustomCalEvent,
 } from '../../../domain/custom-cal-events';
-import { PORTAL_DOM } from '../../../shared/constants';
+import { PORTAL_DOM } from '../../../contract/dom';
 import { type CalendarWeekStart } from '../../../lib/date';
 import { useI18n } from '../../../i18n';
 import { setRuntimeElementCss } from '../../../lib/runtime-element-style';

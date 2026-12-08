@@ -23,7 +23,12 @@ export function portalCredentialsReady(): boolean {
 }
 
 export async function ensurePortalLoggedIn(page: Page): Promise<void> {
-  if (await page.locator('#portal-overlay').isVisible({ timeout: 3_000 }).catch(() => false)) {
+  if (
+    await page
+      .locator('#portal-overlay')
+      .isVisible({ timeout: 3_000 })
+      .catch(() => false)
+  ) {
     logE2e('Portal already logged in (overlay visible)');
     return;
   }
@@ -38,9 +43,7 @@ export function hasSavedAuth(): boolean {
 
 export async function applySavedAuth(context: BrowserContext): Promise<void> {
   if (hasSavedAuth()) {
-    await context.addCookies(
-      JSON.parse(fs.readFileSync(AUTH_STORAGE_PATH, 'utf8')).cookies ?? [],
-    );
+    await context.addCookies(JSON.parse(fs.readFileSync(AUTH_STORAGE_PATH, 'utf8')).cookies ?? []);
   }
 }
 
@@ -60,7 +63,12 @@ export async function loginMicrosoftPortal(page: Page): Promise<void> {
 
   await page.waitForLoadState('domcontentloaded', { timeout: 120_000 }).catch(() => undefined);
 
-  if (await page.locator('#portal-overlay').isVisible({ timeout: 3_000 }).catch(() => false)) {
+  if (
+    await page
+      .locator('#portal-overlay')
+      .isVisible({ timeout: 3_000 })
+      .catch(() => false)
+  ) {
     return;
   }
 
@@ -68,7 +76,12 @@ export async function loginMicrosoftPortal(page: Page): Promise<void> {
     await gotoPortalHome(page);
   }
 
-  if (await page.locator('#portal-overlay').isVisible({ timeout: 3_000 }).catch(() => false)) {
+  if (
+    await page
+      .locator('#portal-overlay')
+      .isVisible({ timeout: 3_000 })
+      .catch(() => false)
+  ) {
     return;
   }
 
@@ -101,11 +114,7 @@ async function gotoPortalHome(page: Page): Promise<void> {
   }
 }
 
-async function completeMicrosoftLogin(
-  page: Page,
-  email: string,
-  password: string,
-): Promise<void> {
+async function completeMicrosoftLogin(page: Page, email: string, password: string): Promise<void> {
   const deadline = Date.now() + 180_000;
 
   while (Date.now() < deadline) {
@@ -117,7 +126,9 @@ async function completeMicrosoftLogin(
       }
 
       if (page.url().includes('LoginRedirect')) {
-        await page.waitForURL(/home\.kcg\.ac\.jp\/portal/i, { timeout: 90_000 }).catch(() => undefined);
+        await page
+          .waitForURL(/home\.kcg\.ac\.jp\/portal/i, { timeout: 90_000 })
+          .catch(() => undefined);
         if ((await page.locator('#portal-overlay').count()) > 0) {
           return;
         }
@@ -145,9 +156,7 @@ async function completeMicrosoftLogin(
     }
 
     if (host.includes('login.microsoftonline.com') || host.includes('microsoftonline.com')) {
-      const emailInput = page.locator(
-        'input[type="email"], input[name="loginfmt"], input#i0116',
-      );
+      const emailInput = page.locator('input[type="email"], input[name="loginfmt"], input#i0116');
       if (await emailInput.isVisible({ timeout: 3_000 }).catch(() => false)) {
         await emailInput.fill(email);
         await tryClick(page, ['input[type="submit"]', 'button[type="submit"]', '#idSIButton9']);

@@ -1,11 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { SK } from '../contract/storage-keys';
+import { PORTAL_SYNC_DEVICE_KEY, PORTAL_SYNC_LEDGER_KEY, SK } from '../contract/storage-keys';
 import { installChromeStorageMock } from '../platform/storage/chrome-storage-client.test-support';
-import {
-  PORTAL_SYNC_DEVICE_KEY,
-  PORTAL_SYNC_LEDGER_KEY,
-  resetPortalSyncLedgerForTests,
-} from '../platform/storage/portal-sync-ledger';
+import { resetPortalSyncLedgerForTests } from '../platform/storage/portal-sync-ledger';
 import { getOrCreateClientUserId, readClientUserIdForTelemetry } from './client-user-id';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

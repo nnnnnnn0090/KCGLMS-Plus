@@ -1,4 +1,4 @@
-/** postMessage 種別（§4.6.5）。 */
+/** ページ（MAIN ワールド）と拡張のあいだでやり取りする postMessage の種別。 */
 
 export const MSG = {
   kinoMessage: 'portalThemePortalKinoMessageCaptured',

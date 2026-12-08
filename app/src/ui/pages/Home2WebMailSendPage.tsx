@@ -2,6 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../i18n';
+import { IconAttach, IconBack, IconSend } from './Home2MailIcons';
+import {
+  collapseWhitespace,
+  getNative,
+  navBtnDisabled,
+  nativeSubmitClick,
+  setNativeChecked,
+  setNativeInputValue,
+  setNativeTextareaValue,
+  textOfId,
+} from './home2-mail-native';
 
 interface Home2SendAttachment {
   value: string;
@@ -35,42 +46,6 @@ const ID_COPY_ME = 'MainContent_chkKakunin';
 const ID_FILE = 'MainContent_FileUpload1';
 const ID_LST = 'MainContent_lstAddFiles';
 
-function getNative<T extends HTMLElement>(id: string): T | null {
-  const el = document.getElementById(id);
-  return el instanceof HTMLElement ? (el as T) : null;
-}
-
-function navBtnDisabled(id: string): boolean {
-  const el = document.getElementById(id);
-  return !(el instanceof HTMLInputElement) || el.disabled;
-}
-
-function nativeSubmitClick(id: string): void {
-  const el = document.getElementById(id);
-  if (el instanceof HTMLInputElement) el.click();
-}
-
-function setNativeInputValue(el: HTMLInputElement, value: string): void {
-  const proto = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
-  proto?.set?.call(el, value);
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
-}
-
-function setNativeTextareaValue(el: HTMLTextAreaElement, value: string): void {
-  const proto = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value');
-  proto?.set?.call(el, value);
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
-}
-
-function setNativeChecked(el: HTMLInputElement, checked: boolean): void {
-  if (el.checked === checked) return;
-  el.checked = checked;
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
-}
-
 function readAttachments(): Home2SendAttachment[] {
   const sel = getNative<HTMLSelectElement>(ID_LST);
   if (!sel) return [];
@@ -87,34 +62,33 @@ function readVisibleValidatorMessage(id: string): string {
   if (!(el instanceof HTMLElement)) return '';
   const cs = window.getComputedStyle(el);
   if (cs.visibility === 'hidden' || cs.display === 'none') return '';
-  return el.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  return collapseWhitespace(el.textContent ?? '');
+}
+
+/** 選択中のファイル名（元ページのファイル入力から） */
+function selectedFileName(file: HTMLInputElement | null): string {
+  const first = file?.files?.[0];
+  return first ? first.name : '';
+}
+
+function readFromAddress(): string {
+  const value = getNative<HTMLInputElement>('MainContent_txtMyAdd')?.value;
+  return value == null ? '' : collapseWhitespace(value);
 }
 
 function parseSendmailFromDom(): Home2SendSnap {
   const ccInput = getNative<HTMLInputElement>(ID_CC);
-  const file = getNative<HTMLInputElement>(ID_FILE);
   const showCc = getNative<HTMLInputElement>(ID_SHOW_CC);
 
   return {
-    from:
-      getNative<HTMLInputElement>('MainContent_txtMyAdd')?.value?.replace(/\s+/g, ' ').trim() ?? '',
+    from: readFromAddress(),
     ccError: ccInput ? readVisibleValidatorMessage('MainContent_RegularExpressionValidator1') : '',
-    sendError:
-      document
-        .getElementById('MainContent_labSendError')
-        ?.textContent?.replace(/\s+/g, ' ')
-        .trim() ?? '',
-    fileInfo:
-      document
-        .getElementById('MainContent_labAddFileInfo')
-        ?.textContent?.replace(/\s+/g, ' ')
-        .trim() ?? '',
-    byteInfo:
-      document.getElementById('MainContent_labByte')?.textContent?.replace(/\s+/g, ' ').trim() ??
-      '',
-    fileName: file?.files?.[0]?.name ?? '',
+    sendError: textOfId('MainContent_labSendError'),
+    fileInfo: textOfId('MainContent_labAddFileInfo'),
+    byteInfo: textOfId('MainContent_labByte'),
+    fileName: selectedFileName(getNative<HTMLInputElement>(ID_FILE)),
     attachments: readAttachments(),
-    ccVisible: !!ccInput || (showCc?.checked ?? false),
+    ccVisible: !!ccInput || Boolean(showCc?.checked),
     nav: {
       showCc: navBtnDisabled(ID_SHOW_CC),
       send: navBtnDisabled('MainContent_butSend'),
@@ -122,47 +96,6 @@ function parseSendmailFromDom(): Home2SendSnap {
       fileDel: navBtnDisabled('MainContent_butDelFile'),
     },
   };
-}
-
-function IconBack() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M15 6l-6 6 6 6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function IconSend() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M3 11l18-8-8 18-2-8-8-2z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function IconAttach() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M21 12.5l-8.5 8.5a5 5 0 01-7-7l9-9a3.5 3.5 0 015 5l-9 9a2 2 0 01-3-3l8-8"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 function formatFileSizeBytes(raw: string, locale: string): string {

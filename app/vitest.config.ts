@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
-const communityBoundaryDir = path.resolve(rootDir, '../../shared/community-boundary');
+const communityBoundaryDir = path.resolve(rootDir, '../shared/community-boundary');
 
 export default defineConfig({
   resolve: {
@@ -13,21 +13,29 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
     exclude: ['**/._*'],
     reporters: process.env.CI ? ['default'] : ['verbose'],
     env: {
-      VITE_TELEMETRY_HMAC_SECRET: 'vitest-portal-sync-secret-key',
+      VITE_EMBEDDED_CLIENT_KEY: 'vitest-portal-sync-secret-key',
     },
     coverage: {
       provider: 'v8',
-      include: ['src/**/*.ts'],
-      exclude: ['**/._*', 'src/**/*.test.ts', 'src/entrypoints/**', 'src/domain/i18n/locales/**'],
+      include: ['src/**/*.ts', 'src/**/*.tsx'],
+      exclude: [
+        '**/._*',
+        'src/**/*.test.ts',
+        'src/**/*.test.tsx',
+        'src/**/*.fixture.ts',
+        'src/entrypoints/**',
+        'src/domain/i18n/locales/**',
+      ],
+      // 画面（.tsx）も含めた実測値のすぐ下に置き、テストが減ったら気づけるようにする
       thresholds: {
-        lines: 25,
-        functions: 25,
-        statements: 25,
-        branches: 20,
+        lines: 36,
+        functions: 32,
+        statements: 34,
+        branches: 30,
       },
     },
   },

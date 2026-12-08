@@ -14,7 +14,7 @@ import {
   type StoredCustomThemeCollection,
 } from '../domain/themes/custom-themes';
 import { DEFAULT_UI_FONT, LEGACY_DEFAULT_UI_FONT, normalizeUiFont } from '../domain/ui-font';
-import { DEFAULT_LANGUAGE, normalizeLanguage, type AppLanguage } from '../i18n/messages';
+import { DEFAULT_LANGUAGE, normalizeLanguage, type AppLanguage } from '../domain/i18n/messages';
 import { parseCalendarWeekStart, type CalendarWeekStart } from '../lib/date';
 import {
   decodePortalSyncCompactPayload,
@@ -35,8 +35,8 @@ export interface PortalExtensionSnapshot {
   storage: Record<string, unknown>;
 }
 
-/** @deprecated settings コンテキスト互換 */
-export interface PortalSettingsSnapshot {
+/** 旧形式（v2）の同期データと既定値の組み立てに使う、設定一式の形 */
+interface PortalSettingsSnapshot {
   updatedAt: number;
   settings: Settings;
   customThemes: StoredCustomThemeCollection;
@@ -199,9 +199,7 @@ export function decodePortalSettingsPayloadJson(json: string): PortalExtensionSn
 
   try {
     const raw = JSON.parse(json) as
-      | PortalExtensionPayloadV3
-      | PortalSettingsPayloadV2
-      | PortalSettingsPayloadLegacyV1;
+      PortalExtensionPayloadV3 | PortalSettingsPayloadV2 | PortalSettingsPayloadLegacyV1;
     if (!raw || typeof raw !== 'object') return null;
 
     if ('version' in raw && raw.version === PORTAL_EXTENSION_PAYLOAD_VERSION) {

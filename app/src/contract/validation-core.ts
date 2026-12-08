@@ -1,4 +1,4 @@
-/** 依存ゼロの検証プリミティブ（§10.1）。 */
+/** ほかのモジュールに依存しない、値の検証の部品。 */
 
 export type Result<T> = { ok: true; value: T } | { ok: false };
 

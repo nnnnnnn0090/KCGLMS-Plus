@@ -66,8 +66,12 @@ function collectLockPayload() {
   );
 
   const fileHashes = {
-    ...Object.fromEntries(contractFiles.map((relPath) => [relPath, sha256File(join(APP_ROOT, relPath))])),
-    ...Object.fromEntries(i18nFiles.map((relPath) => [relPath, sha256File(join(APP_ROOT, relPath))])),
+    ...Object.fromEntries(
+      contractFiles.map((relPath) => [relPath, sha256File(join(APP_ROOT, relPath))]),
+    ),
+    ...Object.fromEntries(
+      i18nFiles.map((relPath) => [relPath, sha256File(join(APP_ROOT, relPath))]),
+    ),
     ...themeSourceHashes,
   };
 

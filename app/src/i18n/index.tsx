@@ -6,19 +6,19 @@ import {
   normalizeLanguage,
   type AppLanguage,
   type I18nMessages,
-} from './messages';
+} from '../domain/i18n/messages';
 
-export type { AppLanguage, I18nMessages } from './messages';
+export type { AppLanguage, I18nMessages } from '../domain/i18n/messages';
 export {
   APP_LANGUAGES,
   APP_LANGUAGE_LABELS,
   DEFAULT_LANGUAGE,
-  detectDefaultLanguage,
   localeForLanguage,
   messagesForLanguage,
   normalizeLanguage,
   themeDisplayName,
-} from './messages';
+} from '../domain/i18n/messages';
+export { detectDefaultLanguage } from '../domain/i18n/detect';
 
 export interface I18nContextValue {
   language: AppLanguage;

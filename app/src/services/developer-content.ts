@@ -1,8 +1,8 @@
 /**
- * 開発者お知らせ・アンケート JSON の取得と正規化（F-027/F-028）。
+ * 開発者からのお知らせとアンケートの JSON を取得して、形を整える。
  */
 
-import type { AppLanguage } from '../i18n/messages';
+import type { AppLanguage } from '../domain/i18n/messages';
 import {
   DEVELOPER_NOTICE_JSON_URL,
   DEVELOPER_SURVEY_JSON_URL,
@@ -86,10 +86,6 @@ function rawMessage(json: Record<string, unknown>, id: DeveloperNoticeLang): str
   return s ? str(json[`message_${s}`]) : '';
 }
 
-function fingerprint(x: { title: string; message: string }): string {
-  return `${x.title}\0${x.message}`;
-}
-
 export function preferredNoticeLang(
   preferred: AppLanguage,
   notice: DeveloperNoticeI18n | null,
@@ -118,60 +114,36 @@ export async function fetchDeveloperNoticeJson(): Promise<Response> {
   });
 }
 
+function hasRawNoticeText(json: Record<string, unknown>, id: DeveloperNoticeLang): boolean {
+  return !!(rawTitle(json, id) || rawMessage(json, id));
+}
+
+/**
+ * お知らせ JSON を言語ごとの表示内容にする。日本語がなければ、最初にある言語を日本語欄の代わりに使う。
+ * どの言語にも文がなければ null（お知らせなし）。
+ */
 export function parseDeveloperNoticeJson(
   json: Record<string, unknown>,
 ): DeveloperNoticeI18n | null {
-  let titleJa = str(json.title);
-  let messageJa = rawMessage(json, 'ja');
-  let hasJa = titleJa.length > 0 || messageJa.length > 0;
-
-  let hasSecondaryRaw = false;
-  for (const id of DEVELOPER_NOTICE_LANG_IDS) {
-    if (id === 'ja') continue;
-    if (rawTitle(json, id) || rawMessage(json, id)) {
-      hasSecondaryRaw = true;
-      break;
-    }
-  }
-
-  if (!hasJa && hasSecondaryRaw) {
-    for (const id of DEVELOPER_NOTICE_LANG_IDS) {
-      if (id === 'ja') continue;
-      const tr = rawTitle(json, id);
-      const mr = rawMessage(json, id);
-      if (tr || mr) {
-        titleJa = tr || titleJa;
-        messageJa = mr || messageJa;
-        break;
-      }
-    }
-    hasJa = titleJa.length > 0 || messageJa.length > 0;
-  }
-
-  const visible = hasJa || hasSecondaryRaw;
-  if (!visible) return null;
+  const secondary = DEVELOPER_NOTICE_LANG_IDS.filter(
+    (id) => id !== 'ja' && hasRawNoticeText(json, id),
+  );
+  const ownTitle = str(json.title);
+  const ownMessage = rawMessage(json, 'ja');
+  const fallback = !ownTitle && !ownMessage ? secondary[0] : undefined;
+  const titleJa = fallback ? rawTitle(json, fallback) : ownTitle;
+  const messageJa = fallback ? rawMessage(json, fallback) : ownMessage;
+  const hasJa = titleJa.length > 0 || messageJa.length > 0;
+  if (!hasJa && secondary.length === 0) return null;
 
   const byLang = {} as Record<DeveloperNoticeLang, { title: string; message: string }>;
-  byLang.ja = { title: titleJa, message: messageJa };
   for (const id of DEVELOPER_NOTICE_LANG_IDS) {
-    if (id === 'ja') continue;
-    const tr = rawTitle(json, id);
-    const mr = rawMessage(json, id);
-    byLang[id] = {
-      title: tr || titleJa,
-      message: mr || messageJa,
-    };
+    byLang[id] =
+      id === 'ja'
+        ? { title: titleJa, message: messageJa }
+        : { title: rawTitle(json, id) || titleJa, message: rawMessage(json, id) || messageJa };
   }
-
-  const langOptions: DeveloperNoticeLang[] = [];
-  if (titleJa.length > 0 || messageJa.length > 0) langOptions.push('ja');
-  for (const id of DEVELOPER_NOTICE_LANG_IDS) {
-    if (id === 'ja') continue;
-    if (rawTitle(json, id) || rawMessage(json, id)) langOptions.push(id);
-  }
-
-  void new Set(DEVELOPER_NOTICE_LANG_IDS.map((id) => fingerprint(byLang[id])));
-
+  const langOptions: DeveloperNoticeLang[] = hasJa ? ['ja', ...secondary] : [...secondary];
   return { byLang, langOptions };
 }
 
@@ -256,6 +228,30 @@ function normalizeOptions(raw: unknown, language: AppLanguage): DeveloperSurveyO
   return out;
 }
 
+function isChoiceQuestion(type: DeveloperSurveyQuestionType): boolean {
+  return type === 'singleChoice' || type === 'multiChoice';
+}
+
+/** 設問として使えないもの（種類が不明、文がない、選択肢のない選択式）は null */
+function normalizeQuestion(item: unknown, language: AppLanguage): DeveloperSurveyQuestion | null {
+  if (!item || typeof item !== 'object') return null;
+  const q = item as SurveyRaw;
+  const id = str(q.id);
+  const type = str(q.type) as DeveloperSurveyQuestionType;
+  const label = localized(q, 'label', language);
+  if (!id || !QUESTION_TYPES.has(type) || !label) return null;
+  const options = normalizeOptions(q.options, language);
+  if (isChoiceQuestion(type) && options.length === 0) return null;
+  return {
+    id,
+    type,
+    label,
+    required: bool(q.required),
+    maxLength: num(q.maxLength, type === 'textarea' ? 1000 : 160),
+    options,
+  };
+}
+
 export function normalizeDeveloperSurvey(
   raw: unknown,
   language: AppLanguage,
@@ -270,25 +266,9 @@ export function normalizeDeveloperSurvey(
   const description = localized(obj, 'description', language);
   if (!id || !revision || !title || !Array.isArray(obj.questions)) return null;
 
-  const questions: DeveloperSurveyQuestion[] = [];
-  for (const item of obj.questions) {
-    if (!item || typeof item !== 'object') continue;
-    const q = item as SurveyRaw;
-    const qid = str(q.id);
-    const type = str(q.type) as DeveloperSurveyQuestionType;
-    const label = localized(q, 'label', language);
-    if (!qid || !QUESTION_TYPES.has(type) || !label) continue;
-    const options = normalizeOptions(q.options, language);
-    if ((type === 'singleChoice' || type === 'multiChoice') && options.length === 0) continue;
-    questions.push({
-      id: qid,
-      type,
-      label,
-      required: bool(q.required),
-      maxLength: num(q.maxLength, type === 'textarea' ? 1000 : 160),
-      options,
-    });
-  }
+  const questions = obj.questions
+    .map((item) => normalizeQuestion(item, language))
+    .filter((q): q is DeveloperSurveyQuestion => q !== null);
   if (questions.length === 0) return null;
 
   return { id, revision, title, description, questions };

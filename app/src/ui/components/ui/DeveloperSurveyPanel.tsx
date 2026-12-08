@@ -4,7 +4,7 @@ import type {
   DeveloperSurveyAnswers,
   DeveloperSurveyQuestion,
 } from '../../../hooks/useDeveloperSurvey';
-import type { I18nMessages } from '../../../i18n/messages';
+import type { I18nMessages } from '../../../domain/i18n/messages';
 
 interface DeveloperSurveyPanelProps {
   survey: DeveloperSurvey;

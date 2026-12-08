@@ -6,6 +6,7 @@ import {
   type PortalSyncIssue,
 } from '../../../../contract/portal-sync-status';
 import { SK } from '../../../../contract/storage-keys';
+import { reportFailure } from '../../../../lib/report-failure';
 import storage from '../../../../lib/storage';
 import {
   canSyncPortalSettingsHere,
@@ -26,13 +27,11 @@ import {
   describeEvent,
   describeSync,
   formatClock,
+  type RunTask,
   type SyncCopy,
   type SyncTimeFormat,
   type SyncViewState,
 } from './sync-status-view';
-
-export type { SyncCopy };
-export type RunTask = (task: () => Promise<unknown>) => void;
 
 /** 「最近のできごと」に出す件数 */
 const HISTORY_SHOWN = 6;
@@ -194,7 +193,7 @@ export function SettingsMyLinksSyncSection() {
   const refresh = useCallback(() => {
     void loadViewState()
       .then(setView)
-      .catch(() => undefined);
+      .catch((error: unknown) => reportFailure('sync', 'read status', error));
   }, []);
 
   useEffect(() => {
@@ -208,7 +207,7 @@ export function SettingsMyLinksSyncSection() {
     if (busy) return;
     setBusy(true);
     void task()
-      .catch(() => undefined)
+      .catch((error: unknown) => reportFailure('sync', 'settings action', error))
       .finally(() => {
         setBusy(false);
         refresh();

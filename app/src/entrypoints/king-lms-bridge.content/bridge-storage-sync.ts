@@ -3,7 +3,8 @@
  * `king-lms-hooks`（MAIN ワールド）からの `postMessage` は `bridge-message-listener` が受け取り、本モジュールが保存とポータルへのリダイレクトを担います。
  */
 
-import { SK, SYNC_HASH } from '../../shared/constants';
+import { SK } from '../../contract/storage-keys';
+import { SYNC_HASH } from '../../contract/sync';
 import storage from '../../lib/storage';
 import { isCoursePage, isLoginRedirectPage, isAssignmentSyncPage } from './bridge-urls';
 import {
@@ -14,7 +15,7 @@ import {
   syncOverlayThemeFrom,
   updateSyncOverlayMessage,
 } from './bridge-overlay-ui';
-import { messagesForLanguage, normalizeLanguage } from '../../i18n/messages';
+import { messagesForLanguage, normalizeLanguage } from '../../domain/i18n/messages';
 import {
   clearAssignmentTimer,
   clearCourseTimer,
@@ -155,6 +156,26 @@ async function completeAssignmentSyncKeepStoredDue(
   if (syncPending) await redirectAfterAssignment(SYNC_HASH.assignmentDone);
 }
 
+/**
+ * 同期を待っている状態か。保存前のフラグが落ちていても、カレンダー待ちで戻り先があり
+ * 課題ページにいるなら同期の途中とみなす。
+ */
+function isAssignmentSyncPending(data: Record<string, unknown>, hadAwait: boolean): boolean {
+  if (data[SK.kingLmsAssignmentSyncPending]) return true;
+  return hadAwait && !!data[SK.kingLmsAssignmentSyncReturnUrl] && isAssignmentSyncPage();
+}
+
+async function failAssignmentSync(syncPending: boolean, hadAwait: boolean): Promise<void> {
+  if (!syncPending) return;
+  if (hadAwait) await storage.set(patchAssignmentAwaitCalendarToPending());
+  await redirectAfterAssignment(SYNC_HASH.assignmentError);
+}
+
+/**
+ * 取得した課題一覧を保存し、同期の途中なら元のページへ戻す。
+ * 一覧が空でも、hooks が「変化なし」と判断したとき（assignmentSyncNoOp）以外は空で上書きする。
+ * 全部提出済みになったときに古い課題が残らないようにするため。
+ */
 export async function saveAssignmentDue(
   items: unknown[],
   capturedAt: number,
@@ -169,39 +190,23 @@ export async function saveAssignmentDue(
     ...SYNC_OVERLAY_THEME_KEYS,
   ]);
   const language = normalizeLanguage(data[SK.language]);
-  let syncPending = !!data[SK.kingLmsAssignmentSyncPending];
   const hadAwait = !!data[SK.kingLmsAssignmentSyncAwaitCalendar];
-  if (!syncPending && hadAwait && data[SK.kingLmsAssignmentSyncReturnUrl] && isAssignmentSyncPage())
-    syncPending = true;
-  if (syncPending)
+  const syncPending = isAssignmentSyncPending(data, hadAwait);
+  if (syncPending) {
     mountSyncOverlay(
       language,
       messagesForLanguage(language).sync.assignmentFetching,
       syncOverlayThemeFrom(data),
     );
-
-  if (captureState === 'error') {
-    if (syncPending) {
-      if (hadAwait) await storage.set(patchAssignmentAwaitCalendarToPending());
-      await redirectAfterAssignment(SYNC_HASH.assignmentError);
-    }
-    return;
   }
 
+  if (captureState === 'error') {
+    await failAssignmentSync(syncPending, hadAwait);
+    return;
+  }
   if (opts?.assignmentSyncNoOp) {
     await completeAssignmentSyncKeepStoredDue(syncPending, hadAwait);
     return;
-  }
-
-  // 空配列で既存有りを潰さない（hooks 以外のレースの保険）
-  if (items.length === 0) {
-    const existing = (await storage.get(SK.kingLmsAssignmentDue)) as
-      { items?: unknown[] } | undefined;
-    const prevItems = existing?.items;
-    if (Array.isArray(prevItems) && prevItems.length > 0) {
-      await completeAssignmentSyncKeepStoredDue(syncPending, hadAwait);
-      return;
-    }
   }
 
   const toSet: Record<string, unknown> = { [SK.kingLmsAssignmentDue]: { items, capturedAt } };

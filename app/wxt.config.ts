@@ -8,10 +8,10 @@ import {
   HOME2_ORIGIN,
   KING_LMS_ORIGIN,
   PORTAL_ORIGIN,
-} from './src/shared/constants';
+} from './src/contract/origins';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
-const communityBoundaryDir = path.resolve(rootDir, '../../shared/community-boundary');
+const communityBoundaryDir = path.resolve(rootDir, '../shared/community-boundary');
 
 const { version } = JSON.parse(
   readFileSync(new URL('./version.json', import.meta.url), 'utf8'),

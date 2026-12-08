@@ -2,8 +2,8 @@
  * King LMS gradebook API から提出済みかを判定する。
  */
 
-import { KING_LMS_ORIGIN } from '../shared/constants';
-import type { DueItem } from '../ui/calendar/assignment';
+import { KING_LMS_ORIGIN } from '../contract/origins';
+import type { DueItem } from '../domain/calendar';
 
 /** 提出済みとみなす gradebook user status */
 const SUBMITTED_STATUSES = new Set(['NeedsGrading', 'Graded', 'Completed', 'NeedsGradingAgain']);

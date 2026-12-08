@@ -1,0 +1,6 @@
+#!/bin/sh
+root="$(git rev-parse --show-toplevel)"
+# コミュニティとの境界の写しが元（モノレポ配置のとき）とずれていないか
+node "$root/app/scripts/sync-community-boundary.mjs" --check || exit 1
+# 入室確認の鍵の元・pv がコミットに混ざっていないかを確かめる（照合データはリポジトリの外）
+exec node "$root/app/scripts/check-gate-leak.mjs" --staged

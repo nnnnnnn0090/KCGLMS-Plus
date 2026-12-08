@@ -4,7 +4,7 @@
  */
 
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { HOME2_MAIL_DIRECTORY_URL } from '../../../shared/constants';
+import { HOME2_MAIL_DIRECTORY_URL } from '../../../contract/origins';
 import { useI18n } from '../../../i18n';
 import type { PortalUserLink } from '../../../services/user-html-link';
 import { addPortalUserLink, deletePortalUserLink } from '../../../services/user-html-link';

@@ -13,11 +13,16 @@ import {
   nextWeekRange,
   filterCalItemsByRange,
   calendarRealignAnchorIso,
+  type CalendarWeekStart,
+  type MonthRef,
 } from '../../../lib/date';
 import { clearRuntimeElementCss, setRuntimeElementCss } from '../../../lib/runtime-element-style';
 import { useSettings } from '../../../context/settings';
 import { buildCalendarGridHtml } from '../grid';
-import { SK, KING_LMS_ASSIGNMENT_SYNC_URL } from '../../../shared/constants';
+import type { CalEvent } from '../types';
+import type { AppLanguage } from '../../../domain/i18n/messages';
+import { SK } from '../../../contract/storage-keys';
+import { KING_LMS_ASSIGNMENT_SYNC_URL } from '../../../contract/sync';
 import { canonicalPortalHref } from '../../../domain/portal/portal-location-url';
 import storage from '../../../lib/storage';
 import {
@@ -42,6 +47,91 @@ interface AssignmentCalendarProps {
   payload: DuePayload | null;
   titles: { week: string; month: string };
   demoTodayIso?: string;
+}
+
+interface AssignmentGridOptions {
+  viewMode: 'week' | 'month';
+  weekStart: CalendarWeekStart;
+  language: AppLanguage;
+  demoTodayIso?: string;
+  demoNowMs?: number;
+}
+
+/** 表示中の週（または月の 6 週）の範囲だけを取り出して、グリッドの HTML を作る */
+function assignmentGridHtml(
+  events: CalEvent[],
+  weekParams: { start: string; end: string },
+  monthRef: MonthRef,
+  o: AssignmentGridOptions,
+): string {
+  const r =
+    o.viewMode === 'month'
+      ? sixWeekRange(monthRef.y, monthRef.m, o.weekStart)
+      : { start: weekParams.start, end: weekParams.end };
+  return buildCalendarGridHtml(filterCalItemsByRange(events, r.start, r.end), r, {
+    mode: o.viewMode,
+    monthRef: o.viewMode === 'month' ? monthRef : null,
+    ...assignmentViewMeta,
+    weekStart: o.weekStart,
+    language: o.language,
+    todayIso: o.demoTodayIso,
+    nowMs: o.demoNowMs,
+  });
+}
+
+function capturedAtOf(payload: DuePayload | null): number | null {
+  const capturedAt = payload?.capturedAt;
+  return capturedAt != null && Number.isFinite(capturedAt) ? capturedAt : null;
+}
+
+type I18nT = ReturnType<typeof useI18n>['t'];
+
+function AssignmentRefreshButton({
+  busy,
+  t,
+  onRefresh,
+}: {
+  busy: boolean;
+  t: I18nT;
+  onRefresh: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      id="p-assignment-refresh-btn"
+      className={`p-settings-resync-btn${busy ? ' is-busy' : ''}`}
+      disabled={busy}
+      aria-busy={busy}
+      aria-label={busy ? t.calendar.assignmentRefreshBusyAria : t.calendar.assignmentRefreshAria}
+      onClick={onRefresh}
+    >
+      {busy ? (
+        <>
+          <span className="p-assignment-refresh-spinner" aria-hidden />
+          <span className="p-assignment-refresh-label">{t.calendar.assignmentPreparing}</span>
+        </>
+      ) : (
+        <span className="p-assignment-refresh-label">{t.calendar.assignmentRefresh}</span>
+      )}
+    </button>
+  );
+}
+
+function AssignmentRefreshStatus({ t }: { t: I18nT }) {
+  const [before, after = ''] = t.calendar.assignmentRefreshLead.split('King LMS');
+  return (
+    <div className="p-assignment-refresh-status" role="status" aria-live="polite">
+      <span className="p-assignment-refresh-status__spinner" aria-hidden />
+      <div className="p-assignment-refresh-status__copy">
+        <p className="p-assignment-refresh-status__lead">
+          {before}
+          <strong>King LMS</strong>
+          {after}
+        </p>
+        <p className="p-assignment-refresh-status__hint">{t.calendar.assignmentRefreshHint}</p>
+      </div>
+    </div>
+  );
 }
 
 // ─── コンポーネント ────────────────────────────────────────────────────────
@@ -101,18 +191,12 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
   // ── 現在表示範囲の HTML を生成する ────────────────────────────────────
   const gridHtml = useMemo(() => {
     if (!hasData) return '';
-    const r =
-      viewMode === 'month'
-        ? sixWeekRange(monthRef.y, monthRef.m, weekStart)
-        : { start: weekParams.start, end: weekParams.end };
-    return buildCalendarGridHtml(filterCalItemsByRange(events, r.start, r.end), r, {
-      mode: viewMode,
-      monthRef: viewMode === 'month' ? monthRef : null,
-      ...assignmentViewMeta,
+    return assignmentGridHtml(events, weekParams, monthRef, {
+      viewMode,
       weekStart,
       language,
-      todayIso: demoTodayIso,
-      nowMs: demoNowMs,
+      demoTodayIso,
+      demoNowMs,
     });
   }, [
     hasData,
@@ -138,13 +222,13 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
   }, [gridHtml, hasData]);
 
   // ── 保存データ取得時刻の相対表示をリアルタイム更新 ─────────────────────
+  const capturedAt = capturedAtOf(payload);
   useEffect(() => {
-    if (!hasData) return;
-    if (payload?.capturedAt == null || !Number.isFinite(payload.capturedAt)) return;
+    if (!hasData || capturedAt === null) return;
     setCapturedNowMs(Date.now());
     const id = window.setInterval(() => setCapturedNowMs(Date.now()), 1000);
     return () => clearInterval(id);
-  }, [hasData, payload?.capturedAt]);
+  }, [hasData, capturedAt]);
 
   // ── King LMS 課題データの再取得（同期ページへ遷移）──────────────────
   async function handleRefresh() {
@@ -168,20 +252,9 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
       const el = calBodyRef.current;
       if (!el) return;
 
+      const gridOpts = { viewMode, weekStart, language, demoTodayIso, demoNowMs };
       // 現在の HTML（スワイプアウト用）
-      const r0 =
-        viewMode === 'month'
-          ? sixWeekRange(monthRef.y, monthRef.m, weekStart)
-          : { start: weekParams.start, end: weekParams.end };
-      const oldHtml = buildCalendarGridHtml(filterCalItemsByRange(events, r0.start, r0.end), r0, {
-        mode: viewMode,
-        monthRef: viewMode === 'month' ? monthRef : null,
-        ...assignmentViewMeta,
-        weekStart,
-        language,
-        todayIso: demoTodayIso,
-        nowMs: demoNowMs,
-      });
+      const oldHtml = assignmentGridHtml(events, weekParams, monthRef, gridOpts);
 
       // 次の表示範囲を計算してステートを更新
       let nextWp = weekParams;
@@ -197,19 +270,7 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
       }
 
       // 次の HTML（スワイプイン用）
-      const r1 =
-        viewMode === 'month'
-          ? sixWeekRange(nextMr.y, nextMr.m, weekStart)
-          : { start: nextWp.start, end: nextWp.end };
-      const newHtml = buildCalendarGridHtml(filterCalItemsByRange(events, r1.start, r1.end), r1, {
-        mode: viewMode,
-        monthRef: viewMode === 'month' ? nextMr : null,
-        ...assignmentViewMeta,
-        weekStart,
-        language,
-        todayIso: demoTodayIso,
-        nowMs: demoNowMs,
-      });
+      const newHtml = assignmentGridHtml(events, nextWp, nextMr, gridOpts);
 
       if (prefersReducedMotion()) {
         clearCalBodyLoadingAttrs(el);
@@ -262,9 +323,9 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
       : t.calendar.monthTitle(monthRef.y, monthRef.m + 1);
 
   const capturedAgo = useMemo(() => {
-    if (payload?.capturedAt == null || !Number.isFinite(payload.capturedAt)) return null;
-    return formatKingLmsCapturedAgo(payload.capturedAt, language, capturedNowMs);
-  }, [payload?.capturedAt, capturedNowMs, language]);
+    if (capturedAt === null) return null;
+    return formatKingLmsCapturedAgo(capturedAt, language, capturedNowMs);
+  }, [capturedAt, capturedNowMs, language]);
 
   return (
     <section
@@ -275,43 +336,14 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
       {/* ヘッダー行：タイトル + 再取得ボタン */}
       <div className="p-assignment-head-row">
         <span className="p-panel-head">{t.home.assignmentCalendar}</span>
-        <button
-          type="button"
-          id="p-assignment-refresh-btn"
-          className={`p-settings-resync-btn${refreshNavigating ? ' is-busy' : ''}`}
-          disabled={refreshNavigating}
-          aria-busy={refreshNavigating}
-          aria-label={
-            refreshNavigating
-              ? t.calendar.assignmentRefreshBusyAria
-              : t.calendar.assignmentRefreshAria
-          }
-          onClick={() => void handleRefresh()}
-        >
-          {refreshNavigating ? (
-            <>
-              <span className="p-assignment-refresh-spinner" aria-hidden />
-              <span className="p-assignment-refresh-label">{t.calendar.assignmentPreparing}</span>
-            </>
-          ) : (
-            <span className="p-assignment-refresh-label">{t.calendar.assignmentRefresh}</span>
-          )}
-        </button>
+        <AssignmentRefreshButton
+          busy={refreshNavigating}
+          t={t}
+          onRefresh={() => void handleRefresh()}
+        />
       </div>
 
-      {refreshNavigating ? (
-        <div className="p-assignment-refresh-status" role="status" aria-live="polite">
-          <span className="p-assignment-refresh-status__spinner" aria-hidden />
-          <div className="p-assignment-refresh-status__copy">
-            <p className="p-assignment-refresh-status__lead">
-              {t.calendar.assignmentRefreshLead.split('King LMS')[0]}
-              <strong>King LMS</strong>
-              {t.calendar.assignmentRefreshLead.split('King LMS')[1] ?? ''}
-            </p>
-            <p className="p-assignment-refresh-status__hint">{t.calendar.assignmentRefreshHint}</p>
-          </div>
-        </div>
-      ) : null}
+      {refreshNavigating ? <AssignmentRefreshStatus t={t} /> : null}
 
       {/* データ未取得メッセージ */}
       <div className="p-panel-body p-assignment-fetch-wrap" hidden={hasData}>

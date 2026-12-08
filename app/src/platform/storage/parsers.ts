@@ -1,10 +1,10 @@
 /**
- * storage キー毎のパーサ（§4.6.1）。
+ * storage のキーごとのパーサ。壊れた値や古い形式の値を既定値に寄せる。
  * パース失敗時は既定値を返し、storage へ書き戻さない。
  */
 
 import { APP_LANGUAGES, DEFAULT_LANGUAGE, type AppLanguage } from '../../domain/i18n/messages';
-import type { DueItem } from '../../ui/calendar/assignment';
+import type { DueItem } from '../../domain/calendar';
 import {
   EMPTY_CUSTOM_THEMES,
   parseCustomThemeCollection,
@@ -12,7 +12,7 @@ import {
 } from '../../domain/themes/custom-themes';
 import { normalizeUiFont, type UiFont } from '../../domain/ui-font';
 import { INSTALL_OPEN_PENDING_KEY, SK } from '../../contract/storage-keys';
-import { isRecord, parseBool, parseString, parseStringArray } from '../../contract/validation-core';
+import { isRecord, parseStringArray } from '../../contract/validation-core';
 import { DEFAULT_THEME } from '../../domain/themes/definitions';
 
 export type CalendarWeekStart = 'monday' | 'sunday';
@@ -36,7 +36,8 @@ export interface KingLmsCourseEntry {
 
 export interface KingLmsAssignmentDuePayload {
   items: DueItem[];
-  capturedAt: string;
+  /** 取得した時刻（Date.now() のミリ秒）。King LMS の bridge がこの形で保存する */
+  capturedAt: number;
 }
 
 const BOOL_DEFAULTS = {
@@ -124,8 +125,8 @@ export function parseKingLmsCourses(raw: unknown): KingLmsCourseEntry[] | undefi
 
 export function parseKingLmsAssignmentDue(raw: unknown): KingLmsAssignmentDuePayload | undefined {
   if (!isRecord(raw) || !Array.isArray(raw.items)) return undefined;
-  const capturedAt = typeof raw.capturedAt === 'string' ? raw.capturedAt : undefined;
-  if (!capturedAt) return undefined;
+  const capturedAt = typeof raw.capturedAt === 'number' ? raw.capturedAt : undefined;
+  if (capturedAt === undefined) return undefined;
   const items: DueItem[] = [];
   for (const item of raw.items) {
     if (!isRecord(item)) continue;
@@ -141,24 +142,24 @@ export function parseKingLmsAssignmentDue(raw: unknown): KingLmsAssignmentDuePay
   return { items, capturedAt };
 }
 
+function stringIds(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+}
+
+function parseShortcutCustomLink(entry: unknown): ShortcutCustomLink | null {
+  if (!isRecord(entry)) return null;
+  const { id, midashi, url } = entry;
+  if (typeof id !== 'string' || typeof midashi !== 'string' || typeof url !== 'string') return null;
+  return id && midashi && url ? { id, midashi, url } : null;
+}
+
 export function parseShortcutConfig(raw: unknown): ShortcutConfig | undefined {
   if (!isRecord(raw)) return undefined;
-  const order = Array.isArray(raw.order)
-    ? raw.order.filter((id): id is string => typeof id === 'string')
-    : [];
-  const hidden = Array.isArray(raw.hidden)
-    ? raw.hidden.filter((id): id is string => typeof id === 'string')
-    : [];
-  const custom: ShortcutCustomLink[] = [];
-  if (Array.isArray(raw.custom)) {
-    for (const entry of raw.custom) {
-      if (!isRecord(entry)) continue;
-      const id = typeof entry.id === 'string' ? entry.id : '';
-      const midashi = typeof entry.midashi === 'string' ? entry.midashi : '';
-      const url = typeof entry.url === 'string' ? entry.url : '';
-      if (id && midashi && url) custom.push({ id, midashi, url });
-    }
-  }
+  const order = stringIds(raw.order);
+  const hidden = stringIds(raw.hidden);
+  const custom = (Array.isArray(raw.custom) ? raw.custom : [])
+    .map(parseShortcutCustomLink)
+    .filter((link): link is ShortcutCustomLink => link !== null);
   if (order.length === 0 && hidden.length === 0 && custom.length === 0) return undefined;
   return { order, hidden, custom };
 }

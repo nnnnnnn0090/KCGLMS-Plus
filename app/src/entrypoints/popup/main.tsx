@@ -23,7 +23,11 @@ import { storageClient } from '../../platform/storage/client';
 import { parseCustomThemes, parseThemeId } from '../../platform/storage/parsers';
 import { resolveThemeTokens } from '../../domain/themes/custom-themes';
 import type { ThemeTokens } from '../../domain/themes/theme-tokens';
-import { messagesForLanguage, normalizeLanguage, type AppLanguage } from '../../i18n/messages';
+import {
+  messagesForLanguage,
+  normalizeLanguage,
+  type AppLanguage,
+} from '../../domain/i18n/messages';
 import { readExtensionVersion } from '../../lib/extension-version';
 import { normalizeUiFont, UI_FONT_STACK, uiFontStylesheetHref } from '../../domain/ui-font';
 import { checkExtensionUpdateAvailable } from '../../lib/fetch-latest-extension-version';

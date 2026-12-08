@@ -1,4 +1,4 @@
-import type { DueItem } from '../../ui/calendar/assignment';
+import type { DueItem } from '../../domain/calendar';
 import { FETCH_HOOK, KING_LMS_HOOK, MSG } from '../../contract/messages';
 
 /** fetch フック → オーバーレイ（捕捉データ） */

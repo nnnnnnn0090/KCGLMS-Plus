@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { messagesForLanguage } from '../i18n/messages';
+import { messagesForLanguage } from '../domain/i18n/messages';
 import { resolvePortalNavLabel } from './portal-nav-labels';
 
 describe('resolvePortalNavLabel', () => {

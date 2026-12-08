@@ -5,7 +5,7 @@
 import { createPortal } from 'react-dom';
 import type { RefObject } from 'react';
 import { useI18n } from '../../../../i18n';
-import type { ParsedChangelogRelease } from './settings-changelog';
+import type { ParsedChangelogRelease } from '../../../../domain/changelog';
 
 export interface SettingsChangelogModalProps {
   overlayEl: HTMLElement | null;

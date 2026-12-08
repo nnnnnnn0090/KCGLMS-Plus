@@ -8,7 +8,7 @@ import {
   pathIncludesPortalApiSegment,
   pathLastSegment,
   pathnameIncludesFragment,
-} from '../../lib/api-paths';
+} from '../../contract/api-paths';
 
 export function toAbs(u: string): string {
   try {

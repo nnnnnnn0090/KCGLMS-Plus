@@ -1,4 +1,4 @@
-/** z-index 凍結値。 */
+/** オーバーレイ・カバー・トーストなどの重なり順（z-index）。 */
 
 export const ZINDEX = {
   portalBackdrop: 2147483646,

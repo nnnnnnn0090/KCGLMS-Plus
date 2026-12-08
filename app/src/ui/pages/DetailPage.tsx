@@ -5,7 +5,7 @@
  * 元 DOM のリンクを委譲クリックで開きます。
  */
 
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
 import { urls, pageFetch } from '../../lib/api';
 import { usePortalMessage, type PortalCapturedMessage } from '../../hooks/usePortalMessage';
 import {
@@ -14,7 +14,7 @@ import {
 } from '../../lib/portal-messages-pages';
 import { formatMessageBody } from '../../lib/dom';
 import { PageShell } from '../components/layout/PageShell';
-import { useI18n } from '../../i18n';
+import { useI18n, type I18nMessages } from '../../i18n';
 
 // ─── 型 ───────────────────────────────────────────────────────────────────
 
@@ -94,6 +94,60 @@ function AttachmentList({ files }: { files: unknown[] }) {
   );
 }
 
+// ─── 掲載情報 ──────────────────────────────────────────────────────────────
+
+interface MetaRow {
+  key: string;
+  val: ReactNode;
+}
+
+/** 掲載日・送信者・分類のうち、値のあるものだけを返す */
+function detailMetaRows(detail: NewsDetail, t: I18nMessages): MetaRow[] {
+  const isUrgent = String(detail.importanceCd) === '02';
+  return [
+    {
+      key: t.detailPage.postedAt,
+      val: (
+        <span className="p-news-detail-date-line">
+          <span>{String(detail.newsDate ?? '').trim()}</span>
+          {isUrgent && (
+            <span className="p-news-urgent-badge" aria-hidden="true">
+              {t.newsList.urgent}
+            </span>
+          )}
+        </span>
+      ),
+    },
+    { key: t.detailPage.sender, val: String(detail.sender ?? '').trim() },
+    { key: t.detailPage.category, val: String(detail.category ?? '').trim() },
+  ].filter((r) => r.val);
+}
+
+function DetailMetaBody({ detail, t }: { detail: NewsDetail | null; t: I18nMessages }) {
+  if (!detail) return <p className="p-empty">{t.common.loading}</p>;
+  const metaRows = detailMetaRows(detail, t);
+  if (metaRows.length === 0) return <p className="p-empty">{t.common.noInfo}</p>;
+  return (
+    <div className="p-news-detail-meta-grid">
+      {metaRows.map((r) => (
+        <div key={r.key} className="p-news-detail-meta-row">
+          <span className="p-news-detail-meta-k">{r.key}</span>
+          <span className="p-news-detail-meta-v">{r.val}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function detailTitle(detail: NewsDetail | null, t: I18nMessages): string {
+  if (!detail) return t.common.loading;
+  return String(detail.title ?? '').trim() || t.detailPage.fallbackTitle;
+}
+
+function detailFiles(detail: NewsDetail | null): unknown[] {
+  return detail && Array.isArray(detail.attachmentFiles) ? detail.attachmentFiles : [];
+}
+
 // ─── コンポーネント ────────────────────────────────────────────────────────
 
 export function DetailPage({ newsDetailId }: DetailPageProps) {
@@ -114,32 +168,9 @@ export function DetailPage({ newsDetailId }: DetailPageProps) {
 
   usePortalMessage(handleMessage);
 
-  const title = detail
-    ? String(detail.title ?? '').trim() || t.detailPage.fallbackTitle
-    : t.common.loading;
+  const title = detailTitle(detail, t);
   const bodyHtml = detail ? formatMessageBody(String(detail.naiyo ?? '')) : '';
-  const files = detail && Array.isArray(detail.attachmentFiles) ? detail.attachmentFiles : [];
-  const isUrgent = detail != null && String(detail.importanceCd) === '02';
-
-  const metaRows = detail
-    ? [
-        {
-          key: t.detailPage.postedAt,
-          val: (
-            <span className="p-news-detail-date-line">
-              <span>{String(detail.newsDate ?? '').trim()}</span>
-              {isUrgent && (
-                <span className="p-news-urgent-badge" aria-hidden="true">
-                  {t.newsList.urgent}
-                </span>
-              )}
-            </span>
-          ),
-        },
-        { key: t.detailPage.sender, val: String(detail.sender ?? '').trim() },
-        { key: t.detailPage.category, val: String(detail.category ?? '').trim() },
-      ].filter((r) => r.val)
-    : [];
+  const files = detailFiles(detail);
 
   return (
     <PageShell
@@ -160,22 +191,7 @@ export function DetailPage({ newsDetailId }: DetailPageProps) {
         <section className="p-panel">
           <span className="p-panel-head">{t.detailPage.postedInfo}</span>
           <div className="p-panel-body">
-            {detail ? (
-              metaRows.length > 0 ? (
-                <div className="p-news-detail-meta-grid">
-                  {metaRows.map((r) => (
-                    <div key={r.key} className="p-news-detail-meta-row">
-                      <span className="p-news-detail-meta-k">{r.key}</span>
-                      <span className="p-news-detail-meta-v">{r.val}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="p-empty">{t.common.noInfo}</p>
-              )
-            ) : (
-              <p className="p-empty">{t.common.loading}</p>
-            )}
+            <DetailMetaBody detail={detail} t={t} />
           </div>
         </section>
 

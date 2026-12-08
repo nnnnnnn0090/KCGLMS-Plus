@@ -1,12 +1,12 @@
 import type { RefObject } from 'react';
 import { themeDisplayName } from '../../../../i18n';
-import type { AppLanguage, I18nMessages } from '../../../../i18n/messages';
+import type { AppLanguage, I18nMessages } from '../../../../domain/i18n/messages';
 import type { Settings } from '../../../../context/settings';
 import { THEMES, type ThemeTokens } from '../../../../domain/themes';
 import homeCornerCharacterUrl from '../../../../assets/914_20260621035718-display.webp';
 import {
   EXISTING_SYNC_STEP_ID,
-  PROGRESS_WIDTH_CLASS,
+  tourProgressWidth,
   RECOMMENDED_THEME_KEYS,
   mascotIllustratorName,
   mascotIllustratorUrl,
@@ -69,7 +69,7 @@ export function GuidedTourSteps({
         {steps.length}
       </span>
       <span className="p-tour-progress-track">
-        <span className={PROGRESS_WIDTH_CLASS[`${stepIndex + 1}/${steps.length}`] ?? 'tw-w-full'} />
+        <span style={{ width: tourProgressWidth(stepIndex + 1, steps.length) }} />
       </span>
     </div>
   );

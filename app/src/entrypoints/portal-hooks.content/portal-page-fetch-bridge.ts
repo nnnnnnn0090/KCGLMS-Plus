@@ -5,6 +5,7 @@
  */
 
 import { devWarn } from '../../lib/debug';
+import { resolvePortalBridgeUrl } from '../../contract/api-paths';
 import { FETCH_HOOK, PORTAL_CP_AUTHORIZE_READY } from '../../contract/messages';
 import { pageFetchRetryDelayMs, TIMING } from '../../contract/timing';
 import { hasPortalCpAuthorizeHeaders } from './portal-header-cache';
@@ -170,16 +171,25 @@ export function installFetchBridge(): void {
     if (!e.data) return;
 
     if (e.data.type === FETCH_HOOK.pageFetch) {
-      const url = e.data.url;
-      if (url) waitAndFetch(String(url));
+      const url = resolvePortalBridgeUrl(e.data.url);
+      if (url) waitAndFetch(url);
+      else devWarn('portal-hooks: pageFetch rejected (not a portal API URL)');
       return;
     }
 
     if (e.data.type === FETCH_HOOK.portalApiRequest) {
       const msg = e.data as PortalApiRequestMessage;
-      if (!msg.id || !msg.url) return;
+      if (!msg.id || typeof msg.id !== 'string') return;
+      const url = resolvePortalBridgeUrl(msg.url);
+      if (!url) {
+        // 待たせずに失敗を返す（認証ヘッダーは付けない・送らない）
+        devWarn('portal-hooks: portal API request rejected (not a portal API URL)');
+        postPortalApiResponse(msg.id, false, 0, null);
+        return;
+      }
       const method: PortalApiMethod = msg.method === 'POST' ? 'POST' : 'GET';
-      waitAndPortalApi(msg.id, method, String(msg.url), msg.body);
+      const body = typeof msg.body === 'string' ? msg.body : undefined;
+      waitAndPortalApi(msg.id, method, url, body);
     }
   });
 }

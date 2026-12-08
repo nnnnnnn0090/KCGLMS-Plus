@@ -6,7 +6,7 @@ import { useEffect, useId, useRef, useState, type AnimationEvent, type FormEvent
 import { createPortal } from 'react-dom';
 import type { CustomCalEvent, CustomCalWeekday } from '../../../domain/custom-cal-events';
 import type { CustomCalEventInput } from '../../../context/custom-cal-events';
-import { PORTAL_DOM } from '../../../shared/constants';
+import { PORTAL_DOM } from '../../../contract/dom';
 import { parseIsoLocal, toIsoLocal, type CalendarWeekStart } from '../../../lib/date';
 import { useI18n } from '../../../i18n';
 import { useAnimatedClose, useDialogFocusTrap } from '../use-dialog-behavior';

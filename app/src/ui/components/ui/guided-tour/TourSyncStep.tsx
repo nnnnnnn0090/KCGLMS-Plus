@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useState, type ReactNode, type RefObject } from 'react';
-import type { I18nMessages } from '../../../../i18n/messages';
+import type { I18nMessages } from '../../../../domain/i18n/messages';
 import {
   alignWithPortalSyncData,
   getPortalMyLinksSyncEnabled,

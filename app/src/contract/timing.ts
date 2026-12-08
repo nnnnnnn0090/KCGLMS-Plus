@@ -1,4 +1,4 @@
-/** タイミング契約（§4.4.5）。 */
+/** 待ち時間やフレーム数など、表示のちらつきを防ぐためのタイミングの値。 */
 
 export const TIMING = {
   bootCoverRafDefault: 3,

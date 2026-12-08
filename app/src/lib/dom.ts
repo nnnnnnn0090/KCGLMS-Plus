@@ -160,16 +160,29 @@ export function newsHref(id: string | number): string {
   return `${location.origin}/portal/News/Detail/${encodeURIComponent(String(id))}`;
 }
 
+const MESSAGE_URL_RE = /\b(?:https?|ftp|file):\/\/[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|]/gi;
+
+function escMessageText(text: string): string {
+  return esc(text).replace(/\r?\n/g, '<br>');
+}
+
 /**
  * キノメッセージ本文をテキスト → 表示用 HTML に変換する。
  * 改行 → <br>、URL → <a>
+ *
+ * URL はエスケープ前の本文から探す。エスケープ後に探すと `&` が `&amp;` になった状態で
+ * href に入り、さらにエスケープされてリンク先が壊れる（`?a=1&b=2` が `&amp;b=2` になる）。
  */
 export function formatMessageBody(raw: string): string {
-  const escaped = esc(String(raw ?? ''));
-  const withBr = escaped.replace(/\r?\n/g, '<br>');
-  const urlRe = /(\b(https?|ftp|file):\/\/[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|])/gi;
-  return withBr.replace(
-    urlRe,
-    (url) => `<a href="${escAttr(url)}" target="_blank" rel="noopener noreferrer">${url}</a>`,
-  );
+  const text = String(raw ?? '');
+  let html = '';
+  let last = 0;
+  for (const match of text.matchAll(MESSAGE_URL_RE)) {
+    const url = match[0];
+    const start = match.index ?? 0;
+    html += escMessageText(text.slice(last, start));
+    html += `<a href="${escAttr(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>`;
+    last = start + url.length;
+  }
+  return html + escMessageText(text.slice(last));
 }

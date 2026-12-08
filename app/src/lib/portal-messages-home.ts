@@ -2,9 +2,9 @@
  * ホーム向けに、`portal-hooks` から届く `postMessage` を解釈して受信箱状態へ反映します。
  */
 
-import { MSG } from '../shared/constants';
+import { MSG } from '../contract/messages';
 import type { NewsListItem, PortalCapturedMessage } from '../shared/types';
-import { parsePortalUserLink } from '../services/user-html-link';
+import { parsePortalUserLink } from '../domain/portal/user-link';
 
 // ─── 型 ───────────────────────────────────────────────────────────────────
 

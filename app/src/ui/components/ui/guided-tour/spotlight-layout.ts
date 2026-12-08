@@ -17,13 +17,7 @@ export interface Viewport {
 }
 
 export type CardSide =
-  | 'bottom'
-  | 'top'
-  | 'right'
-  | 'left'
-  | 'inside'
-  | 'sheet-bottom'
-  | 'sheet-top';
+  'bottom' | 'top' | 'right' | 'left' | 'inside' | 'sheet-bottom' | 'sheet-top';
 
 export interface CardPlacement {
   left: number;

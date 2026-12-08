@@ -1,5 +1,5 @@
 /**
- * キー毎の型付き storage アクセサ（§10.2）。
+ * キーごとに型の付いた storage アクセサ。
  */
 
 import { INSTALL_OPEN_PENDING_KEY, SK } from '../../contract/storage-keys';

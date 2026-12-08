@@ -1,46 +1,40 @@
 /**
- * ポータル DOM 上のフッター文言で「生徒ポータルにいる」ことを確認する。
- * 認証情報（Cookie / X-CPAuthorize 等）は読み取らない。
+ * ログイン後のポータル HTML にある警告文から、みんなの活動の入室確認（gate）に使う pv を作る。
+ * 鍵の元の値は拡張に持たず、実行時にページから切り出す。認証情報（Cookie / X-CPAuthorize 等）は読み取らない。
  */
 
-import { PORTAL_STUDENT_KEY_VALUE } from '../contract/portal-student-key';
-import { hashPortalStudentKey } from '../lib/portal-student-key-hash';
-import { PORTAL_DOM } from '../shared/constants';
+import { extractPortalStudentGateMaterial } from '../contract/portal-student-key';
+import { hashPortalStudentGateMaterial } from '../lib/portal-student-key-hash';
+import { PORTAL_DOM } from '../contract/dom';
 
-const FOOTER_SELECTORS = [
-  'body > footer .container small',
-  'footer .container small',
-  'footer small',
-  '.footer small',
-] as const;
-
-function normalizeFooterText(text: string): string {
-  return text.replace(/\s+/g, ' ').trim();
-}
-
-function hostFooterSmallElements(): HTMLElement[] {
-  const out: HTMLElement[] = [];
-  for (const selector of FOOTER_SELECTORS) {
-    for (const node of document.querySelectorAll(selector)) {
-      if (!(node instanceof HTMLElement)) continue;
-      if (node.closest(`#${PORTAL_DOM.overlayRoot}`)) continue;
-      out.push(node);
-    }
+/** ポータル本体のインラインスクリプト（拡張オーバーレイ内は除く） */
+function hostInlineScriptTexts(): string[] {
+  const out: string[] = [];
+  for (const node of document.querySelectorAll('script:not([src])')) {
+    if (node.closest(`#${PORTAL_DOM.overlayRoot}`)) continue;
+    out.push(node.textContent ?? '');
   }
   return out;
 }
 
-/** ポータルフッターに生徒ゲート用の文言があるか */
-export function portalFooterContainsStudentKey(): boolean {
-  for (const el of hostFooterSmallElements()) {
-    const text = normalizeFooterText(el.textContent ?? '');
-    if (text.includes(PORTAL_STUDENT_KEY_VALUE)) return true;
-  }
-  return false;
+function readGateMaterialFromDocument(): string | null {
+  return extractPortalStudentGateMaterial(hostInlineScriptTexts());
 }
 
-/** iframe へ渡すゲート証明（SHA-256 ハッシュ）。フッター未確認時は null */
+/** 起動時に控えた警告文。控えていないとき・見つからなかったときは null */
+let capturedMaterial: string | null = null;
+
+/**
+ * 警告文を今のうちに控えておく。警告文は <head> のインラインスクリプトにあり、
+ * 起動処理が <head> を空にした後では読めないので、空にする前に呼ぶ。
+ */
+export function capturePortalStudentGateMaterial(): void {
+  capturedMaterial = readGateMaterialFromDocument();
+}
+
+/** iframe へ渡すゲート証明（SHA-256 ハッシュ）。警告文が見つからないときは null */
 export async function readPortalStudentKeyProof(): Promise<string | null> {
-  if (!portalFooterContainsStudentKey()) return null;
-  return hashPortalStudentKey(PORTAL_STUDENT_KEY_VALUE);
+  const material = capturedMaterial ?? readGateMaterialFromDocument();
+  if (!material) return null;
+  return hashPortalStudentGateMaterial(material);
 }

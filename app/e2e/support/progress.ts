@@ -11,5 +11,7 @@ export function logStepStart(index: number, total: number, label: string): void 
 }
 
 export function logStepDone(index: number, total: number, label: string, elapsedMs: number): void {
-  console.log(`[${timestamp()}] (${index}/${total}) ✓ ${label} (${(elapsedMs / 1000).toFixed(1)}s)`);
+  console.log(
+    `[${timestamp()}] (${index}/${total}) ✓ ${label} (${(elapsedMs / 1000).toFixed(1)}s)`,
+  );
 }

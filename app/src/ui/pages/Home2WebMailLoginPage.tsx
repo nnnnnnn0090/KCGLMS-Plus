@@ -1,25 +1,14 @@
 /** Home2 Web メールのログイン（Default.aspx）です。 */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { HOME2_MAIL_DEFAULT_URL, HOME2_ORIGIN } from '../../shared/constants';
+import { HOME2_MAIL_DEFAULT_URL, HOME2_ORIGIN } from '../../contract/origins';
 import { useI18n } from '../../i18n';
+import { getNative, setNativeInputValue } from './home2-mail-native';
 
 const ID_USER = 'MainContent_txtUserID';
 const ID_PASS = 'MainContent_txtPasswd';
 const ID_CHK = 'MainContent_chkShowLastPage';
 const ID_BTN = 'MainContent_butLogin';
-
-function getNative<T extends HTMLElement>(id: string): T | null {
-  const el = document.getElementById(id);
-  return el instanceof HTMLElement ? (el as T) : null;
-}
-
-function setNativeValue(el: HTMLInputElement, value: string): void {
-  const proto = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
-  proto?.set?.call(el, value);
-  el.dispatchEvent(new Event('input', { bubbles: true }));
-  el.dispatchEvent(new Event('change', { bubbles: true }));
-}
 
 function readUser(): string {
   return getNative<HTMLInputElement>(ID_USER)?.value ?? '';
@@ -59,8 +48,8 @@ export function Home2WebMailLoginPage() {
     if (!nativeReadyRef.current) return;
     const u = getNative<HTMLInputElement>(ID_USER);
     const p = getNative<HTMLInputElement>(ID_PASS);
-    if (u && u.value !== userId) setNativeValue(u, userId);
-    if (p && p.value !== passwd) setNativeValue(p, passwd);
+    if (u && u.value !== userId) setNativeInputValue(u, userId);
+    if (p && p.value !== passwd) setNativeInputValue(p, passwd);
     forceNativeShowLastPageOn();
   }, [userId, passwd]);
 
@@ -92,8 +81,8 @@ export function Home2WebMailLoginPage() {
       const c = getNative<HTMLInputElement>(ID_CHK);
       const btn = getNative<HTMLInputElement>(ID_BTN);
       if (!u || !p || !btn) return;
-      setNativeValue(u, userId);
-      setNativeValue(p, passwd);
+      setNativeInputValue(u, userId);
+      setNativeInputValue(p, passwd);
       if (c) {
         c.checked = true;
         c.dispatchEvent(new Event('change', { bubbles: true }));

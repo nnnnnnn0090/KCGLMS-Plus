@@ -1,4 +1,4 @@
-import { localeForLanguage, type AppLanguage } from '../i18n/messages';
+import { localeForLanguage, type AppLanguage } from '../domain/i18n/messages';
 
 /** Home2 メール一覧・本文の日時セル用（RFC 2822 風・末尾の括弧注記を除去してパース） */
 

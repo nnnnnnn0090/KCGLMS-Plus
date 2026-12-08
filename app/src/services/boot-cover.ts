@@ -1,9 +1,8 @@
 import { PORTAL_CONTENT_SCRIPT_MATCHES } from '../contract/origins';
-import { SK } from '../contract/storage-keys';
-import { DEFAULT_THEME, ensurePortalBackdrop, parseCustomThemeCollection } from '../domain/themes';
+import { DEFAULT_THEME, ensurePortalBackdrop } from '../domain/themes';
 import { storageRepo } from '../platform/storage/repo';
 
-/** portal-early: テーマ先行適用 + ブートカバー（F-002） */
+/** portal-early: React の描画前にテーマ色のカバーを出して、元のページが見えないようにする */
 export function isPortalEarlyTarget(): boolean {
   try {
     const pattern = PORTAL_CONTENT_SCRIPT_MATCHES.replace('*', '');
@@ -26,5 +25,3 @@ export function applyPortalEarlyBootCover(): void {
     })
     .catch(() => {});
 }
-
-export { SK };

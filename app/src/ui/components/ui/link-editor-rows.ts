@@ -2,7 +2,7 @@
  * LinkEditor の行組み立て（テスト可能な純関数）。
  */
 
-import { HOME_SHORTCUT_EXTRAS } from '../../../shared/constants';
+import { HOME_SHORTCUT_EXTRAS } from '../../../contract/origins';
 import type { PortalUserLink } from '../../../services/user-html-link';
 import { activePortalUserLinks } from '../../../services/user-html-link';
 import { isPortalSettingsMarkerLink } from '../../../services/portal-settings-sync';

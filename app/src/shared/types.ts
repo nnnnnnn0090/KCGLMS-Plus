@@ -3,8 +3,8 @@
  * postMessage の判別可能 union と、ホームのショートカットリンク設定型を含む。
  */
 
-import { MSG } from './constants';
-import type { MsgType } from './constants';
+import { MSG } from '../contract/messages';
+import type { MsgType } from '../contract/messages';
 
 type WithSource = { source?: string };
 

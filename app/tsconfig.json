@@ -5,7 +5,7 @@
     "noUncheckedIndexedAccess": false,
     "baseUrl": ".",
     "paths": {
-      "@community-boundary/*": ["../../shared/community-boundary/*"]
+      "@community-boundary/*": ["../shared/community-boundary/*"]
     }
   }
 }

@@ -4,8 +4,8 @@
  * `X-CPAuthorize` が揃ったタイミングで `PORTAL_CP_AUTHORIZE_READY` を発火し、ポーリング待機を減らします。
  */
 
-import { isPortalApiUrl } from '../../lib/api-paths';
-import { PORTAL_CP_AUTHORIZE_READY } from '../../shared/constants';
+import { isPortalApiUrl } from '../../contract/api-paths';
+import { PORTAL_CP_AUTHORIZE_READY } from '../../contract/messages';
 
 const CAPTURE_HEADERS = ['X-CPAuthorize', 'X-Requested-With', 'Content-Type', 'Accept'];
 

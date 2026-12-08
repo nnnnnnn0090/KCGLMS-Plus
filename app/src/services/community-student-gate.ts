@@ -1,5 +1,6 @@
 import { PORTAL_STUDENT_GATE_HEADER } from '../contract/portal-student-key';
 import { COMMUNITY_BOUNDARY_TIMING } from '@community-boundary/timing';
+import { reportFailure } from '../lib/report-failure';
 
 export type CommunityGateFailure = 'network' | 'forbidden' | 'timeout';
 
@@ -25,6 +26,7 @@ export async function establishCommunityStudentGate(
     if (error instanceof DOMException && error.name === 'TimeoutError') {
       return { ok: false, reason: 'timeout' };
     }
+    reportFailure('community', 'gate request', error);
     return { ok: false, reason: 'network' };
   }
 }

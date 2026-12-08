@@ -94,8 +94,6 @@ export function ensurePortalBackdrop(
   if (!el) {
     el = document.createElement('div');
     el.id = PORTAL_DOM.bootCover;
-    el.className =
-      'tw-fixed tw-inset-0 tw-z-boot-cover tw-pointer-events-none tw-m-0 tw-h-full tw-w-full tw-border-0 tw-p-0';
     el.setAttribute('aria-hidden', 'true');
   }
   if (themeName != null) {
@@ -111,6 +109,24 @@ export function ensurePortalBackdrop(
   } else if (!el.parentElement) {
     parent.appendChild(el);
   }
+}
+
+/**
+ * React の初回描画が落ち着くまで数フレーム待ってから、ブートカバーを固定背景として残す。
+ * すぐに差し替えると描画前の一瞬だけホストページが見えるため。
+ */
+export function retainPortalBackdropAfterFrames(
+  frameCount: number,
+  themeName: string,
+  customThemes: StoredCustomThemeCollection,
+): void {
+  if (frameCount <= 0) {
+    ensurePortalBackdrop(themeName, customThemes);
+    return;
+  }
+  requestAnimationFrame(() =>
+    retainPortalBackdropAfterFrames(frameCount - 1, themeName, customThemes),
+  );
 }
 
 export function removePortalBackdrop(): void {

@@ -23,7 +23,7 @@ import {
   type CustomCalEventDraft,
   type StoredCustomCalEventCollection,
 } from '../domain/custom-cal-events';
-import { SK } from '../shared/constants';
+import { SK } from '../contract/storage-keys';
 import storage from '../lib/storage';
 import { useSettings } from './settings';
 

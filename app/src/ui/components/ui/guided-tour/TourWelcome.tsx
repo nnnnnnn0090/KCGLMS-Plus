@@ -4,7 +4,7 @@
  */
 
 import type { ReactNode, RefObject } from 'react';
-import type { I18nMessages } from '../../../../i18n/messages';
+import type { I18nMessages } from '../../../../domain/i18n/messages';
 
 const BRAND_ICON_PATH = '/community/activity-icon.png';
 

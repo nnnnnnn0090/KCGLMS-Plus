@@ -3,14 +3,13 @@
  */
 
 import { createElement } from 'react';
-import '../../styles/tailwind-overlay.css';
+import '../../styles/overlay.css';
 import {
   appendPortalOverlayShell,
-  ensurePortalBackdrop,
   parseCustomThemeCollection,
   removePortalBackdrop,
+  retainPortalBackdropAfterFrames,
   syncPortalTheme,
-  type StoredCustomThemeCollection,
 } from '../../domain/themes';
 import storage from '../../lib/storage';
 import { upsertRuntimeCss } from '../../platform/runtime-css';
@@ -20,24 +19,10 @@ import {
   HOME2_MAIL_OVERLAY_SURFACE_CLASS,
   PORTAL_BOOT_COVER_RAF_FRAMES,
   PORTAL_DOM,
-  SK,
-} from '../../shared/constants';
+} from '../../contract/dom';
+import { SK } from '../../contract/storage-keys';
 import { hostTweakCssForHome2MailLayout } from './host-tweak-css';
 import { DEFAULT_THEME } from '../../domain/themes/definitions';
-
-function retainPortalBackdropAfterFrames(
-  frameCount: number,
-  themeName: string,
-  customThemes: StoredCustomThemeCollection,
-): void {
-  if (frameCount <= 0) {
-    ensurePortalBackdrop(themeName, customThemes);
-    return;
-  }
-  requestAnimationFrame(() =>
-    retainPortalBackdropAfterFrames(frameCount - 1, themeName, customThemes),
-  );
-}
 
 export async function mountHome2MailOverlay(route: Home2MailRoute): Promise<void> {
   try {
@@ -64,7 +49,7 @@ export async function mountHome2MailOverlay(route: Home2MailRoute): Promise<void
 
     const [{ createRoot }, { PortalApp }] = await Promise.all([
       import('react-dom/client'),
-      import('../../ui/app'),
+      import('../../ui/app/PortalApp'),
     ]);
     const root = createRoot(scroller);
     root.render(

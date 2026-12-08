@@ -39,7 +39,9 @@ test.describe('FL-01 first install', () => {
         });
       }
 
-      await portalPage.waitForLoadState('domcontentloaded', { timeout: 120_000 }).catch(() => undefined);
+      await portalPage
+        .waitForLoadState('domcontentloaded', { timeout: 120_000 })
+        .catch(() => undefined);
       await ensurePortalLoggedIn(portalPage);
       await waitForPortalOverlay(portalPage);
       await waitForLanguagePicker(portalPage);

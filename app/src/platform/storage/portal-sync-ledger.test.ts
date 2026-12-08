@@ -1,5 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { SK } from '../../contract/storage-keys';
+import {
+  LEGACY_PORTAL_SYNC_CACHE_META_KEY,
+  PORTAL_SYNC_DEVICE_KEY,
+  PORTAL_SYNC_LEDGER_KEY,
+  SK,
+} from '../../contract/storage-keys';
 import { portalSyncItemEntryId } from '../../domain/portal-sync-doc';
 import { installChromeStorageMock } from './chrome-storage-client.test-support';
 import {
@@ -7,9 +12,6 @@ import {
   hasPendingPortalSyncChanges,
   listPortalSyncBackups,
   restorePortalSyncBackup,
-  LEGACY_PORTAL_SYNC_CACHE_META_KEY,
-  PORTAL_SYNC_DEVICE_KEY,
-  PORTAL_SYNC_LEDGER_KEY,
   portalSyncStampKey,
   readLocalPortalSyncState,
   removePortalSyncedValues,

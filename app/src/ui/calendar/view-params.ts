@@ -4,7 +4,7 @@
 
 import { addDaysIso, parseIsoLocal, isoToMonthRef, type MonthRef } from '../../lib/date';
 import type { CalParams } from './types';
-import { messagesForLanguage, type AppLanguage } from '../../i18n/messages';
+import { messagesForLanguage, type AppLanguage } from '../../domain/i18n/messages';
 
 // ─── ラベル生成 ───────────────────────────────────────────────────────────
 

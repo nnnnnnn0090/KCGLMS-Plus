@@ -1,9 +1,9 @@
 import { createElement } from 'react';
-import '../../styles/tailwind-overlay.css';
+import '../../styles/overlay.css';
 import { CplanApp } from '../../ui/components/cplan/CplanApp';
 import { CPLAN_CONTENT_SCRIPT_MATCHES } from '../../contract/origins';
 import { TIMING } from '../../contract/timing';
-import { readCplanSnapshot } from '../../domain/cplan/snapshot';
+import { readCplanSnapshot } from '../../domain/cplan/read-snapshot';
 import {
   appendPortalOverlayShell,
   removePortalBackdrop,

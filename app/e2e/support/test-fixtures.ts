@@ -19,11 +19,14 @@ type WorkerFixtures = {
   extensionWorker: ExtensionContextHandle;
 };
 
-export const test = base.extend<{
-  extensionHandle: ExtensionContextHandle;
-  page: Page;
-  worker: Worker;
-}, WorkerFixtures>({
+export const test = base.extend<
+  {
+    extensionHandle: ExtensionContextHandle;
+    page: Page;
+    worker: Worker;
+  },
+  WorkerFixtures
+>({
   extensionWorker: [
     async ({}, use) => {
       const handle = await launchExtensionContext();
@@ -56,5 +59,8 @@ export const test = base.extend<{
 
 export function skipUnlessRealServerReady(): void {
   test.skip(!extensionBuildReady(), 'extension build missing — run npm run build first');
-  test.skip(!realServerReady(), 'PORTAL_MS_EMAIL / PORTAL_MS_PASSWORD required for real-server E2E');
+  test.skip(
+    !realServerReady(),
+    'PORTAL_MS_EMAIL / PORTAL_MS_PASSWORD required for real-server E2E',
+  );
 }

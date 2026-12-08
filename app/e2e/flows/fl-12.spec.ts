@@ -12,7 +12,10 @@ test.describe('FL-12 report flow', () => {
   skipUnlessRealServerReady();
 
   test('post report → alert confirmation', async ({ extensionHandle }) => {
-    test.skip(!communityCredentialsReady(), 'COMMUNITY_E2E_LOGIN_ID / COMMUNITY_E2E_PASSWORD required');
+    test.skip(
+      !communityCredentialsReady(),
+      'COMMUNITY_E2E_LOGIN_ID / COMMUNITY_E2E_PASSWORD required',
+    );
     test.setTimeout(180_000);
     const { page } = await openPortalHome(extensionHandle.context, { skipOnboarding: true });
     await openCommunityActivity(page);

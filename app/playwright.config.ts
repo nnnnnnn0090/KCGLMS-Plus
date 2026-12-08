@@ -12,10 +12,7 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI
     ? [['github'], ['html', { open: 'never' }]]
-    : [
-        ['line'],
-        ['list', { printSteps: true }],
-      ],
+    : [['line'], ['list', { printSteps: true }]],
   use: {
     trace: 'on-first-retry',
     viewport: { width: 1280, height: 800 },

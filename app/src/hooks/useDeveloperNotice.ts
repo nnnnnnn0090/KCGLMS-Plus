@@ -3,7 +3,8 @@
  */
 
 import { useMemo, useState, useEffect } from 'react';
-import type { AppLanguage } from '../i18n/messages';
+import type { AppLanguage } from '../domain/i18n/messages';
+import { reportFailure } from '../lib/report-failure';
 import {
   DEVELOPER_NOTICE_LANG_IDS,
   DEVELOPER_NOTICE_SELECT_LABEL,
@@ -48,7 +49,8 @@ export function useDeveloperNotice(preferredLanguage: AppLanguage): UseDeveloper
         if (cancelled) return;
         setNotice(parseDeveloperNoticeJson(json));
       })
-      .catch(() => {
+      .catch((error: unknown) => {
+        reportFailure('notice', 'load notice', error);
         if (!cancelled) setNotice(null);
       });
 

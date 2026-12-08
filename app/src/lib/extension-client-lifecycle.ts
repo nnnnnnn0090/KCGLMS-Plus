@@ -4,7 +4,7 @@
 
 import { readExtensionVersion } from './extension-version';
 import storage from './storage';
-import { SK } from '../shared/constants';
+import { SK } from '../contract/storage-keys';
 
 export interface ClientLifecycleTimestamps {
   installAt: string;

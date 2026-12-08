@@ -44,13 +44,7 @@ export type PortalSyncChoiceKind = 'join' | 'other-account';
  * - deleted: ポータル上の同期データを削除した
  */
 export type PortalSyncEventKind =
-  | 'synced'
-  | 'failed'
-  | 'used-remote'
-  | 'used-local'
-  | 'rebuilt'
-  | 'restored'
-  | 'deleted';
+  'synced' | 'failed' | 'used-remote' | 'used-local' | 'rebuilt' | 'restored' | 'deleted';
 
 export interface PortalSyncEvent {
   at: number;

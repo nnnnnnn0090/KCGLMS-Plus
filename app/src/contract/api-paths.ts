@@ -1,4 +1,4 @@
-/** ポータル REST API のパス断片（§8.1）。 */
+/** 学ポータルの REST API のパス。拡張とページ内フックで同じ値を使う。 */
 
 export const PORTAL_API = {
   newTopics: 'NewTopics',
@@ -27,6 +27,24 @@ export function isPortalApiUrl(u: string): boolean {
     return p.includes(PORTAL_API_PREFIX);
   } catch {
     return false;
+  }
+}
+
+/**
+ * MAIN ワールドのブリッジが、捕捉した認証ヘッダーを付けて代わりに取りに行ってよい URL。
+ * 同じオリジンの `/portal/api/` 配下だけを通し、絶対 URL に直して返す（それ以外は null）。
+ * ブリッジへの依頼はページ上のほかのスクリプトからも送れるので、外へ認証ヘッダーを送らないようにする。
+ */
+export function resolvePortalBridgeUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string' || raw === '') return null;
+  try {
+    const url = new URL(raw, location.href);
+    if (url.origin !== location.origin) return null;
+    if (url.username || url.password) return null;
+    if (!url.pathname.startsWith(PORTAL_API_PREFIX)) return null;
+    return url.href;
+  } catch {
+    return null;
   }
 }
 

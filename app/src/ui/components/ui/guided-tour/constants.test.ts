@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS } from '../../../../domain/settings';
 import { DEFAULT_THEME, THEMES } from '../../../../domain/themes';
 import {
   EXISTING_SYNC_STEP_ID,
-  PROGRESS_WIDTH_CLASS,
+  tourProgressWidth,
   RECOMMENDED_THEME_KEYS,
   STEPS,
   tourSteps,
@@ -28,10 +28,17 @@ describe('first-run tutorial', () => {
     expect(tourSteps(true)).toHaveLength(STEPS.length);
   });
 
-  it('has a progress width for every setup step', () => {
-    for (let index = 1; index <= STEPS.length; index += 1) {
-      expect(PROGRESS_WIDTH_CLASS[`${index}/${STEPS.length}`]).toBeDefined();
-    }
+  it('fills the progress bar in proportion to the step', () => {
+    expect(tourProgressWidth(1, 6)).toBe('16.6667%');
+    expect(tourProgressWidth(3, 6)).toBe('50%');
+    expect(tourProgressWidth(6, 6)).toBe('100%');
+    expect(tourProgressWidth(2, 5)).toBe('40%');
+    expect(tourProgressWidth(1, 7)).toBe('14.2857%');
+  });
+
+  it('shows a full bar for out-of-range steps', () => {
+    expect(tourProgressWidth(8, 7)).toBe('100%');
+    expect(tourProgressWidth(1, 0)).toBe('100%');
   });
 
   it('defaults to the powder theme and recommends it first', () => {

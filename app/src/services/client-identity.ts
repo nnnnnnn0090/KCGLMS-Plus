@@ -1,13 +1,8 @@
 /**
- * 拡張機能インストールごとの匿名ユーザー ID とライフサイクル記録（F-042/F-043）。
+ * 拡張機能インストールごとの匿名ユーザー ID と、インストール・更新日時の記録。
  */
 
-export { getOrCreateClientUserId, readClientUserIdForTelemetry } from '../lib/client-user-id';
-
-export {
-  getClientLifecycleTimestamps,
-  type ClientLifecycleTimestamps,
-} from '../lib/extension-client-lifecycle';
+export { readClientUserIdForTelemetry } from '../lib/client-user-id';
 
 import {
   CLIENT_SIGNATURE_HEADER,

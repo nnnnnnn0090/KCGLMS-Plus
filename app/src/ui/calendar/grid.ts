@@ -22,7 +22,11 @@ import {
 import { lookupKogiSession } from './kogi-session';
 import type { CalEvent, ViewMeta } from './types';
 import { assignmentStatusLabel, resolveAssignmentDisplayStatus } from './assignment';
-import { messagesForLanguage, normalizeLanguage, type AppLanguage } from '../../i18n/messages';
+import {
+  messagesForLanguage,
+  normalizeLanguage,
+  type AppLanguage,
+} from '../../domain/i18n/messages';
 import { buildKingLmsSamlLoginUrl } from '../../shared/king-lms-url';
 import {
   customCalEventsForIsoDate,
@@ -52,135 +56,278 @@ function customEventsAsCalEvents(
 
 // ─── 1 日分のイベント HTML ────────────────────────────────────────────────
 
+type DayEventOpts = Pick<
+  ViewMeta,
+  'calKind' | 'mode' | 'kingLmsCourses' | 'language' | 'nowMs' | 'kogiSessionIndex'
+> & { language: AppLanguage };
+
+/** 月表示の追加予定。週帯と同じくバッジ＋タイトル＋時刻 */
+function customEventHtml(ev: CalEvent, language: AppLanguage): string {
+  const t = messagesForLanguage(language);
+  const title = ev.title || t.common.untitled;
+  const timePlain = String(ev.calTime ?? '').trim();
+  const badge = `<span class="p-cal-custom-ev-badge" aria-hidden="true">${esc(t.calendar.customEventBadge)}</span>`;
+  const metaHtml = timePlain ? `<span class="p-cal-ev-meta">${esc(timePlain)}</span>` : '';
+  return (
+    `<button type="button" class="p-cal-ev p-cal-custom-ev" data-cal-kind="custom" data-custom-event-id="${escAttr(ev.customEventId ?? '')}" aria-label="${escAttr(`${title} · ${timePlain}`)}">` +
+    badge +
+    `<span class="p-cal-ev-title">${esc(title)}</span>` +
+    metaHtml +
+    '</button>'
+  );
+}
+
+/** 1 件の予定について、表示と data 属性に使う値 */
+interface EventFacts {
+  period: string | number | null | undefined;
+  room: string;
+  session: number | null;
+  meta: string;
+  tipPlain: string;
+  timeRange: string;
+  dueIso: string;
+  assignmentStatus: ReturnType<typeof resolveAssignmentDisplayStatus> | 'unknown';
+  href: string;
+}
+
+/** リンク先。予定に無ければ、授業は King LMS のコース、それ以外はシラバスから探す */
+function eventHref(
+  ev: CalEvent,
+  calKind: string,
+  kingLmsCourses: ViewMeta['kingLmsCourses'],
+  tipPlain: string,
+): string {
+  const fromEv = String(ev.href ?? '').trim();
+  if (fromEv) return fromEv;
+  return calKind === 'kogi'
+    ? findKingLmsUrl(kingLmsCourses, ev.title ?? '')
+    : syllabusUrl(ev.tooltip ?? '', tipPlain);
+}
+
+/** 授業の「n 限 · 教室 · 第 n 回」 */
+function kogiMetaText(
+  period: EventFacts['period'],
+  room: string,
+  session: number | null,
+  language: AppLanguage,
+): string {
+  const t = messagesForLanguage(language).calendar;
+  return [
+    period && t.periodValue(String(period)),
+    room,
+    session !== null && t.sessionValue(session),
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function eventFacts(ev: CalEvent, opts: DayEventOpts): EventFacts {
+  const { calKind } = opts;
+  const isKogi = calKind === 'kogi';
+  const isAssignment = calKind === 'assignment';
+  const { period: periodFromTip, room } = parseKogiMeta(ev.tooltip ?? '');
+  const period = periodFromTip || parseLeadingPeriodTitle(ev.title ?? '').firstNum;
+  const session = isKogi ? lookupKogiSession(opts.kogiSessionIndex, ev) : null;
+  const kogiMeta = kogiMetaText(period, room, session, opts.language);
+  const tipPlain = plainFromHtml(ev.tooltip ?? '');
+  const dueIso = isAssignment ? String(ev.start ?? '').trim() : '';
+  return {
+    period,
+    room,
+    session,
+    meta: String(ev.calMeta ?? '').trim() || kogiMeta,
+    tipPlain,
+    timeRange: isKogi ? kogiPeriodTimeRange(period) : String(ev.calTime ?? ''),
+    dueIso,
+    assignmentStatus: isAssignment
+      ? resolveAssignmentDisplayStatus(ev.assignmentSubmitted, dueIso || undefined, opts.nowMs)
+      : 'unknown',
+    href: eventHref(ev, calKind, opts.kingLmsCourses, tipPlain),
+  };
+}
+
+function attr(name: string, value: string | null | undefined | false): string {
+  return value ? ` ${name}="${escAttr(value)}"` : '';
+}
+
+function eventDataAttrs(ev: CalEvent, f: EventFacts, opts: DayEventOpts): string {
+  const { calKind } = opts;
+  const t = messagesForLanguage(opts.language).calendar;
+  const isKogi = calKind === 'kogi';
+  const sub = ev.assignmentSubmitted;
+  const subValue = calKind === 'assignment' && sub !== undefined ? String(sub) : null;
+  return (
+    `data-cal-title="${escAttr(ev.title ?? '')}" ` +
+    `data-cal-meta="${escAttr(f.meta)}" ` +
+    `data-cal-tip="${escAttr(f.tipPlain)}" ` +
+    `data-cal-time="${escAttr(f.timeRange)}"` +
+    attr('data-cal-kind', calKind) +
+    attr('data-cal-due-iso', f.dueIso) +
+    attr('data-cal-assignment-submitted', subValue) +
+    attr('data-cal-assignment-status', f.assignmentStatus !== 'unknown' && f.assignmentStatus) +
+    attr('data-cal-kogi-period', isKogi && f.period ? String(f.period).trim() : null) +
+    attr('data-cal-kogi-room', isKogi && f.room ? String(f.room).trim() : null) +
+    attr('data-cal-kogi-session', f.session !== null ? t.sessionValue(f.session) : null)
+  );
+}
+
+const ASSIGNMENT_STATUS_CLASS: Partial<Record<EventFacts['assignmentStatus'], string>> = {
+  submitted: 'is-assignment-submitted',
+  pending: 'is-assignment-pending',
+  overdue: 'is-assignment-overdue',
+};
+
+function eventInnerHtml(ev: CalEvent, f: EventFacts, opts: DayEventOpts): string {
+  const language = opts.language;
+  const titleSpan = `<span class="p-cal-ev-title">${esc(ev.title || messagesForLanguage(language).common.untitled)}</span>`;
+  const metaHtml =
+    opts.mode !== 'month' && f.meta ? `<span class="p-cal-ev-meta">${esc(f.meta)}</span>` : '';
+  if (f.assignmentStatus === 'unknown') return `${titleSpan}${metaHtml}`;
+  const badge = `<span class="p-cal-ev-assignment-badge is-${escAttr(f.assignmentStatus)}" aria-hidden="true">${esc(assignmentStatusLabel(f.assignmentStatus, language))}</span>`;
+  return `${badge}${titleSpan}${metaHtml}`;
+}
+
+function calendarEventHtml(ev: CalEvent, opts: DayEventOpts): string {
+  const f = eventFacts(ev, opts);
+  const statusClass = ASSIGNMENT_STATUS_CLASS[f.assignmentStatus];
+  const evClass = statusClass ? `p-cal-ev ${statusClass}` : 'p-cal-ev';
+  const dataAttrs = eventDataAttrs(ev, f, opts);
+  const inner = eventInnerHtml(ev, f, opts);
+  // King LMS へのリンクは、ログイン切れでも開けるよう SAML ログイン経由にする
+  const viaSaml = opts.calKind === 'kogi' || opts.calKind === 'assignment';
+  const navigationHref = f.href && viaSaml ? buildKingLmsSamlLoginUrl(f.href) : f.href;
+  return navigationHref
+    ? `<a class="${escAttr(evClass)}" href="${escAttr(navigationHref)}" target="_blank" rel="noopener noreferrer" ${dataAttrs}>${inner}</a>`
+    : `<div class="${escAttr(evClass)}" ${dataAttrs}>${inner}</div>`;
+}
+
+/** 授業カレンダーでは、空いた時限の分だけ隙間を入れて時限の位置を揃える */
+function periodGapHtml(prevPeriod: number | null, period: number): string {
+  const gapFrom = prevPeriod === null ? 1 : prevPeriod + 1;
+  return '<div class="p-cal-ev-gap" aria-hidden="true"></div>'.repeat(
+    Math.max(0, period - gapFrom),
+  );
+}
+
 function buildDayEventsHtml(
   dayItems: CalEvent[],
-  opts: Pick<
-    ViewMeta,
-    'calKind' | 'mode' | 'kingLmsCourses' | 'language' | 'nowMs' | 'kogiSessionIndex'
-  >,
+  rawOpts: Omit<DayEventOpts, 'language'> & { language?: AppLanguage },
 ): string {
-  const { calKind, mode, kingLmsCourses, language: rawLanguage } = opts;
-  const language = normalizeLanguage(rawLanguage);
-  const t = messagesForLanguage(language).calendar;
-  const common = messagesForLanguage(language).common;
+  const opts: DayEventOpts = { ...rawOpts, language: normalizeLanguage(rawOpts.language) };
   const parts: string[] = [];
   let prevPeriod: number | null = null;
-
   for (const ev of dayItems) {
     if (ev.customEventId) {
-      // 月表示のみ。週帯と同じくバッジ＋タイトル＋時刻
-      const timePlain = String(ev.calTime ?? '').trim();
-      const badge = `<span class="p-cal-custom-ev-badge" aria-hidden="true">${esc(t.customEventBadge)}</span>`;
-      const metaHtml = timePlain ? `<span class="p-cal-ev-meta">${esc(timePlain)}</span>` : '';
-      parts.push(
-        `<button type="button" class="p-cal-ev p-cal-custom-ev" data-cal-kind="custom" data-custom-event-id="${escAttr(ev.customEventId)}" aria-label="${escAttr(`${ev.title || common.untitled} · ${timePlain}`)}">` +
-          badge +
-          `<span class="p-cal-ev-title">${esc(ev.title || common.untitled)}</span>` +
-          metaHtml +
-          '</button>',
-      );
+      parts.push(customEventHtml(ev, opts.language));
       continue;
     }
-
-    const { period: periodFromTip, room } = parseKogiMeta(ev.tooltip ?? '');
-    const { firstNum } = parseLeadingPeriodTitle(ev.title ?? '');
-    const period = periodFromTip || firstNum;
-    const pNum = calKind === 'kogi' ? kogiPeriodNum(ev) : null;
-    const session = calKind === 'kogi' ? lookupKogiSession(opts.kogiSessionIndex, ev) : null;
-    const kogiMeta = [
-      period && t.periodValue(String(period)),
-      room,
-      session !== null && t.sessionValue(session),
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    const meta = String(ev.calMeta ?? '').trim() || kogiMeta;
-
-    // kogi カレンダーでは時限の空きを視覚的に表すギャップ要素を挿入する
-    if (calKind === 'kogi' && pNum !== null) {
-      const gapFrom = prevPeriod === null ? 1 : prevPeriod + 1;
-      for (let g = gapFrom; g < pNum; g++) {
-        parts.push('<div class="p-cal-ev-gap" aria-hidden="true"></div>');
-      }
+    const pNum = opts.calKind === 'kogi' ? kogiPeriodNum(ev) : null;
+    if (pNum !== null) {
+      parts.push(periodGapHtml(prevPeriod, pNum));
+      prevPeriod = pNum;
     }
-
-    const tipPlain = plainFromHtml(ev.tooltip ?? '');
-    const hrefFromEv = String(ev.href ?? '').trim();
-    let href = hrefFromEv;
-    if (!href) {
-      if (calKind === 'kogi') {
-        href = findKingLmsUrl(kingLmsCourses, ev.title ?? '');
-      } else {
-        href = syllabusUrl(ev.tooltip ?? '', tipPlain);
-      }
-    }
-    const timeRange = calKind === 'kogi' ? kogiPeriodTimeRange(period) : String(ev.calTime ?? '');
-
-    const metaHtml =
-      mode !== 'month' && meta ? `<span class="p-cal-ev-meta">${esc(meta)}</span>` : '';
-    const kindAttr = calKind ? ` data-cal-kind="${escAttr(calKind)}"` : '';
-    const dueIsoAttr =
-      calKind === 'assignment' && String(ev.start ?? '').trim()
-        ? ` data-cal-due-iso="${escAttr(String(ev.start).trim())}"`
-        : '';
-    const kogiPeriodAttr =
-      calKind === 'kogi' && period
-        ? ` data-cal-kogi-period="${escAttr(String(period).trim())}"`
-        : '';
-    const kogiRoomAttr =
-      calKind === 'kogi' && room ? ` data-cal-kogi-room="${escAttr(String(room).trim())}"` : '';
-    const kogiSessionAttr =
-      session !== null ? ` data-cal-kogi-session="${escAttr(t.sessionValue(session))}"` : '';
-    const sub = ev.assignmentSubmitted;
-    const dueIso = calKind === 'assignment' ? String(ev.start ?? '').trim() : '';
-    const assignmentStatus =
-      calKind === 'assignment'
-        ? resolveAssignmentDisplayStatus(sub, dueIso || undefined, opts.nowMs)
-        : 'unknown';
-    const subAttr =
-      calKind === 'assignment' && sub !== undefined
-        ? ` data-cal-assignment-submitted="${sub ? 'true' : 'false'}"`
-        : '';
-    const statusAttr =
-      assignmentStatus !== 'unknown'
-        ? ` data-cal-assignment-status="${escAttr(assignmentStatus)}"`
-        : '';
-    const statusBadge =
-      assignmentStatus !== 'unknown'
-        ? `<span class="p-cal-ev-assignment-badge is-${escAttr(assignmentStatus)}" aria-hidden="true">${esc(assignmentStatusLabel(assignmentStatus, language))}</span>`
-        : '';
-    const dataAttrs =
-      `data-cal-title="${escAttr(ev.title ?? '')}" ` +
-      `data-cal-meta="${escAttr(meta)}" ` +
-      `data-cal-tip="${escAttr(tipPlain)}" ` +
-      `data-cal-time="${escAttr(timeRange)}"${kindAttr}${dueIsoAttr}${subAttr}${statusAttr}${kogiPeriodAttr}${kogiRoomAttr}${kogiSessionAttr}`;
-    const titleSpan = `<span class="p-cal-ev-title">${esc(ev.title || common.untitled)}</span>`;
-    const inner =
-      assignmentStatus !== 'unknown'
-        ? `${statusBadge}${titleSpan}${metaHtml}`
-        : `${titleSpan}${metaHtml}`;
-    const evClasses = ['p-cal-ev'];
-    if (assignmentStatus === 'submitted') evClasses.push('is-assignment-submitted');
-    if (assignmentStatus === 'pending') evClasses.push('is-assignment-pending');
-    if (assignmentStatus === 'overdue') evClasses.push('is-assignment-overdue');
-    const evClass = evClasses.join(' ');
-
-    const navigationHref =
-      href && (calKind === 'kogi' || calKind === 'assignment')
-        ? buildKingLmsSamlLoginUrl(href)
-        : href;
-    parts.push(
-      navigationHref
-        ? `<a class="${escAttr(evClass)}" href="${escAttr(navigationHref)}" target="_blank" rel="noopener noreferrer" ${dataAttrs}>${inner}</a>`
-        : `<div class="${escAttr(evClass)}" ${dataAttrs}>${inner}</div>`,
-    );
-
-    if (pNum !== null) prevPeriod = pNum;
+    parts.push(calendarEventHtml(ev, opts));
   }
   return parts.join('');
 }
 
 // ─── グリッド HTML ─────────────────────────────────────────────────────────
+
+function groupEventsByDay(items: CalEvent[]): Map<string, CalEvent[]> {
+  const byDay = new Map<string, CalEvent[]>();
+  for (const item of Array.isArray(items) ? items : []) {
+    const day = calEventDayIso(item);
+    if (!day) continue;
+    const bucket = byDay.get(day);
+    if (bucket) bucket.push(item);
+    else byDay.set(day, [item]);
+  }
+  return byDay;
+}
+
+/** 時限順（時限の無いものは末尾） */
+function compareKogiPeriod(a: CalEvent, b: CalEvent): number {
+  const pa = kogiPeriodNum(a);
+  const pb = kogiPeriodNum(b);
+  if (pa === null || pb === null) return (pa === null ? 1 : 0) - (pb === null ? 1 : 0);
+  return pa - pb;
+}
+
+interface GridContext {
+  mode: 'week' | 'month';
+  monthRef: ViewMeta['monthRef'];
+  calKind: string;
+  language: AppLanguage;
+  todayIso: string;
+  byDay: Map<string, CalEvent[]>;
+  customEvents: readonly CustomCalEvent[];
+  eventOpts: Omit<DayEventOpts, 'language'> & { language: AppLanguage };
+}
+
+function dayItemsFor(iso: string, ctx: GridContext): CalEvent[] {
+  const dayItems = [...(ctx.byDay.get(iso) ?? [])];
+  if (ctx.calKind !== 'kogi') return dayItems;
+  dayItems.sort(compareKogiPeriod);
+  // 月表示: 追加予定は授業の下に載せる（週は帯 UI のみ）
+  if (ctx.mode === 'month')
+    dayItems.push(...customEventsAsCalEvents(ctx.customEvents, iso, ctx.language));
+  return dayItems;
+}
+
+function dayCellHtml(iso: string, ctx: GridContext): string {
+  const d = parseIsoLocal(iso);
+  const label = `${d.getMonth() + 1}/${d.getDate()}`;
+  const isToday = iso === ctx.todayIso;
+  // 月表示で対象月以外のセルを淡色にする
+  const isMuted =
+    ctx.mode === 'month' &&
+    !!ctx.monthRef &&
+    (d.getFullYear() !== ctx.monthRef.y || d.getMonth() !== ctx.monthRef.m);
+  const evHtml = buildDayEventsHtml(dayItemsFor(iso, ctx), ctx.eventOpts);
+  const cls = ['p-cal-cell', isMuted && 'is-muted', isToday && 'is-today']
+    .filter(Boolean)
+    .join(' ');
+  const ariaCur = isToday ? ' aria-current="date"' : '';
+  const calendarMessages = messagesForLanguage(ctx.language).calendar;
+  const dayAdd =
+    ctx.calKind === 'kogi' && ctx.mode === 'month'
+      ? `<button type="button" class="p-cal-custom-day-add" data-custom-day-add="${escAttr(iso)}" aria-label="${escAttr(calendarMessages.customBandAddAria)}" title="${escAttr(calendarMessages.customBandAdd)}">＋</button>`
+      : '';
+  return (
+    `<div class="${cls}"${ariaCur} data-cal-day-iso="${escAttr(iso)}">` +
+    `<div class="p-cal-day-num"><span>${esc(label)}</span>${dayAdd}</div>` +
+    `<div class="p-cal-day-body">${evHtml}</div>` +
+    '</div>'
+  );
+}
+
+function eventOptsFor(
+  viewMeta: ViewMeta | undefined,
+  base: Pick<GridContext, 'mode' | 'calKind' | 'language'>,
+): GridContext['eventOpts'] {
+  return {
+    ...base,
+    kingLmsCourses: Array.isArray(viewMeta?.kingLmsCourses) ? viewMeta.kingLmsCourses : [],
+    nowMs: viewMeta?.nowMs,
+    kogiSessionIndex: viewMeta?.kogiSessionIndex,
+  };
+}
+
+function gridContext(items: CalEvent[], viewMeta: ViewMeta | undefined): GridContext {
+  const mode = viewMeta?.mode === 'month' ? 'month' : 'week';
+  const calKind = viewMeta?.calKind ?? '';
+  const language = normalizeLanguage(viewMeta?.language);
+  return {
+    mode,
+    monthRef: viewMeta?.monthRef ?? null,
+    calKind,
+    language,
+    todayIso: viewMeta?.todayIso ?? toIsoLocal(new Date()),
+    byDay: groupEventsByDay(items),
+    customEvents: viewMeta?.customEvents ?? [],
+    eventOpts: eventOptsFor(viewMeta, { mode, calKind, language }),
+  };
+}
 
 /**
  * カレンダーグリッドの HTML 文字列を構築する。
@@ -191,92 +338,15 @@ export function buildCalendarGridHtml(
   range: { start: string; end: string },
   viewMeta: ViewMeta,
 ): string {
-  if (!range?.start || !range?.end) {
-    return `<p class="p-empty">${esc(messagesForLanguage(viewMeta?.language).calendar.rangeUnavailable)}</p>`;
-  }
-
+  const t = messagesForLanguage(viewMeta?.language).calendar;
+  if (!range?.start || !range?.end) return `<p class="p-empty">${esc(t.rangeUnavailable)}</p>`;
   const days = enumerateRange(range.start, range.end);
-  if (days.length === 0)
-    return `<p class="p-empty">${esc(messagesForLanguage(viewMeta?.language).calendar.noDates)}</p>`;
+  if (days.length === 0) return `<p class="p-empty">${esc(t.noDates)}</p>`;
 
-  const mode = viewMeta?.mode === 'month' ? 'month' : 'week';
-  const monthRef = viewMeta?.monthRef ?? null;
-  const kingLmsCourses = Array.isArray(viewMeta?.kingLmsCourses) ? viewMeta.kingLmsCourses : [];
-  const calKind = viewMeta?.calKind ?? '';
-  const weekStart = viewMeta?.weekStart ?? 'monday';
-  const language = normalizeLanguage(viewMeta?.language);
-  const todayIso = viewMeta?.todayIso ?? toIsoLocal(new Date());
-  const calendarMessages = messagesForLanguage(language).calendar;
-  const kogiSessionIndex = viewMeta?.kogiSessionIndex;
-
-  // イベントを日付でグループ化
-  const byDay = new Map<string, CalEvent[]>();
-  for (const item of Array.isArray(items) ? items : []) {
-    const day = calEventDayIso(item);
-    if (!day) continue;
-    const bucket = byDay.get(day);
-    if (bucket) bucket.push(item);
-    else byDay.set(day, [item]);
-  }
-
-  const heads = weekdayLabels(weekStart, language)
+  const ctx = gridContext(items, viewMeta);
+  const heads = weekdayLabels(viewMeta?.weekStart ?? 'monday', ctx.language)
     .map((w) => `<div class="p-cal-wd">${esc(w)}</div>`)
     .join('');
-
-  const cells = days
-    .map((iso) => {
-      const d = parseIsoLocal(iso);
-      const label = `${d.getMonth() + 1}/${d.getDate()}`;
-      const isToday = iso === todayIso;
-      // 月表示で対象月以外のセルを淡色にする
-      const isMuted =
-        mode === 'month' && monthRef
-          ? d.getFullYear() !== monthRef.y || d.getMonth() !== monthRef.m
-          : false;
-
-      const dayItems = [...(byDay.get(iso) ?? [])];
-      if (calKind === 'kogi') {
-        // kogi は時限順でソート（null は末尾）
-        dayItems.sort((a, b) => {
-          const pa = kogiPeriodNum(a);
-          const pb = kogiPeriodNum(b);
-          if (pa === null && pb === null) return 0;
-          if (pa === null) return 1;
-          if (pb === null) return -1;
-          return pa - pb;
-        });
-        // 月表示: 追加予定は授業の下に載せる（週は帯 UI のみ）
-        if (mode === 'month') {
-          const customItems = customEventsAsCalEvents(viewMeta?.customEvents ?? [], iso, language);
-          dayItems.push(...customItems);
-        }
-      }
-
-      const evHtml = buildDayEventsHtml(dayItems, {
-        calKind,
-        mode,
-        kingLmsCourses,
-        language,
-        nowMs: viewMeta?.nowMs,
-        kogiSessionIndex,
-      });
-      const cls = ['p-cal-cell', isMuted && 'is-muted', isToday && 'is-today']
-        .filter(Boolean)
-        .join(' ');
-      const ariaCur = isToday ? ' aria-current="date"' : '';
-      const dayAdd =
-        calKind === 'kogi' && mode === 'month'
-          ? `<button type="button" class="p-cal-custom-day-add" data-custom-day-add="${escAttr(iso)}" aria-label="${escAttr(calendarMessages.customBandAddAria)}" title="${escAttr(calendarMessages.customBandAdd)}">＋</button>`
-          : '';
-
-      return (
-        `<div class="${cls}"${ariaCur} data-cal-day-iso="${escAttr(iso)}">` +
-        `<div class="p-cal-day-num"><span>${esc(label)}</span>${dayAdd}</div>` +
-        `<div class="p-cal-day-body">${evHtml}</div>` +
-        '</div>'
-      );
-    })
-    .join('');
-
-  return `<div class="p-cal-grid is-${mode}">${heads}${cells}</div>`;
+  const cells = days.map((iso) => dayCellHtml(iso, ctx)).join('');
+  return `<div class="p-cal-grid is-${ctx.mode}">${heads}${cells}</div>`;
 }

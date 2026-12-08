@@ -11,7 +11,7 @@ import {
 import { semverGreater } from '../lib/semver';
 import storage from '../lib/storage';
 import { SK } from '../contract/storage-keys';
-import { messagesForLanguage, type AppLanguage } from '../i18n/messages';
+import { messagesForLanguage, type AppLanguage } from '../domain/i18n/messages';
 
 let inFlight: Promise<string> | null = null;
 

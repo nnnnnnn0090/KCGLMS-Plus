@@ -1,4 +1,4 @@
-/** `chrome.storage.local` のキー（§4.6.1）と background 用キー。 */
+/** `chrome.storage.local` のキーと background 用キー。保存済みデータと互換を保つため値は変えない。 */
 
 export const SK = {
   hideProfileName: 'portalThemeHideProfileName',
@@ -67,6 +67,19 @@ export const SK = {
 
 /** background: 初回インストール後のポータル自動オープン待ち */
 export const INSTALL_OPEN_PENDING_KEY = 'portalInstallOpenPending' as const;
+
+/* ── 設定の同期が端末に残す状態。値を変えると、更新前の同期の記録を読めなくなる ── */
+
+/** 項目ごとの変更時刻。キーは `portalThemeSyncStamp:` + storage キー */
+export const PORTAL_SYNC_STAMP_KEY_PREFIX = 'portalThemeSyncStamp:' as const;
+/** この端末（ブラウザプロファイル）の同期用 ID */
+export const PORTAL_SYNC_DEVICE_KEY = 'portalThemeSyncDevice' as const;
+/** 結び付いている同期スペースと、最後に同期した時点 */
+export const PORTAL_SYNC_LEDGER_KEY = 'portalThemeSyncLedger' as const;
+/** 同期前の自動バックアップ */
+export const PORTAL_SYNC_BACKUPS_KEY = 'portalThemeSyncBackups' as const;
+/** 旧実装の端末キャッシュ状態（移行後に削除） */
+export const LEGACY_PORTAL_SYNC_CACHE_META_KEY = 'portalThemePortalSyncCacheMeta' as const;
 
 export const PAGE = {
   HOME: 'home',

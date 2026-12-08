@@ -3,8 +3,8 @@
  * 再取得は `postMessage` で `portal-hooks`（MAIN）側のブリッジへ依頼します。
  */
 
-import { PORTAL_API } from './api-paths';
-import type { CalParams } from '../ui/calendar/types';
+import { PORTAL_API } from '../contract/api-paths';
+import type { CalParams } from '../domain/calendar';
 
 export type { CalParams };
 

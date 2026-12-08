@@ -21,6 +21,7 @@ jobs:
           cache-dependency-path: app/package-lock.json
       - run: npm ci
       - run: npm run lint
+      - run: npm run format:check
       - run: npx tsc --noEmit
       - run: npx depcruise src --config .dependency-cruiser.cjs
       - run: npm run type-coverage

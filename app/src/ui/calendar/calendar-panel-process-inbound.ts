@@ -87,117 +87,148 @@ function applyPassiveWeekMonthFromMessage(
   }
 }
 
+/** [1] 年バルク（または延長）の結果を、保持しているクライアント側データへマージする */
+function mergeBulkItems(m: CalendarPanelCalMutable, parsed: CalParams, items: CalEvent[]): void {
+  const kind = m.bulkFetchKind;
+  m.bulkFetchKind = null;
+  if (kind === 'extend-next' && m.bulkParsed) {
+    m.bulkItems = mergeCalItemLists(m.bulkItems ?? [], items);
+    m.bulkParsed = { start: m.bulkParsed.start, end: parsed.end };
+    return;
+  }
+  if (kind === 'extend-prev' && m.bulkParsed) {
+    m.bulkItems = mergeCalItemLists(items, m.bulkItems ?? []);
+    m.bulkParsed = { start: parsed.start, end: m.bulkParsed.end };
+    return;
+  }
+  // 年バルクが空なら、直前に描いた分を捨てない
+  m.bulkItems = items.length || !m.lastItems.length ? items : [...m.lastItems];
+  m.bulkParsed = parsed;
+  m.clientDataMode = true;
+}
+
+/** バルク取得を待っていた週／月の移動を、ここで確定させる */
+function applyPendingExtend(ctx: CalendarPanelInboundContext, m: CalendarPanelCalMutable): void {
+  const pending = m.pendingExtend;
+  if (!pending) return;
+  if (pending.weekParams) {
+    ctx.setWeekParams(pending.weekParams);
+    ctx.weekParamsRef.current = pending.weekParams;
+  }
+  if (pending.monthRef) {
+    ctx.setMonthRef(pending.monthRef);
+    ctx.monthRefRef.current = pending.monthRef;
+  }
+  m.pendingExtend = null;
+}
+
+function finishBulkFetch(
+  ctx: CalendarPanelInboundContext,
+  parsed: CalParams,
+  items: CalEvent[],
+): void {
+  const m = ctx.calRef.current;
+  // 週の再取得と並走し得るため、`pendingKey` / `loading` は触らない（直接フェッチ側に任せる）
+  m.bulkFetching = false;
+  m.bulkPendingKey = null;
+  mergeBulkItems(m, parsed, items);
+  applyPendingExtend(ctx, m);
+  ctx.redrawFromClient({ enterAnim: false });
+  ctx.syncToolbarLocked?.();
+}
+
+/** 週表示では、サーバーの週境界ではなく設定の週の始まりに揃える */
+function weekAlignedParams(
+  ctx: CalendarPanelInboundContext,
+  parsed: CalParams,
+  isMonth: boolean,
+): { weekParams: CalParams | null; monthRef: MonthRef | null } {
+  const sf = storeFromParsed(parsed, isMonth, ctx.weekParamsRef.current, ctx.monthRefRef.current);
+  if (isMonth || ctx.viewModeRef.current !== 'week') return sf;
+  const n = weekRangeContaining(parsed.start, ctx.weekStart);
+  return {
+    weekParams: { uKbn: parsed.uKbn || n.uKbn, start: n.start, end: n.end },
+    monthRef: sf.monthRef ?? isoToMonthRef(n.start),
+  };
+}
+
+/** [3] 週／月の直接取得の結果でグリッドを描き直し、次の移動に備えて年バルクを予約する */
+function finishDirectFetch(
+  ctx: CalendarPanelInboundContext,
+  parsed: CalParams,
+  isMonth: boolean,
+  items: CalEvent[],
+): void {
+  const m = ctx.calRef.current;
+  m.pendingKey = null;
+  m.loading = false;
+  m.storedUKbn = parsed.uKbn || m.storedUKbn;
+
+  const { weekParams, monthRef } = weekAlignedParams(ctx, parsed, isMonth);
+  ctx.setWeekParams(weekParams);
+  ctx.weekParamsRef.current = weekParams;
+  ctx.setMonthRef(monthRef);
+  ctx.monthRefRef.current = monthRef;
+
+  // 週表示では URL の区間がポータル既定（月曜始まり）のまま返ることがある。
+  // state 側では weekStart に揃えた weekParams を使うので、描画・lastParsed もそれに合わせる。
+  const drawParsed: CalParams =
+    !isMonth && ctx.viewModeRef.current === 'week' && weekParams ? weekParams : parsed;
+
+  m.lastItems = items;
+  m.lastParsed = drawParsed;
+
+  const enterAnim = m.pendingEnterAnim;
+  m.pendingEnterAnim = false;
+  ctx.redraw(items, drawParsed, { enterAnim });
+  ctx.syncToolbarLocked?.();
+  window.setTimeout(() => ctx.queueBulkYearFetch(), 0);
+}
+
+type InboundAction = 'bulk' | 'passive' | 'direct' | 'drop';
+
+interface KeyMatch {
+  /** 週／月の直接取得で待っているキーと一致 */
+  fetch: boolean;
+  /** 年バルクで待っているキーと一致 */
+  bulk: boolean;
+}
+
+/** 別の pendingKey に対する応答や、古い loading 中の応答。年バルクの応答は [1] に任せる */
+function isStaleForDirect(m: CalendarPanelCalMutable, match: KeyMatch): boolean {
+  if (match.bulk) return false;
+  return m.pendingKey !== null ? !match.fetch : m.loading;
+}
+
+/** `pageFetch` より先に届くリプレイ等では loading / pendingKey が未設定のままのことがある */
+function isDirectResult(m: CalendarPanelCalMutable, match: KeyMatch): boolean {
+  if (m.loading) return match.fetch;
+  return !m.bulkFetching && m.pendingKey === null && !match.bulk;
+}
+
+/** 受け取った応答を、ファイル冒頭の [1]〜[3] のどれとして扱うかを決める */
+function classifyInbound(m: CalendarPanelCalMutable, key: string): InboundAction {
+  const match: KeyMatch = {
+    fetch: m.pendingKey !== null && key === m.pendingKey,
+    bulk: m.bulkPendingKey !== null && key === m.bulkPendingKey,
+  };
+  if (match.bulk && m.bulkFetching) return 'bulk';
+  if ((m.clientDataMode && m.bulkParsed) || isStaleForDirect(m, match)) return 'passive';
+  return isDirectResult(m, match) ? 'direct' : 'drop';
+}
+
 export function runCalendarPanelInboundMessage(
   d: Record<string, unknown>,
   ctx: CalendarPanelInboundContext,
 ): void {
-  if (d.type !== ctx.msgType) return;
-  if (!Array.isArray(d.items)) return;
-
+  if (d.type !== ctx.msgType || !Array.isArray(d.items)) return;
   const parsed = d.requestUrl ? parseCalendarRequest(String(d.requestUrl)) : null;
   if (!parsed) return;
 
-  const m = ctx.calRef.current;
-  const key = rangeKey(parsed.start, parsed.end);
+  const items = d.items as CalEvent[];
   const isMonth = parsed.end === addDaysIso(parsed.start, 42);
-  const fetchMatches = m.pendingKey !== null && key === m.pendingKey;
-  const bulkMatches = m.bulkPendingKey !== null && key === m.bulkPendingKey;
-
-  // ── [1] バルクフェッチ完了 ────────────────────────────────────────────────
-  // 年単位のデータを受け取り、extend か initial かに応じてマージし clientDataMode へ移行する。
-  // pendingExtend がある場合は、あらかじめキューに積んでいた週/月移動をここで確定させる。
-  if (bulkMatches && m.bulkFetching) {
-    // 週の再取得と並走し得るため、`pendingKey` / `loading` は触らない（直接フェッチ側に任せる）
-    m.bulkFetching = false;
-    m.bulkPendingKey = null;
-    const items = d.items as CalEvent[];
-    const kind = m.bulkFetchKind;
-    m.bulkFetchKind = null;
-
-    if (kind === 'extend-next' && m.bulkParsed) {
-      m.bulkItems = mergeCalItemLists(m.bulkItems ?? [], items);
-      m.bulkParsed = { start: m.bulkParsed.start, end: parsed.end };
-    } else if (kind === 'extend-prev' && m.bulkParsed) {
-      m.bulkItems = mergeCalItemLists(items, m.bulkItems ?? []);
-      m.bulkParsed = { start: parsed.start, end: m.bulkParsed.end };
-    } else {
-      m.bulkItems = items.length ? items : m.lastItems.length ? [...m.lastItems] : items;
-      m.bulkParsed = parsed;
-      m.clientDataMode = true;
-    }
-
-    if (m.pendingExtend) {
-      if (m.pendingExtend.weekParams) {
-        ctx.setWeekParams(m.pendingExtend.weekParams);
-        ctx.weekParamsRef.current = m.pendingExtend.weekParams;
-      }
-      if (m.pendingExtend.monthRef) {
-        ctx.setMonthRef(m.pendingExtend.monthRef);
-        ctx.monthRefRef.current = m.pendingExtend.monthRef;
-      }
-      m.pendingExtend = null;
-    }
-
-    ctx.redrawFromClient({ enterAnim: false });
-    ctx.syncToolbarLocked?.();
-    return;
-  }
-
-  // ── [2] clientDataMode 中の非対象レスポンス ───────────────────────────────
-  // バルクデータ保持中にポータルが自動フェッチしたレスポンスが流れ込む場合がある。
-  // グリッドは再描画せず、最新の週/月パラメータのみ passive 更新する。
-  if (m.clientDataMode && m.bulkParsed) {
-    applyPassiveWeekMonthFromMessage(ctx, parsed, isMonth);
-    return;
-  }
-
-  // ── [2b] 別の pendingKey に対するレスポンス、または古い loading 中レスポンス ─
-  // ナビゲーション操作が重なった場合など、現在の pendingKey と一致しないレスポンスを
-  // 受け取ることがある。グリッドは更新せず、パラメータの passive 更新だけ行う。
-  // bulkPendingKey と一致する応答は [1] へ任せる（週キーと年キーが並走しても誤ってここに入れない）。
-  if (!bulkMatches && ((m.pendingKey !== null && !fetchMatches) || (!m.pendingKey && m.loading))) {
-    applyPassiveWeekMonthFromMessage(ctx, parsed, isMonth);
-    return;
-  }
-
-  // ── [3] 通常フェッチ完了 ─────────────────────────────────────────────────
-  // 週/月ナビゲーションによる直接フェッチのレスポンス。グリッドを即時再描画し、
-  // バルクフェッチをキューに積んで次回のクライアントサイドナビゲーションに備える。
-  // `pageFetch` より先に届くリプレイ等では loading / pendingKey が未設定のままのことがある。
-  const unsolicitedPaint = !m.loading && !m.bulkFetching && m.pendingKey === null && !bulkMatches;
-  if ((m.loading && fetchMatches) || unsolicitedPaint) {
-    m.pendingKey = null;
-    m.loading = false;
-    m.storedUKbn = parsed.uKbn || m.storedUKbn;
-
-    const sf = storeFromParsed(parsed, isMonth, ctx.weekParamsRef.current, ctx.monthRefRef.current);
-    let weekParams = sf.weekParams;
-    let monthRefNext = sf.monthRef;
-    if (!isMonth && ctx.viewModeRef.current === 'week') {
-      const n = weekRangeContaining(parsed.start, ctx.weekStart);
-      weekParams = { uKbn: parsed.uKbn || n.uKbn, start: n.start, end: n.end };
-      monthRefNext = monthRefNext ?? isoToMonthRef(n.start);
-    }
-    ctx.setWeekParams(weekParams);
-    ctx.weekParamsRef.current = weekParams;
-    ctx.setMonthRef(monthRefNext);
-    ctx.monthRefRef.current = monthRefNext;
-
-    const items = d.items as CalEvent[];
-
-    // 週表示では URL の区間がポータル既定（月曜始まり）のまま返ることがある。
-    // state 側では weekStart に揃えた weekParams を使うので、描画・lastParsed もそれに合わせる。
-    const drawParsed: CalParams =
-      !isMonth && ctx.viewModeRef.current === 'week' ? weekParams : parsed;
-
-    m.lastItems = items;
-    m.lastParsed = drawParsed;
-
-    const enterAnim = m.pendingEnterAnim;
-    m.pendingEnterAnim = false;
-    ctx.redraw(items, drawParsed, { enterAnim });
-    ctx.syncToolbarLocked?.();
-    window.setTimeout(() => ctx.queueBulkYearFetch(), 0);
-    return;
-  }
+  const action = classifyInbound(ctx.calRef.current, rangeKey(parsed.start, parsed.end));
+  if (action === 'bulk') finishBulkFetch(ctx, parsed, items);
+  else if (action === 'passive') applyPassiveWeekMonthFromMessage(ctx, parsed, isMonth);
+  else if (action === 'direct') finishDirectFetch(ctx, parsed, isMonth, items);
 }

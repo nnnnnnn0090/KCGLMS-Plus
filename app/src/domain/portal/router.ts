@@ -1,5 +1,5 @@
 /**
- * ポータル URL からページ種別を判定するルーター（F-001）。
+ * 学ポータルの URL からページの種類を判定するルーター。
  */
 
 import { PAGE, type PageType } from '../../contract/storage-keys';

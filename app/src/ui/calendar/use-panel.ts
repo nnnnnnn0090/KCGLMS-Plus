@@ -28,12 +28,7 @@ import { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react
 import {
   sixWeekRange,
   isoToMonthRef,
-  shiftMonthRef,
   type MonthRef,
-  prevWeekRange,
-  nextWeekRange,
-  calendarYearRangeFromIso,
-  calendarYearRangeBeforeInclusiveStart,
   filterCalItemsByRange,
   toIsoLocal,
   weekRangeContaining,
@@ -41,20 +36,21 @@ import {
   type CalendarWeekStart,
 } from '../../lib/date';
 import { pageFetch, parseCalendarRequest } from '../../lib/api';
-import { clearRuntimeElementCss, setRuntimeElementCss } from '../../lib/runtime-element-style';
 import { useSettings } from '../../context/settings';
 import { buildCalendarGridHtml } from './grid';
 import { usePortalMessage, type PortalCapturedMessage } from '../../hooks/usePortalMessage';
-import { rangeKey } from './merge';
 import { formatWeekTitle, formatMonthTitle } from './view-params';
-import { clearCalBodyLoadingAttrs, applyCalSwipe, setCalBodyHtmlSmooth } from './anim';
+import { clearCalBodyLoadingAttrs, setCalBodyHtmlSmooth } from './anim';
 import { runCalendarPanelInboundMessage } from './calendar-panel-process-inbound';
+import { useCalendarPanelNavigation } from './use-panel-navigation';
+import { academicYearFromRange, academicYearRange, academicYearsForRange } from './kogi-session';
 import {
-  academicYearFromRange,
-  academicYearRange,
-  academicYearsForRange,
-  buildKogiSessionIndex,
-} from './kogi-session';
+  createCalendarPanelState,
+  hasClientData,
+  recordKogiSessionItems,
+  type CalendarViewMode,
+  type CalendarViewPosition,
+} from './panel-state';
 import type { CalParams, CalEvent, ViewMeta } from './types';
 import { useI18n } from '../../i18n';
 
@@ -110,7 +106,7 @@ export function useCalendarPanel({
   const weekStart = settings.calendarWeekStart;
 
   // ── 表示状態 ──────────────────────────────────────────────────────────
-  const [viewMode, setViewMode] = useState<'week' | 'month'>('week');
+  const [viewMode, setViewMode] = useState<CalendarViewMode>('week');
   const [weekParams, setWeekParams] = useState<CalParams | null>(null);
   const [monthRef, setMonthRef] = useState<MonthRef | null>(null);
   const [gridHtml, setGridHtml] = useState('');
@@ -145,25 +141,7 @@ export function useCalendarPanel({
   };
 
   // ── 可変な表示パラメータを ref で保持（state と同期・上記モジュールコメント参照） ─
-  const calRef = useRef({
-    pendingKey: null as string | null,
-    bulkPendingKey: null as string | null,
-    loading: false,
-    bulkFetching: false,
-    bulkFetchKind: null as null | 'initial' | 'extend-next' | 'extend-prev',
-    clientDataMode: false, // true = バルクデータ持ち（クライアントナビゲーション可）
-    bulkItems: null as CalEvent[] | null, // 年単位で蓄積したデータ
-    bulkParsed: null as { start: string; end: string } | null,
-    pendingExtend: null as { weekParams?: CalParams; monthRef?: MonthRef } | null,
-    pendingEnterAnim: false,
-    swipeAnimating: false,
-    lastItems: [] as CalEvent[],
-    lastParsed: null as CalParams | null,
-    storedUKbn: '1',
-    sessionItemsByYear: new Map<number, CalEvent[]>(),
-    sessionRequestedYears: new Set<number>(),
-    sessionIndex: undefined as Map<string, number> | undefined,
-  });
+  const calRef = useRef(createCalendarPanelState());
 
   const weekParamsRef = useRef(weekParams);
   const monthRefRef = useRef(monthRef);
@@ -171,26 +149,42 @@ export function useCalendarPanel({
   weekParamsRef.current = weekParams;
   monthRefRef.current = monthRef;
   viewModeRef.current = viewMode;
-  const loadingWatchdogRef = useRef<number | null>(null);
-  const bulkWatchdogRef = useRef<number | null>(null);
 
   const [toolbarLocked, setToolbarLocked] = useState(false);
   const syncToolbarLockedFromRef = useCallback(() => {
     const m = calRef.current;
     setToolbarLocked(Boolean(m.loading || m.bulkFetching || m.swipeAnimating));
   }, []);
-  const clearLoadingWatchdog = useCallback(() => {
-    if (loadingWatchdogRef.current !== null) {
-      window.clearTimeout(loadingWatchdogRef.current);
-      loadingWatchdogRef.current = null;
-    }
+
+  /** 一覧 API に渡す学生区分。応答から覚えた値を優先する */
+  const currentUKbn = useCallback(
+    (): string | undefined => calRef.current.storedUKbn || weekParamsRef.current?.uKbn,
+    [],
+  );
+  const commitWeekParams = useCallback((wp: CalParams) => {
+    setWeekParams(wp);
+    weekParamsRef.current = wp;
   }, []);
-  const clearBulkWatchdog = useCallback(() => {
-    if (bulkWatchdogRef.current !== null) {
-      window.clearTimeout(bulkWatchdogRef.current);
-      bulkWatchdogRef.current = null;
-    }
+  const commitMonthRef = useCallback((mr: MonthRef) => {
+    setMonthRef(mr);
+    monthRefRef.current = mr;
   }, []);
+  const viewPosition = useCallback(
+    (): CalendarViewPosition => ({
+      mode: viewModeRef.current,
+      weekParams: weekParamsRef.current,
+      monthRef: monthRefRef.current,
+    }),
+    [],
+  );
+  const updateTitle = useCallback(
+    (range: { start: string; end: string }) => {
+      if (viewModeRef.current === 'week')
+        setTitle(formatWeekTitle(range.start, range.end, language));
+      else if (monthRefRef.current) setTitle(formatMonthTitle(monthRefRef.current, language));
+    },
+    [language],
+  );
 
   // ── ビューメタ（描画時に使う設定まとめ） ────────────────────────────
   const viewMetaForRender = useCallback(
@@ -211,8 +205,7 @@ export function useCalendarPanel({
 
   // ── 現在表示している範囲の CalParams ─────────────────────────────────
   const visibleParsed = useCallback((): CalParams | null => {
-    const m = calRef.current;
-    const uK = m.storedUKbn || weekParamsRef.current?.uKbn;
+    const uK = currentUKbn();
     if (!uK) return null;
     if (viewModeRef.current === 'month' && monthRefRef.current) {
       const r = sixWeekRange(monthRefRef.current.y, monthRefRef.current.m, weekStart);
@@ -220,7 +213,7 @@ export function useCalendarPanel({
     }
     if (weekParamsRef.current) return { ...weekParamsRef.current, uKbn: uK };
     return null;
-  }, [weekStart]);
+  }, [weekStart, currentUKbn]);
 
   // ── パネル表示切替 ────────────────────────────────────────────────────
   const applyPanelVisibility = useCallback(
@@ -237,18 +230,21 @@ export function useCalendarPanel({
   );
 
   // ── 授業カレンダー「第 n 回」用の学年度データ取得 ─────────────────────
-  const ensureKogiSessionData = useCallback((range: { start: string; end: string }) => {
-    const p = propsRef.current;
-    if (p.calKind !== 'kogi' || p.demoItems) return;
-    const m = calRef.current;
-    const uK = m.storedUKbn || weekParamsRef.current?.uKbn;
-    if (!uK || !range.start || !range.end) return;
-    for (const year of academicYearsForRange(range.start, range.end)) {
-      if (m.sessionRequestedYears.has(year)) continue;
-      m.sessionRequestedYears.add(year);
-      pageFetch(p.calUrl({ uKbn: uK, ...academicYearRange(year) }));
-    }
-  }, []);
+  const ensureKogiSessionData = useCallback(
+    (range: { start: string; end: string }) => {
+      const p = propsRef.current;
+      if (p.calKind !== 'kogi' || p.demoItems) return;
+      const m = calRef.current;
+      const uK = currentUKbn();
+      if (!uK || !range.start || !range.end) return;
+      for (const year of academicYearsForRange(range.start, range.end)) {
+        if (m.sessionRequestedYears.has(year)) continue;
+        m.sessionRequestedYears.add(year);
+        pageFetch(p.calUrl({ uKbn: uK, ...academicYearRange(year) }));
+      }
+    },
+    [currentUKbn],
+  );
 
   // ── クライアントサイド再描画（バルクデータ使用） ──────────────────────
   const redrawFromClient = useCallback(
@@ -262,138 +258,72 @@ export function useCalendarPanel({
       const filtered = filterCalItemsByRange(m.bulkItems, vp.start, vp.end);
       m.lastItems = filtered;
       m.lastParsed = vp;
-
-      if (viewModeRef.current === 'week') setTitle(formatWeekTitle(vp.start, vp.end, language));
-      else if (monthRefRef.current) setTitle(formatMonthTitle(monthRefRef.current, language));
-
+      updateTitle(vp);
       applyPanelVisibility(
         buildCalendarGridHtml(filtered, vp, viewMetaForRender()),
         filtered.length > 0,
         opts,
       );
     },
-    [applyPanelVisibility, ensureKogiSessionData, viewMetaForRender, visibleParsed, language],
+    [applyPanelVisibility, ensureKogiSessionData, viewMetaForRender, visibleParsed, updateTitle],
   );
 
   // ── 通常の再描画（fetch レスポンス後） ───────────────────────────────
   const redraw = useCallback(
     (items: CalEvent[], parsed: CalParams, opts?: { enterAnim?: boolean }) => {
-      const m = calRef.current;
-      if (m.clientDataMode && m.bulkParsed) {
+      if (hasClientData(calRef.current)) {
         redrawFromClient(opts);
         return;
       }
-
       ensureKogiSessionData(parsed);
-      if (viewModeRef.current === 'week')
-        setTitle(formatWeekTitle(parsed.start, parsed.end, language));
-      else if (monthRefRef.current) setTitle(formatMonthTitle(monthRefRef.current, language));
-
+      updateTitle(parsed);
       applyPanelVisibility(
         buildCalendarGridHtml(items, parsed, viewMetaForRender()),
         items.length > 0,
         opts,
       );
     },
-    [applyPanelVisibility, ensureKogiSessionData, redrawFromClient, viewMetaForRender, language],
+    [applyPanelVisibility, ensureKogiSessionData, redrawFromClient, viewMetaForRender, updateTitle],
   );
 
-  // ── バルク年取得の開始 ────────────────────────────────────────────────
-  const queueBulkYearFetch = useCallback(() => {
+  /** いまの表示を、取得済みのデータで描き直す（設定やコース一覧が変わったとき） */
+  const redrawCurrent = useCallback(() => {
     const m = calRef.current;
-    const wp = weekParamsRef.current;
-    if (m.bulkItems !== null || m.bulkFetching || m.clientDataMode) return;
-    const uK = m.storedUKbn || wp?.uKbn;
-    if (!uK || !wp || m.loading) return;
+    if (hasClientData(m)) redrawFromClient({ enterAnim: false });
+    else if (m.lastParsed) redraw(m.lastItems, m.lastParsed, { enterAnim: false });
+  }, [redraw, redrawFromClient]);
 
-    m.bulkFetching = true;
-    m.bulkFetchKind = 'initial';
-    const yr = calendarYearRangeFromIso(wp.start);
-    m.bulkPendingKey = rangeKey(yr.start, yr.end);
-    pageFetch(propsRef.current.calUrl({ uKbn: uK, start: yr.start, end: yr.end }));
-    clearBulkWatchdog();
-    bulkWatchdogRef.current = window.setTimeout(() => {
-      const mm = calRef.current;
-      if (!mm.bulkFetching || mm.bulkPendingKey !== rangeKey(yr.start, yr.end)) return;
-      mm.bulkFetching = false;
-      mm.bulkPendingKey = null;
-      mm.bulkFetchKind = null;
-      mm.pendingExtend = null;
-      syncToolbarLockedFromRef();
-    }, 15000);
-    syncToolbarLockedFromRef();
-  }, [clearBulkWatchdog, syncToolbarLockedFromRef]);
-
-  // ── ナビゲーション境界チェック（バルク範囲を超えるか） ────────────────
-  const atNavBoundary = useCallback((dir: 'prev' | 'next'): boolean => {
-    const m = calRef.current;
-    if (!m.bulkParsed?.start || !m.bulkParsed?.end) return false;
-
-    if (viewModeRef.current === 'week' && weekParamsRef.current) {
-      const p =
-        dir === 'prev'
-          ? prevWeekRange(weekParamsRef.current)
-          : nextWeekRange(weekParamsRef.current);
-      return dir === 'prev' ? p.start < m.bulkParsed.start : p.end > m.bulkParsed.end;
-    }
-
-    if (viewModeRef.current === 'month' && monthRefRef.current) {
-      const cand = shiftMonthRef(monthRefRef.current, dir === 'prev' ? -1 : 1);
-      const candStart = `${cand.y}-${String(cand.m + 1).padStart(2, '0')}-01`;
-      const nextMStart =
-        cand.m === 11
-          ? `${cand.y + 1}-01-01`
-          : `${cand.y}-${String(cand.m + 2).padStart(2, '0')}-01`;
-      return candStart < m.bulkParsed.start || nextMStart > m.bulkParsed.end;
-    }
-    return false;
-  }, []);
-
-  // ── バルク範囲の延長フェッチ ──────────────────────────────────────────
-  const queueBulkExtend = useCallback(
-    (dir: 'next' | 'prev') => {
-      const m = calRef.current;
-      if (m.bulkFetching || m.loading || m.swipeAnimating) return;
-      const uK = m.storedUKbn || weekParamsRef.current?.uKbn;
-      if (!uK || !m.bulkParsed) return;
-
-      const yr =
-        dir === 'next'
-          ? calendarYearRangeFromIso(m.bulkParsed.end)
-          : calendarYearRangeBeforeInclusiveStart(m.bulkParsed.start);
-
-      m.bulkFetchKind = dir === 'next' ? 'extend-next' : 'extend-prev';
-
-      if (viewModeRef.current === 'week' && weekParamsRef.current) {
-        const np =
-          dir === 'next'
-            ? nextWeekRange(weekParamsRef.current)
-            : prevWeekRange(weekParamsRef.current);
-        m.pendingExtend = { weekParams: np, monthRef: isoToMonthRef(np.start) };
-      } else if (viewModeRef.current === 'month' && monthRefRef.current) {
-        m.pendingExtend = { monthRef: shiftMonthRef(monthRefRef.current, dir === 'next' ? 1 : -1) };
-      } else {
-        m.bulkFetchKind = null;
-        return;
-      }
-
-      m.bulkFetching = true;
-      m.bulkPendingKey = rangeKey(yr.start, yr.end);
-      pageFetch(propsRef.current.calUrl({ uKbn: uK, start: yr.start, end: yr.end }));
-      clearBulkWatchdog();
-      bulkWatchdogRef.current = window.setTimeout(() => {
-        const mm = calRef.current;
-        if (!mm.bulkFetching || mm.bulkPendingKey !== rangeKey(yr.start, yr.end)) return;
-        mm.bulkFetching = false;
-        mm.bulkPendingKey = null;
-        mm.bulkFetchKind = null;
-        mm.pendingExtend = null;
-        syncToolbarLockedFromRef();
-      }, 15000);
-      syncToolbarLockedFromRef();
-    },
-    [clearBulkWatchdog, syncToolbarLockedFromRef],
-  );
+  const {
+    clearLoadingWatchdog,
+    clearBulkWatchdog,
+    queueBulkYearFetch,
+    navigate,
+    switchMode,
+    realignToWeekStart,
+  } = useCalendarPanelNavigation({
+    calRef,
+    propsRef,
+    weekParamsRef,
+    monthRefRef,
+    viewModeRef,
+    calBodyRef,
+    skipDomSyncRef,
+    pendingEnterAnimRef,
+    setViewMode,
+    setGridHtml,
+    setPanelVisible,
+    weekStart,
+    t,
+    syncToolbarLockedFromRef,
+    currentUKbn,
+    commitWeekParams,
+    commitMonthRef,
+    viewPosition,
+    updateTitle,
+    viewMetaForRender,
+    visibleParsed,
+    redrawFromClient,
+  });
 
   // ── postMessage ハンドラ（usePortalMessage と信頼条件を共有） ───────────
   /** 学年度 1 年分の応答なら「第 n 回」の集計に回して true を返す（グリッドの照合には流さない） */
@@ -406,22 +336,12 @@ export function useCalendarPanel({
       const year = parsed ? academicYearFromRange(parsed.start, parsed.end) : null;
       if (year === null) return false;
 
-      const m = calRef.current;
-      m.sessionRequestedYears.add(year);
-      m.sessionItemsByYear.set(year, d.items as CalEvent[]);
-      const index = new Map<string, number>();
-      for (const items of m.sessionItemsByYear.values()) {
-        for (const [k, v] of buildKogiSessionIndex(items)) index.set(k, v);
-      }
-      m.sessionIndex = index;
-
+      recordKogiSessionItems(calRef.current, year, d.items as CalEvent[]);
       // 週／月の取得待ち中は、その応答の描画で回数も載るので触らない（読み込み表示を上書きしない）
-      if (m.loading) return true;
-      if (m.clientDataMode && m.bulkParsed) redrawFromClient({ enterAnim: false });
-      else if (m.lastParsed) redraw(m.lastItems, m.lastParsed, { enterAnim: false });
+      if (!calRef.current.loading) redrawCurrent();
       return true;
     },
-    [redraw, redrawFromClient],
+    [redrawCurrent],
   );
 
   const handleCapturedMessage = useCallback(
@@ -462,11 +382,8 @@ export function useCalendarPanel({
       weekStart,
       toIsoLocal(new Date()),
     );
-    const mr = isoToMonthRef(wr.start);
-    weekParamsRef.current = wr;
-    monthRefRef.current = mr;
-    setWeekParams(wr);
-    setMonthRef(mr);
+    commitWeekParams(wr);
+    commitMonthRef(isoToMonthRef(wr.start));
 
     const m = calRef.current;
     m.storedUKbn = '1';
@@ -476,7 +393,7 @@ export function useCalendarPanel({
     m.lastItems = demoItems;
     m.lastParsed = wr;
     redrawFromClient({ enterAnim: true });
-  }, [demoItems, redrawFromClient, weekStart]);
+  }, [demoItems, redrawFromClient, weekStart, commitWeekParams, commitMonthRef]);
 
   // ── DOM 同期（gridHtml の変更を calBody に反映） ─────────────────────
   useLayoutEffect(() => {
@@ -488,215 +405,13 @@ export function useCalendarPanel({
     setCalBodyHtmlSmooth(el, gridHtml, undefined, { playEnterAnim: playEnter });
   }, [gridHtml, panelVisible]);
 
-  // ── 直接フェッチ（月移動など） ────────────────────────────────────────
-  const fetchRange = useCallback(
-    (params: CalParams, opts?: { lockBodyHeight?: boolean }) => {
-      const m = calRef.current;
-      // 年バルク取得中に直接フェッチを重ねると、[1] が先に来ても loading が残りツールバーが永久ロックし得る
-      // （週始まりを日曜にした直後の再整列 fetch がバルクと競合しやすい）
-      if (m.loading || m.swipeAnimating || m.bulkFetching) return;
-      const uKbn = params.uKbn || m.storedUKbn || weekParamsRef.current?.uKbn;
-      if (!uKbn) return;
-      m.pendingKey = rangeKey(params.start, params.end);
-      m.loading = true;
-      if (propsRef.current.hideWhenEmpty) setPanelVisible(true);
-      const body = calBodyRef.current;
-      if (body) {
-        body.dataset.calLoading = '';
-        body.dataset.calMode = viewModeRef.current;
-        if (opts?.lockBodyHeight) {
-          const h = Math.round(body.getBoundingClientRect().height);
-          if (h > 64) setRuntimeElementCss(body, 'min-height', `min-height:${h}px`);
-        } else {
-          clearRuntimeElementCss(body, 'min-height');
-        }
-      }
-      pendingEnterAnimRef.current = false;
-      setGridHtml(`<p class="p-empty p-cal-loading-msg">${t.calendar.loading}</p>`);
-      pageFetch(propsRef.current.calUrl({ uKbn, start: params.start, end: params.end }));
-      clearLoadingWatchdog();
-      const pendingKey = m.pendingKey;
-      loadingWatchdogRef.current = window.setTimeout(() => {
-        const mm = calRef.current;
-        if (!mm.loading || mm.pendingKey !== pendingKey) return;
-        mm.loading = false;
-        mm.pendingKey = null;
-        syncToolbarLockedFromRef();
-      }, 15000);
-      syncToolbarLockedFromRef();
-    },
-    [clearLoadingWatchdog, syncToolbarLockedFromRef, t],
-  );
-
-  // ── クライアントサイドナビゲーション ─────────────────────────────────
-  const navigateClientSide = useCallback(
-    (dir: 'prev' | 'next') => {
-      const m = calRef.current;
-      const vp0 = visibleParsed();
-      if (!vp0) return;
-
-      const oldItems = filterCalItemsByRange(m.bulkItems ?? [], vp0.start, vp0.end);
-      const oldHtml = buildCalendarGridHtml(oldItems, vp0, viewMetaForRender());
-
-      if (viewModeRef.current === 'week' && weekParamsRef.current) {
-        const np =
-          dir === 'prev'
-            ? prevWeekRange(weekParamsRef.current)
-            : nextWeekRange(weekParamsRef.current);
-        setWeekParams(np);
-        weekParamsRef.current = np;
-        const mr = isoToMonthRef(np.start);
-        setMonthRef(mr);
-        monthRefRef.current = mr;
-      } else if (viewModeRef.current === 'month' && monthRefRef.current) {
-        const nr = shiftMonthRef(monthRefRef.current, dir === 'prev' ? -1 : 1);
-        setMonthRef(nr);
-        monthRefRef.current = nr;
-      } else return;
-
-      const vp1 = visibleParsed();
-      if (!vp1) return;
-      const newItems = filterCalItemsByRange(m.bulkItems ?? [], vp1.start, vp1.end);
-      const newHtml = buildCalendarGridHtml(newItems, vp1, viewMetaForRender());
-
-      m.lastItems = newItems;
-      m.lastParsed = vp1;
-
-      if (viewModeRef.current === 'week') setTitle(formatWeekTitle(vp1.start, vp1.end, language));
-      else if (monthRefRef.current) setTitle(formatMonthTitle(monthRefRef.current, language));
-
-      if (propsRef.current.hideWhenEmpty && newItems.length === 0) {
-        setPanelVisible(false);
-        return;
-      }
-      setPanelVisible(true);
-
-      skipDomSyncRef.current = true;
-      setGridHtml(newHtml);
-      m.swipeAnimating = true;
-      syncToolbarLockedFromRef();
-      clearCalBodyLoadingAttrs(calBodyRef.current);
-      applyCalSwipe(calBodyRef.current, dir, oldHtml, newHtml, () => {
-        m.swipeAnimating = false;
-        skipDomSyncRef.current = false;
-        syncToolbarLockedFromRef();
-      });
-    },
-    [viewMetaForRender, visibleParsed, syncToolbarLockedFromRef, language],
-  );
-
-  // ── 公開: ナビゲーション ─────────────────────────────────────────────
-  const navigate = useCallback(
-    (dir: 'prev' | 'next') => {
-      const m = calRef.current;
-      if (m.loading || m.bulkFetching || m.swipeAnimating) return;
-
-      if (m.clientDataMode && m.bulkParsed) {
-        // 境界に達したら次の年のデータを延長取得してから移動
-        if (atNavBoundary(dir)) {
-          queueBulkExtend(dir);
-          return;
-        }
-        navigateClientSide(dir);
-        return;
-      }
-
-      const uK = m.storedUKbn || weekParamsRef.current?.uKbn;
-      if (viewModeRef.current === 'week' && weekParamsRef.current) {
-        const np =
-          dir === 'prev'
-            ? prevWeekRange(weekParamsRef.current)
-            : nextWeekRange(weekParamsRef.current);
-        setWeekParams(np);
-        weekParamsRef.current = np;
-        fetchRange(np);
-      } else if (viewModeRef.current === 'month' && monthRefRef.current && uK) {
-        const nr = shiftMonthRef(monthRefRef.current, dir === 'prev' ? -1 : 1);
-        setMonthRef(nr);
-        monthRefRef.current = nr;
-        fetchRange({ uKbn: uK, ...sixWeekRange(nr.y, nr.m, weekStart) });
-      }
-    },
-    [atNavBoundary, fetchRange, navigateClientSide, queueBulkExtend, weekStart],
-  );
-
-  // ── 公開: モード切替 ─────────────────────────────────────────────────
-  const switchMode = useCallback(
-    (mode: 'week' | 'month') => {
-      const m = calRef.current;
-      if (m.loading || m.bulkFetching || m.swipeAnimating) return;
-      if (mode === viewModeRef.current) return;
-
-      const uK = m.storedUKbn || weekParamsRef.current?.uKbn;
-      if (mode === 'month' && (!monthRefRef.current || !uK)) return;
-      if (mode === 'week' && !weekParamsRef.current) return;
-
-      setViewMode(mode);
-      viewModeRef.current = mode;
-
-      if (m.clientDataMode && m.bulkParsed) {
-        if (mode === 'month' && !monthRefRef.current && weekParamsRef.current) {
-          const nr = isoToMonthRef(weekParamsRef.current.start);
-          setMonthRef(nr);
-          monthRefRef.current = nr;
-        }
-        redrawFromClient({ enterAnim: true });
-        return;
-      }
-
-      // フェッチ経由の場合、レスポンス受信後にフェードインが走るようフラグを立てる
-      m.pendingEnterAnim = true;
-      if (mode === 'month' && monthRefRef.current && uK) {
-        fetchRange(
-          { uKbn: uK, ...sixWeekRange(monthRefRef.current.y, monthRefRef.current.m, weekStart) },
-          { lockBodyHeight: true },
-        );
-      } else if (mode === 'week' && weekParamsRef.current) {
-        fetchRange(weekParamsRef.current, { lockBodyHeight: true });
-      }
-    },
-    [fetchRange, redrawFromClient, weekStart],
-  );
-
   /** ストレージ読込前は in-memory 既定の月曜扱い。初回 ready で保存値が日曜なら必ず再整列する */
-  const prevCalendarWeekStartRef = useRef<CalendarWeekStart | null>(null);
+  const prevCalendarWeekStartRef = useRef<CalendarWeekStart>('monday');
   useEffect(() => {
-    if (!settingsReady) return;
-    if (prevCalendarWeekStartRef.current === null) {
-      prevCalendarWeekStartRef.current = 'monday';
-    }
-    if (prevCalendarWeekStartRef.current === weekStart) return;
+    if (!settingsReady || prevCalendarWeekStartRef.current === weekStart) return;
     prevCalendarWeekStartRef.current = weekStart;
-
-    const m = calRef.current;
-    const uK = m.storedUKbn || weekParamsRef.current?.uKbn;
-
-    if (viewModeRef.current === 'week' && weekParamsRef.current) {
-      const merged: CalParams = calParamsAfterWeekStartChange(
-        weekParamsRef.current,
-        weekStart,
-        toIsoLocal(new Date()),
-      );
-      weekParamsRef.current = merged;
-      setWeekParams(merged);
-      const mr = isoToMonthRef(merged.start);
-      monthRefRef.current = mr;
-      setMonthRef(mr);
-
-      if (m.clientDataMode && m.bulkParsed) redrawFromClient({ enterAnim: false });
-      else if (uK) void fetchRange({ ...merged, uKbn: uK });
-      return;
-    }
-
-    if (viewModeRef.current === 'month' && monthRefRef.current && uK) {
-      if (m.clientDataMode && m.bulkParsed) redrawFromClient({ enterAnim: false });
-      else
-        void fetchRange({
-          uKbn: uK,
-          ...sixWeekRange(monthRefRef.current.y, monthRefRef.current.m, weekStart),
-        });
-    }
-  }, [weekStart, settingsReady, redrawFromClient, fetchRange]);
+    realignToWeekStart();
+  }, [weekStart, settingsReady, realignToWeekStart]);
 
   // ── 授業カレンダー: King LMS コース一覧の更新 → 再描画 ────────────────
   useEffect(() => {
@@ -706,19 +421,14 @@ export function useCalendarPanel({
   }, [gridHtml, clearBulkWatchdog, clearLoadingWatchdog]);
 
   useEffect(() => {
-    if (kogiDisplayDeps === undefined) return;
-    const m = calRef.current;
-    if (m.lastParsed === null) return;
-    if (m.clientDataMode && m.bulkParsed) redrawFromClient({ enterAnim: false });
-    else redraw(m.lastItems, m.lastParsed, { enterAnim: false });
-  }, [kogiDisplayDeps, redraw, redrawFromClient]);
+    if (kogiDisplayDeps === undefined || calRef.current.lastParsed === null) return;
+    redrawCurrent();
+  }, [kogiDisplayDeps, redrawCurrent]);
 
   // ── 言語変更 → 固定文言を含むグリッドを再描画 ───────────────────────
   useEffect(() => {
-    const m = calRef.current;
-    if (m.clientDataMode && m.bulkParsed) redrawFromClient({ enterAnim: false });
-    else if (m.lastParsed) redraw(m.lastItems, m.lastParsed, { enterAnim: false });
-  }, [language, redraw, redrawFromClient]);
+    redrawCurrent();
+  }, [language, redrawCurrent]);
 
   useEffect(
     () => () => {

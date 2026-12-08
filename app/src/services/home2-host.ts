@@ -8,7 +8,7 @@ import { matchHome2MailRoute } from '../domain/home2/router';
 import { storageRepo } from '../platform/storage/repo';
 import { DEFAULT_THEME } from '../domain/themes/definitions';
 
-/** home2-early: 黒カバー + overlay 判定（F-034） */
+/** home2-early: 描画前のカバーを出し、オーバーレイを使うかを決める */
 export async function applyHome2EarlyBootCover(): Promise<void> {
   const enabled = await storageRepo.getHome2WebMailOverlay();
   if (!enabled) return;
@@ -21,7 +21,7 @@ export async function applyHome2EarlyBootCover(): Promise<void> {
   ensurePortalBackdrop(themeName || DEFAULT_THEME, customThemes);
 }
 
-/** home2.content: ルート判定（F-034〜F-039） */
+/** home2.content: どの画面かを判定する */
 export function resolveHome2MailRoute() {
   return matchHome2MailRoute();
 }

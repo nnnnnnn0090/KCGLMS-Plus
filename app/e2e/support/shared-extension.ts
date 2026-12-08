@@ -5,7 +5,12 @@ import {
   waitForExtensionServiceWorker,
   type ExtensionContextHandle,
 } from './extension-context';
-import { applySavedAuth, ensurePortalLoggedIn, saveAuthState, seedPortalStorageForTests } from './portal-auth';
+import {
+  applySavedAuth,
+  ensurePortalLoggedIn,
+  saveAuthState,
+  seedPortalStorageForTests,
+} from './portal-auth';
 import { seedOnboardingDone } from './flow-helpers';
 import { logE2e } from './progress';
 import { installCommunityAccessStub, installCommunityApiProxy } from './real-server-helpers';
@@ -14,9 +19,7 @@ let sharedHandle: ExtensionContextHandle | null = null;
 let sharedReady = false;
 
 export function realServerReady(): boolean {
-  return Boolean(
-    process.env.PORTAL_MS_EMAIL?.trim() && process.env.PORTAL_MS_PASSWORD?.trim(),
-  );
+  return Boolean(process.env.PORTAL_MS_EMAIL?.trim() && process.env.PORTAL_MS_PASSWORD?.trim());
 }
 
 export async function getSharedExtensionContext(): Promise<ExtensionContextHandle> {

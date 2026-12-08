@@ -3,13 +3,13 @@
  */
 
 import { isLoginRedirectPage } from './bridge-urls';
-import { messagesForLanguage, type AppLanguage } from '../../i18n/messages';
+import { messagesForLanguage, type AppLanguage } from '../../domain/i18n/messages';
 import { upsertRuntimeCss } from '../../platform/runtime-css';
 import { parseCustomThemes, parseThemeId } from '../../platform/storage/parsers';
 import { resolveThemeTokens } from '../../domain/themes/custom-themes';
 import { DEFAULT_THEME, THEMES } from '../../domain/themes/definitions';
 import type { ThemeTokens } from '../../domain/themes/theme-tokens';
-import { SK } from '../../shared/constants';
+import { SK } from '../../contract/storage-keys';
 import mascotUrl from '../../assets/mascot-icon-144.webp';
 
 const OVERLAY_ID = 'kcg-portal-ext-sync-overlay';

@@ -3,7 +3,7 @@
  * （拡張オーバーレイ外の section / div.mat / ul.checkList 構造を参照）
  */
 
-import { PORTAL_DOM } from './constants';
+import { PORTAL_DOM } from '../contract/dom';
 
 export interface NewsListFilterOption {
   readonly value: string;

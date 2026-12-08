@@ -10,8 +10,12 @@ import { useI18n } from '../../i18n';
 import { useToast, Toast, copyToClipboard } from '../components/ui/Toast';
 import { Header } from '../components/layout/Header';
 import { PortalPageEndChrome } from '../components/layout/PortalPageEndChrome';
-import { SettingsPanel, type SettingsPanelHandle } from '../components/layout/settings';
-import { EXTENSION_PROMO_PAGE_URL, PAGE, PORTAL_ORIGIN, SK } from '../../shared/constants';
+import {
+  SettingsPanel,
+  type SettingsPanelHandle,
+} from '../components/layout/settings/SettingsPanel';
+import { EXTENSION_PROMO_PAGE_URL, PORTAL_ORIGIN } from '../../contract/origins';
+import { PAGE, SK } from '../../contract/storage-keys';
 import storage from '../../lib/storage';
 import { consumeExtensionUpdateToastMessage } from '../../services/update-notice';
 import { extensionUpdateToastDurationMs, syncToastDurationMs } from '../../services/toast';

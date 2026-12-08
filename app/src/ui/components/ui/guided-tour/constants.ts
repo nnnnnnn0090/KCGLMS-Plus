@@ -30,14 +30,12 @@ export function tourSteps(existingSyncData: boolean): TourStep[] {
 
 export const DONE_STEP: TourStep = { kind: 'done', id: 'done' };
 
-export const PROGRESS_WIDTH_CLASS: Record<string, string> = {
-  '1/6': 'tw-w-tour-progress-1-6',
-  '2/6': 'tw-w-tour-progress-2-6',
-  '3/6': 'tw-w-tour-progress-3-6',
-  '4/6': 'tw-w-tour-progress-4-6',
-  '5/6': 'tw-w-tour-progress-5-6',
-  '6/6': 'tw-w-full',
-};
+/** 進み具合バーの幅（何番目 / 全体）。全体が 0 以下のときや最後を超えたときは満タン */
+export function tourProgressWidth(current: number, total: number): string {
+  if (!(total > 0)) return '100%';
+  const ratio = Math.min(Math.max(current / total, 0), 1);
+  return `${Number((ratio * 100).toFixed(4))}%`;
+}
 
 /** チュートリアルで勧めるテーマ（先頭が既定のパウダー） */
 export const RECOMMENDED_THEME_KEYS = ['powder', 'dark', 'tokyoNight', 'cherryBlossom'] as const;

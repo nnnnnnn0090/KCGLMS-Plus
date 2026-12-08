@@ -15,7 +15,7 @@ import { APP_LANGUAGES, APP_LANGUAGE_LABELS, themeDisplayName, useI18n } from '.
 import {
   EXTENSION_FEEDBACK_FORM_URL,
   PORTAL_COMMUNITY_DISCORD_INVITE_URL,
-} from '../../../../shared/constants';
+} from '../../../../contract/origins';
 import { MascotDecorationSetting } from './MascotDecorationSetting';
 import { SettingsExtraEventsSection } from './SettingsExtraEventsSection';
 import { SettingsMyLinksSyncSection } from './SettingsMyLinksSyncSection';

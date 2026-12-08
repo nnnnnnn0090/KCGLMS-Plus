@@ -1,6 +1,6 @@
 export {
   PORTAL_STUDENT_GATE_HEADER,
-  PORTAL_STUDENT_KEY_VALUE,
-  PORTAL_STUDENT_KEY_PEPPER,
-  portalStudentKeyHashMaterial,
+  PORTAL_STUDENT_GATE_PEPPER,
+  extractPortalStudentGateMaterial,
+  portalStudentGateHashMaterial,
 } from '@community-boundary/gate';

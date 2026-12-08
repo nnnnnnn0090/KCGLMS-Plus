@@ -1,5 +1,5 @@
 /**
- * King LMS 同期状態機械（§10.3）。
+ * King LMS 同期の状態遷移。
  * states = idle / pendingCourse / awaitCourseLogin / pendingAssignment / awaitCalendarLogin / done / timeout / error
  */
 
@@ -14,12 +14,7 @@ export type SyncMachineState =
   | 'error';
 
 export type SyncMachineEvent =
-  | 'start'
-  | 'loginInterrupt'
-  | 'captured'
-  | 'flushed'
-  | 'timeout'
-  | 'abort';
+  'start' | 'loginInterrupt' | 'captured' | 'flushed' | 'timeout' | 'abort';
 
 export type SyncKind = 'course' | 'assignment';
 

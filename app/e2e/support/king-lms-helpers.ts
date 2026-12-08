@@ -108,14 +108,19 @@ export async function simulateKingLmsLoginInterrupt(page: Page, worker: Worker):
     });
   }
   await expect
-    .poll(async () => {
-      const storage = await readExtensionStorage(worker, [
-        SK.kingLmsSyncAwaitCourse,
-        SK.kingLmsSyncReturnUrl,
-      ]);
-      return storage[SK.kingLmsSyncAwaitCourse] === true
-        && String(storage[SK.kingLmsSyncReturnUrl] ?? '').includes('home.kcg.ac.jp/portal');
-    }, { timeout: 30_000 })
+    .poll(
+      async () => {
+        const storage = await readExtensionStorage(worker, [
+          SK.kingLmsSyncAwaitCourse,
+          SK.kingLmsSyncReturnUrl,
+        ]);
+        return (
+          storage[SK.kingLmsSyncAwaitCourse] === true &&
+          String(storage[SK.kingLmsSyncReturnUrl] ?? '').includes('home.kcg.ac.jp/portal')
+        );
+      },
+      { timeout: 30_000 },
+    )
     .toBe(true);
 }
 
@@ -136,10 +141,10 @@ export async function waitForPortalReturnAfterKingLmsSync(
     ]);
     const courses = storage[SK.kingLmsCourses];
     const syncDone =
-      storage[SK.kingLmsSyncPending] === false
-      && storage[SK.kingLmsSyncReturnUrl] === ''
-      && Array.isArray(courses)
-      && courses.length > 0;
+      storage[SK.kingLmsSyncPending] === false &&
+      storage[SK.kingLmsSyncReturnUrl] === '' &&
+      Array.isArray(courses) &&
+      courses.length > 0;
     if (syncDone) break;
 
     await page.waitForTimeout(500);

@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import kogiWeekSleepMascotUrl from '../../../assets/mascot.png';
+import kogiWeekSleepMascotUrl from '../../../assets/mascot-display.webp';
 import { useSettings } from '../../../context/settings';
 import { useCustomCalEvents, type CustomCalEventInput } from '../../../context/custom-cal-events';
 import {

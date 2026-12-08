@@ -5,10 +5,10 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { afterLayout } from './anim';
-import { esc, setHtml } from '../../lib/dom';
+import { setHtml } from '../../lib/dom';
 import { beginKingLmsCourseListSync } from '../../lib/king-lms-course-sync';
-import { KING_LMS_COURSE_SYNC_URL } from '../../shared/constants';
-import { formatRemainingUntilDue } from './assignment';
+import { KING_LMS_COURSE_SYNC_URL } from '../../contract/sync';
+import { calendarTooltipHtml, readCalendarTooltipData } from './tooltip-html';
 import { syllabusUrl, findKingLmsUrl } from './kogi';
 import { readStoredCourses, useCourses, type CourseRow } from '../../context/courses';
 import { useCalendarOverlayUiRefs } from '../../context/calendarOverlayUi';
@@ -16,11 +16,6 @@ import { usePortalDom } from '../../context/portalDom';
 import { useI18n, type AppLanguage, type I18nMessages } from '../../i18n';
 import { buildKingLmsSamlLoginUrl } from '../../shared/king-lms-url';
 import { setRuntimeElementCss } from '../../lib/runtime-element-style';
-
-/** tooltip 先頭の「コード：」は左ラベルに寄せるため、値から除く */
-function stripLeadingCodeJaPrefix(raw: string): string {
-  return raw.replace(/^\s*コード\s*[：:]\s*/i, '').trim();
-}
 
 function openKingLmsUrl(url: string): void {
   const loginUrl = buildKingLmsSamlLoginUrl(url);
@@ -101,156 +96,9 @@ function attachCalendarTooltipAndContextMenu(
     if (!(anchor instanceof HTMLElement)) return;
     const revision = ++hoverRevision;
     activeHoverAnchor = anchor;
-    const title = anchor.dataset.calTitle || '';
-    const meta = anchor.dataset.calMeta || '';
-    const tip = (anchor.dataset.calTip || '').trim();
-    const time = (anchor.dataset.calTime || '').trim();
-    const kind = anchor.dataset.calKind || '';
-    const status = anchor.dataset.calAssignmentStatus || '';
-
-    if (!title && !meta && !tip && !time) return;
-
-    // 追加予定: クリックでプレビューを開くため、ホバーチップは出さない
-    if (kind === 'custom' || anchor.classList.contains('p-cal-custom-ev')) return;
-
-    // 課題: 左レール＋1行1項目
-    if (kind === 'assignment') {
-      const statusLabel =
-        status === 'submitted'
-          ? t.calendar.submitted
-          : status === 'overdue'
-            ? t.calendar.overdue
-            : status === 'pending'
-              ? t.calendar.pending
-              : '';
-      const blocks: string[] = [];
-      blocks.push(`<div class="p-cal-pop-title">${esc(title || t.common.untitled)}</div>`);
-      blocks.push(
-        `<div class="p-cal-pop-rail-wrap"><div class="p-cal-pop-rail-body${status ? ` p-cal-pop-rail-body--${status}` : ''}">`,
-      );
-      if (statusLabel) {
-        blocks.push(
-          `<p class="p-cal-pop-rail-status is-${esc(status)}" role="status">${esc(statusLabel)}</p>`,
-        );
-      }
-      if (meta) {
-        blocks.push(
-          '<p class="p-cal-pop-rail-kv">' +
-            `<span class="p-cal-pop-rail-k">${esc(t.calendar.course)}</span>` +
-            `<span class="p-cal-pop-rail-v">${esc(meta)}</span>` +
-            '</p>',
-        );
-      }
-      if (time) {
-        const dueIso = (anchor.dataset.calDueIso || '').trim();
-        const remain = dueIso ? formatRemainingUntilDue(dueIso, language) : null;
-        const remainHtml = remain ? `<span class="p-cal-pop-remain">${esc(remain)}</span>` : '';
-        blocks.push(
-          '<div class="p-cal-pop-rail-due">' +
-            '<p class="p-cal-pop-rail-kv p-cal-pop-rail-kv--due">' +
-            `<span class="p-cal-pop-rail-k">${esc(t.calendar.due)}</span>` +
-            `<span class="p-cal-pop-rail-v p-cal-pop-rail-v--due">` +
-            `<span class="p-cal-pop-due-primary">${esc(time)}</span>${remainHtml}` +
-            '</span></p></div>',
-        );
-      }
-      blocks.push('</div></div>');
-      setHtml(hoverPopEl, blocks.join(''));
-      revealTooltip(anchor, revision);
-      return;
-    }
-
-    const blocks: string[] = [];
-    blocks.push(`<div class="p-cal-pop-title">${esc(title || t.common.untitled)}</div>`);
-
-    let thirdLine = '';
-    if (tip && tip !== title.trim()) {
-      const lines = tip
-        .split('\n')
-        .map((l) => l.trimEnd())
-        .filter(Boolean);
-      thirdLine = stripLeadingCodeJaPrefix(lines[2] || '');
-    }
-
-    const kogiPeriod = (anchor.dataset.calKogiPeriod || '').trim();
-    const kogiRoom = (anchor.dataset.calKogiRoom || '').trim();
-    const kogiSession = (anchor.dataset.calKogiSession || '').trim();
-    const useKogiSplit =
-      kind === 'kogi' && (kogiPeriod !== '' || kogiRoom !== '' || kogiSession !== '');
-
-    const hasRailBody = Boolean(time || thirdLine || meta || useKogiSplit);
-
-    blocks.push('<div class="p-cal-pop-rail-wrap"><div class="p-cal-pop-rail-body">');
-
-    if (hasRailBody) {
-      if (time) {
-        const dueIso = (anchor.dataset.calDueIso || '').trim();
-        const remain = dueIso ? formatRemainingUntilDue(dueIso, language) : null;
-        const remainHtml = remain ? `<span class="p-cal-pop-remain">${esc(remain)}</span>` : '';
-        if (remainHtml) {
-          blocks.push(
-            '<div class="p-cal-pop-rail-due">' +
-              '<p class="p-cal-pop-rail-kv p-cal-pop-rail-kv--due">' +
-              `<span class="p-cal-pop-rail-k">${esc(t.calendar.time)}</span>` +
-              '<span class="p-cal-pop-rail-v p-cal-pop-rail-v--due">' +
-              `<span class="p-cal-pop-due-primary">${esc(time)}</span>${remainHtml}` +
-              '</span></p></div>',
-          );
-        } else {
-          blocks.push(
-            '<p class="p-cal-pop-rail-kv">' +
-              `<span class="p-cal-pop-rail-k">${esc(t.calendar.time)}</span>` +
-              `<span class="p-cal-pop-rail-v">${esc(time)}</span>` +
-              '</p>',
-          );
-        }
-      }
-      if (useKogiSplit) {
-        if (kogiPeriod !== '') {
-          blocks.push(
-            '<p class="p-cal-pop-rail-kv">' +
-              `<span class="p-cal-pop-rail-k">${esc(t.calendar.period)}</span>` +
-              `<span class="p-cal-pop-rail-v">${esc(kogiPeriod)}</span>` +
-              '</p>',
-          );
-        }
-        if (kogiRoom !== '') {
-          blocks.push(
-            '<p class="p-cal-pop-rail-kv">' +
-              `<span class="p-cal-pop-rail-k">${esc(t.calendar.room)}</span>` +
-              `<span class="p-cal-pop-rail-v">${esc(kogiRoom)}</span>` +
-              '</p>',
-          );
-        }
-        if (kogiSession !== '') {
-          blocks.push(
-            '<p class="p-cal-pop-rail-kv">' +
-              `<span class="p-cal-pop-rail-k">${esc(t.calendar.session)}</span>` +
-              `<span class="p-cal-pop-rail-v">${esc(kogiSession)}</span>` +
-              '</p>',
-          );
-        }
-      } else if (meta) {
-        blocks.push(
-          '<p class="p-cal-pop-rail-kv">' +
-            `<span class="p-cal-pop-rail-k">${esc(t.calendar.info)}</span>` +
-            `<span class="p-cal-pop-rail-v">${esc(meta)}</span>` +
-            '</p>',
-        );
-      }
-      if (thirdLine) {
-        blocks.push(
-          '<p class="p-cal-pop-rail-kv p-cal-pop-rail-kv--note">' +
-            `<span class="p-cal-pop-rail-k">${esc(t.calendar.code)}</span>` +
-            `<span class="p-cal-pop-rail-v">${esc(thirdLine)}</span>` +
-            '</p>',
-        );
-      }
-    }
-
-    blocks.push('</div></div>');
-
-    setHtml(hoverPopEl, blocks.join(''));
+    const html = calendarTooltipHtml(readCalendarTooltipData(anchor), language, t);
+    if (html === null) return;
+    setHtml(hoverPopEl, html);
     revealTooltip(anchor, revision);
   }
 

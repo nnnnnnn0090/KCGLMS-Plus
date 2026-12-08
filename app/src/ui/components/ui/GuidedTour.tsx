@@ -6,13 +6,13 @@
  */
 
 import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
-import { PAGE, SK } from '../../../shared/constants';
+import { PAGE, SK } from '../../../contract/storage-keys';
 import storage from '../../../lib/storage';
 import { usePortalDom } from '../../../context/portalDom';
 import { useSettings } from '../../../context/settings';
 import { useI18n } from '../../../i18n';
 import { LanguagePicker } from './LanguagePicker';
-import type { AppLanguage } from '../../../i18n/messages';
+import type { AppLanguage } from '../../../domain/i18n/messages';
 import {
   DOCK_EXIT_MS,
   DONE_STEP,

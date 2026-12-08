@@ -4,7 +4,7 @@
  */
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { SK } from '../shared/constants';
+import { SK } from '../contract/storage-keys';
 import { useSettings } from './settings';
 import storage from '../lib/storage';
 
