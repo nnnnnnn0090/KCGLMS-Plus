@@ -136,7 +136,9 @@
   line-height: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background 0.15s ease;
+  transition:
+    background 0.15s ease,
+    border-bottom-color var(--p-collapse-dur) var(--p-enter-ease);
 }
 #portal-overlay .p-developer-notice-toggle:hover {
   background: var(--p-bg-hover);
@@ -166,13 +168,16 @@
   font-size: 0.7rem;
   line-height: 1;
   opacity: 0.75;
-  transition: transform 0.22s var(--p-enter-ease);
+  transition: transform var(--p-collapse-dur) var(--p-enter-ease);
 }
 #portal-overlay .p-developer-notice.is-collapsed .p-developer-notice-chevron {
   transform: rotate(-90deg);
 }
-#portal-overlay #p-developer-notice[hidden] {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-developer-notice-toggle,
+  #portal-overlay .p-developer-notice-chevron {
+    transition: none;
+  }
 }
 #portal-overlay .p-developer-notice-lang-wrap {
   display: flex;

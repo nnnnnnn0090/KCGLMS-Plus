@@ -1,5 +1,6 @@
 /**
- * ホームの開発者お知らせ。見出しを押すと折りたためる（折りたたみは内容ごとに覚え、内容が変わるとまた開く）。
+ * ホームの開発者お知らせ。見出しを押すと、高さのアニメーションで折りたたむ
+ * （折りたたみは内容ごとに覚え、内容が変わるとまた開く）。
  */
 
 import { useMemo } from 'react';
@@ -7,6 +8,7 @@ import type { AppLanguage } from '../../domain/i18n/languages';
 import type { DeveloperNoticeI18n } from '../../services/developer/content';
 import { useI18n } from '../i18n';
 import { renderMarkdown } from '../../lib/markdown';
+import { Collapsible } from '../shared/Collapsible';
 
 /** 開発者からのお知らせ（言語の切り替えと折りたたみつき） */
 export function DeveloperNoticePanel({
@@ -51,9 +53,11 @@ export function DeveloperNoticePanel({
           </span>
         </span>
       </button>
-      <div className="p-panel-body" id="p-developer-notice" hidden={collapsed}>
-        <div className="p-developer-notice-markdown" dangerouslySetInnerHTML={{ __html: html }} />
-      </div>
+      <Collapsible id="p-developer-notice" open={!collapsed}>
+        <div className="p-panel-body">
+          <div className="p-developer-notice-markdown" dangerouslySetInnerHTML={{ __html: html }} />
+        </div>
+      </Collapsible>
     </section>
   );
 }

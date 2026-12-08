@@ -1,5 +1,5 @@
 /*
- * 小さな部品: スクロールバー・浮かぶボタン・共有・ページ先頭へ・トースト・リンクの編集。
+ * 小さな部品: スクロールバー・浮かぶボタン・共有・ページ先頭へ・トースト・リンクの編集・開閉の入れ物。
  *
  * `overlay.css` が番号順に読み込む。後のファイルほど優先されるので、順番を変えない。
  */
@@ -361,4 +361,38 @@
 #portal-overlay .p-links-wrap.is-editing {
   max-height: none;
   overflow: visible;
+}
+
+/*
+ * 開閉の入れ物（ui/shared/Collapsible.tsx）。行の高さを 0fr ⇔ 1fr で動かして、中身の高さに合わせて開け閉めする。
+ * 閉じ終わったら visibility で隠す（開くときはすぐ見せる）
+ */
+#portal-overlay .p-collapsible {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--p-collapse-dur) var(--p-enter-ease),
+    opacity var(--p-collapse-dur) var(--p-enter-ease),
+    visibility 0s linear var(--p-collapse-dur);
+}
+#portal-overlay .p-collapsible.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--p-collapse-dur) var(--p-enter-ease),
+    opacity var(--p-collapse-dur) var(--p-enter-ease),
+    visibility 0s;
+}
+#portal-overlay .p-collapsible__inner {
+  min-height: 0;
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-collapsible,
+  #portal-overlay .p-collapsible.is-open {
+    transition: none;
+  }
 }

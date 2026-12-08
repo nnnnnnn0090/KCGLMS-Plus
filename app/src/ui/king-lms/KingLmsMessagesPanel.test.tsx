@@ -148,10 +148,19 @@ describe('KingLmsMessagesPanel', () => {
     expect(one('.p-lms-msg__course').textContent).toBe('Web演習');
     expect(one('.p-lms-msg__course').getAttribute('title')).toBe('Ｗｅｂ演習【駅前校】水3');
     expect(one('.p-lms-msg__sender').textContent).toBe('送信者1');
-    expect(document.querySelector('.p-lms-msg__text')).toBeNull();
+    // 閉じているあいだは本文を inert にして、操作と読み上げから外す（閉じる動きのため DOM には残す）
+    const detail = () => one('.p-lms-msg .p-collapsible');
+    expect(detail().hasAttribute('inert')).toBe(true);
+    expect(detail().classList.contains('is-open')).toBe(false);
+    // 最初の表示では見出しを動かさない
+    expect(one('.p-lms-msg__main').classList.contains('is-swapped')).toBe(false);
 
     act(() => one('.p-lms-msg__toggle').click());
     expect(one('.p-lms-msg__toggle').getAttribute('aria-expanded')).toBe('true');
+    expect(detail().hasAttribute('inert')).toBe(false);
+    expect(detail().classList.contains('is-open')).toBe(true);
+    // 一度押したら、見出しの入れ替わりはふわっと出す
+    expect(one('.p-lms-msg__main').classList.contains('is-swapped')).toBe(true);
     // 1 行目も本文の一部として枠の中に出し、見出しはコース・送信者と年・時刻入りの日時にする
     expect(one('.p-lms-msg__text').textContent).toBe('件名の行\n\n本文です');
     expect(document.querySelector('.p-lms-msg__title')).toBeNull();
@@ -169,7 +178,8 @@ describe('KingLmsMessagesPanel', () => {
 
     act(() => one('.p-lms-msg__toggle').click());
     expect(one('.p-lms-msg__title').textContent).toBe('件名の行');
-    expect(document.querySelector('.p-lms-msg__text')).toBeNull();
+    expect(detail().hasAttribute('inert')).toBe(true);
+    expect(detail().classList.contains('is-open')).toBe(false);
   });
 
   it('leaves out threads where I sent the last message', async () => {
