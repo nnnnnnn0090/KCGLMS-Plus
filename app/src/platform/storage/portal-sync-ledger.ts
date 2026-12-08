@@ -32,14 +32,16 @@ import {
   type PortalSyncDoc,
   type PortalSyncEntry,
   type PortalSyncStamp,
-} from '../../domain/portal-sync-doc';
-import { LEGACY_DEFAULT_UI_FONT } from '../../domain/ui-font';
+} from '../../domain/sync/doc';
+import { LEGACY_DEFAULT_UI_FONT } from '../../domain/settings/ui-font';
 import { chromeStorageClient } from './chrome-storage-client';
 import { parseSyncViaMyLinks } from './parsers';
+import { isRecord } from '../../lib/is-record';
 
 /** 既定テーマが変わる前（〜7.1）の既定テーマ */
 const LEGACY_DEFAULT_THEME = 'dark';
 
+/** この端末の同期の記録 */
 export interface PortalSyncLedgerMeta {
   version: 1;
   /** この端末が結び付いている同期スペース（ポータルアカウントのデータ） */
@@ -61,19 +63,17 @@ const DEFAULT_LEDGER: PortalSyncLedgerMeta = {
 type StoredStamp = [number, string] | [number, string, 1];
 type StoredCollectionStamps = Record<string, StoredStamp>;
 
+/** storage キーの変更スタンプを置くキー */
 export function portalSyncStampKey(key: string): string {
   return `${PORTAL_SYNC_STAMP_KEY_PREFIX}${key}`;
 }
 
+/** 変更スタンプか同期の記録のキーか（これが変わったら同期する理由になる） */
 export function isPortalSyncLedgerKey(key: string): boolean {
   return key.startsWith(PORTAL_SYNC_STAMP_KEY_PREFIX) || key === PORTAL_SYNC_LEDGER_KEY;
 }
 
 const ALL_STAMP_KEYS = PORTAL_SYNCED_STORAGE_KEYS.map(portalSyncStampKey);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
 
 function parseStoredStamp(raw: unknown): { s: PortalSyncStamp; del: boolean } | null {
   if (!Array.isArray(raw) || typeof raw[0] !== 'number' || typeof raw[1] !== 'string') return null;
@@ -85,6 +85,7 @@ function toStoredStamp(entry: PortalSyncEntry): StoredStamp {
   return entry.del ? [entry.s.t, entry.s.d, 1] : [entry.s.t, entry.s.d];
 }
 
+/** storage から読んだ同期の記録を読む。形が違えば null */
 export function parsePortalSyncLedgerMeta(raw: unknown): PortalSyncLedgerMeta | null {
   if (!isRecord(raw) || raw.version !== 1) return null;
   return {
@@ -108,12 +109,13 @@ function randomBase36(length: number): string {
   return Array.from(bytes, (byte) => (byte % 36).toString(36)).join('');
 }
 
+/** 同期スペースや端末に付ける、英小文字と数字のランダムな ID */
 export function createPortalSyncId(length = 8): string {
   return randomBase36(length);
 }
 
 /** この端末（ブラウザプロファイル）の同期用 ID */
-export function getPortalSyncDeviceId(): Promise<string> {
+function getPortalSyncDeviceId(): Promise<string> {
   if (!deviceIdPromise) {
     deviceIdPromise = (async () => {
       const snap = await chromeStorageClient.get(PORTAL_SYNC_DEVICE_KEY);
@@ -227,6 +229,7 @@ async function migrateLegacyCache(): Promise<void> {
 
 let ledgerReady: Promise<void> | null = null;
 
+/** 台帳を使える状態にする（旧版のキャッシュからの移行を 1 回だけ行う）。失敗したら次の呼び出しでやり直す */
 export function ensurePortalSyncLedger(): Promise<void> {
   if (!ledgerReady) {
     ledgerReady = migrateLegacyCache().catch((error: unknown) => {
@@ -273,7 +276,7 @@ function keyStampFloor(key: string, raw: unknown): number {
   return max;
 }
 
-export interface PortalSyncWriteOptions {
+interface PortalSyncWriteOptions {
   /** 自動生成値など。どの実際の変更にも負けるスタンプで書く。 */
   weak?: boolean;
 }
@@ -325,11 +328,13 @@ export async function removePortalSyncedValues(keys: readonly string[]): Promise
   await writePortalSyncedValues(Object.fromEntries(synced.map((key) => [key, undefined])));
 }
 
+/** この端末の同期対象の内容（スタンプ付き）と同期の記録 */
 export interface LocalPortalSyncState {
   doc: PortalSyncDoc;
   meta: PortalSyncLedgerMeta;
 }
 
+/** この端末の同期対象の内容と同期の記録を読む */
 export async function readLocalPortalSyncState(): Promise<LocalPortalSyncState> {
   await ensurePortalSyncLedger();
   const snap = await chromeStorageClient.get([
@@ -369,7 +374,7 @@ export async function commitLocalPortalSyncDoc(
   doc: PortalSyncDoc,
   keys: Iterable<string>,
 ): Promise<void> {
-  const target = new Set([...keys].filter(isPortalSyncedStorageKey));
+  const target = new Set<string>([...keys].filter(isPortalSyncedStorageKey));
   if (target.size === 0) return;
 
   const byKey = new Map<string, Record<string, PortalSyncEntry>>();
@@ -400,12 +405,13 @@ export async function commitLocalPortalSyncDoc(
   if (toRemove.length > 0) await chromeStorageClient.remove(toRemove);
 }
 
-export async function readPortalSyncLedgerMeta(): Promise<PortalSyncLedgerMeta> {
+async function readPortalSyncLedgerMeta(): Promise<PortalSyncLedgerMeta> {
   await ensurePortalSyncLedger();
   const snap = await chromeStorageClient.get(PORTAL_SYNC_LEDGER_KEY);
   return parsePortalSyncLedgerMeta(snap[PORTAL_SYNC_LEDGER_KEY]) ?? { ...DEFAULT_LEDGER };
 }
 
+/** 同期の記録の一部を書き換え、書き換えた後の記録を返す */
 export async function updatePortalSyncLedgerMeta(
   patch: Partial<Omit<PortalSyncLedgerMeta, 'version'>>,
 ): Promise<PortalSyncLedgerMeta> {
@@ -427,6 +433,7 @@ export const PORTAL_SYNC_BACKUP_LIMIT = 10;
  */
 export type PortalSyncBackupReason = 'sync' | 'choice' | 'restore';
 
+/** 同期の前に残した、この端末の内容のバックアップ */
 export interface PortalSyncBackup {
   id: string;
   at: number;
@@ -451,6 +458,7 @@ function parseBackups(raw: unknown): PortalSyncBackup[] {
   );
 }
 
+/** バックアップを新しい順に返す */
 export async function listPortalSyncBackups(): Promise<PortalSyncBackup[]> {
   const snap = await chromeStorageClient.get(PORTAL_SYNC_BACKUPS_KEY);
   return parseBackups(snap[PORTAL_SYNC_BACKUPS_KEY]).sort((a, b) => b.at - a.at);

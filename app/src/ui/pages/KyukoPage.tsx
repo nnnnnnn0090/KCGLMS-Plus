@@ -1,25 +1,24 @@
-/**
- * 休講・補講・教室変更の一覧ページです。
- * 履修科目のみに絞り込む切替を持ちます。
- */
+/** 休講・補講・教室変更の一覧ページ。自分が履修している授業だけに絞ることができる。 */
 
 import { useReducer, useCallback, useEffect, useRef, useState } from 'react';
-import { urls, pageFetch } from '../../lib/api';
-import { currentNendo } from '../../lib/date';
-import { usePortalMessage, type PortalCapturedMessage } from '../../hooks/usePortalMessage';
+import { urls } from '../../services/portal/api';
+import { pageFetch } from '../../services/portal/page-fetch';
+import { currentNendo } from '../../domain/calendar/dates';
+import type { PortalCapturedMessage } from '../../domain/portal/types';
+import { usePortalMessage } from '../hooks/usePortalMessage';
 import {
   initialKyukoPortalState,
   reduceKyukoPortalMessage,
   pickUnderscore,
-} from '../../lib/portal-messages-pages';
+} from '../../domain/portal/messages-pages';
 import {
   PORTAL_HOKO_RISHU_KEYS,
   PORTAL_KYOSHITSU_CHANGE_RISHU_KEYS,
   PORTAL_KYUKO_RISHU_KEYS,
-} from '../../shared/kyoshitsu-change-portal-schema';
-import { PageShell } from '../components/layout/PageShell';
-import { KinoPanel } from '../components/ui/KinoPanel';
-import { useI18n } from '../../i18n';
+} from '../../domain/portal/kyoshitsu-change';
+import { PageShell } from '../layout/PageShell';
+import { KinoPanel } from '../home/KinoPanel';
+import { useI18n } from '../i18n';
 
 // ─── 型 ───────────────────────────────────────────────────────────────────
 
@@ -27,7 +26,10 @@ type Row = Record<string, unknown>;
 
 // ─── ヘルパー ─────────────────────────────────────────────────────────────
 
-/** 履修 token（userId + "_isRishu"）でフィルタリングする（ポータル `arrayFilter` と同じ 2 キーのみ） */
+/**
+ * 自分の授業だけに絞る。履修の欄か担当の先生の欄に自分の印（userId + "_isRishu"）が
+ * 入っている行を残す。見る欄は元のポータルの `arrayFilter` と同じ。
+ */
 function filterByRishuToken(
   list: Row[] | null,
   token: string,
@@ -131,6 +133,7 @@ function TableBody({
 
 // ─── コンポーネント ────────────────────────────────────────────────────────
 
+/** 休講・補講・教室変更の一覧 */
 export function KyukoPage() {
   const { t } = useI18n();
   const nendo = String(currentNendo());

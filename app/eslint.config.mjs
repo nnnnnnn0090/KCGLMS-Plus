@@ -35,7 +35,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ['src/entrypoints/**/*.ts', 'src/services/king-lms-hooks.ts'],
+    files: ['src/entrypoints/**/*.ts', 'src/services/king-lms/hooks.ts'],
     rules: { 'prefer-rest-params': 'off' },
   },
   {
@@ -47,7 +47,20 @@ export default tseslint.config(
     rules: { 'max-lines': 'off', complexity: 'off' },
   },
   {
-    files: ['src/ui/components/ui/guided-tour/**/*.tsx'],
-    rules: { complexity: 'off', 'max-lines-per-function': 'off', 'max-lines': 'off' },
+    // ui はブラウザ API を直接使わない。必要なものは services から受け取る
+    files: ['src/ui/**/*.{ts,tsx}'],
+    ignores: ['src/ui/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        { name: 'browser', message: 'ui からは services を通して使う' },
+        { name: 'chrome', message: 'ui からは services を通して使う' },
+      ],
+    },
+  },
+  {
+    // 案内の手順と位置合わせは、画面の分岐を 1 か所で読めるようにまとめている
+    files: ['src/ui/guided-tour/GuidedTourSteps.tsx', 'src/ui/guided-tour/SpotlightTour.tsx'],
+    rules: { complexity: 'off', 'max-lines': 'off' },
   },
 );

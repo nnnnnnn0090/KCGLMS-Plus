@@ -1,3 +1,6 @@
+/** 日本語の画面の文言。ほかの言語の文言は、この形（項目の並び）に合わせて書く。 */
+
+/** 日本語の文言（すべての言語の基準） */
 export const jaMessages = {
   common: {
     loading: '読み込み中…',
@@ -149,6 +152,11 @@ export const jaMessages = {
     showHomeCornerCharacter: 'ホーム画面の右下にキャラクターを表示する',
     hideProfileName: 'ヘッダーに名前を表示しない',
     hideAssignmentCalendar: '課題カレンダーを表示しない',
+    hideKingLmsMessages: 'King LMS メッセージを表示しない',
+    autoSyncKingLmsAssignments: 'ポータルを開いたら課題を自動で更新する',
+    autoSyncKingLmsMessages: 'ポータルを開いたらメッセージを自動で更新する',
+    autoSyncKingLmsHint:
+      '裏で King LMS のタブを開いて取り込み、終わったら自動で閉じます。前回の更新から 15 分以上たっているときだけ動きます。',
     calendarWeekStart: 'カレンダーの週の始まり',
     weekStartMonday: '月曜〜日曜',
     weekStartSunday: '日曜〜土曜',
@@ -278,6 +286,8 @@ export const jaMessages = {
   },
   developerNotice: {
     fallbackTitle: '開発者からのお知らせ',
+    collapse: '折りたたむ',
+    expand: '開く',
   },
   developerSurvey: {
     submit: '回答を送信',
@@ -462,6 +472,8 @@ export const jaMessages = {
     code: 'コード',
     assignmentRefresh: '最新の状態に更新',
     assignmentPreparing: '準備中…',
+    assignmentAutoUpdating: '自動で更新中…',
+    assignmentAutoUpdatingAria: 'King LMS から課題を自動で取り込んでいます',
     assignmentRefreshBusyAria: '課題データを取り込むため King LMS のページへ移動する準備中',
     assignmentRefreshAria: '課題の最新データを King LMS から取り込み（別ページへ移動）',
     assignmentRefreshLead: '課題の最新データを取りに、King LMS の画面へ移動します。',
@@ -698,6 +710,34 @@ export const jaMessages = {
       },
     },
   },
+  kingLmsMessages: {
+    title: 'King LMS メッセージ',
+    refresh: '最新の状態に更新',
+    preparing: '準備中…',
+    autoUpdating: '自動で更新中…',
+    autoUpdatingAria: 'King LMS からメッセージを自動で取り込んでいます',
+    refreshAria: 'King LMS のメッセージを取り込み（別ページへ移動）',
+    refreshBusyAria: 'メッセージを取り込むため King LMS のページへ移動する準備中',
+    refreshLead: 'メッセージの最新データを取りに、King LMS の画面へ移動します。',
+    refreshHint:
+      'このままお待ちください。まもなくページが切り替わります（数秒かかることがあります）。',
+    noData:
+      '保存されたメッセージはまだありません。「最新の状態に更新」で King LMS から取り込めます。',
+    empty: 'メッセージはありません。',
+    cacheNote: (capturedAgo: string | null) =>
+      `表示は${capturedAgo != null ? ` ${capturedAgo} ` : ' '}King LMS から取得した内容の保存データです。最新の状態でない可能性があります。`,
+    unreadCount: (count: number) => `未読 ${count} 件`,
+    unread: '未読',
+    unknownSender: '送信者不明',
+    noText: '（本文なし）',
+    open: 'King LMS で開く',
+    showMore: 'もっと見る',
+    openAll: (count: number) => `King LMS ですべて見る（${count} 件）`,
+    listAria: 'King LMS のメッセージ',
+    recent: '最近',
+    noUnread: '未読はありません',
+    updated: (ago: string) => `更新: ${ago}`,
+  },
   sync: {
     courseGuideToast:
       '初回セットアップは完了しました。King LMS を開くには、該当の講義をもう一度クリックしてください。',
@@ -714,6 +754,14 @@ export const jaMessages = {
     assignmentStepCalendar: '締切を取得しています…',
     assignmentStepStatus: (done: number, total: number) =>
       `提出状況を確認しています…（${done}/${total}）`,
+    messagesDone: 'メッセージを取得しました',
+    messagesTimeout: 'メッセージの取得が時間内に完了しませんでした',
+    messagesError: 'メッセージを読み取れませんでした（King LMS の変更の可能性があります）',
+    messagesFetching: 'メッセージを取得しています…',
+    messagesStepCourses: 'コースの一覧を確認しています…',
+    messagesStepThreads: (done: number, total: number) =>
+      `コースのメッセージを読み込んでいます…（${done}/${total}）`,
+    loginAfterMessages: 'ログイン後、メッセージを取得してポータルに戻ります。',
     loginPlease: 'ログインしてください',
     loginAfterAssignment: 'ログイン後、課題を取得してポータルに戻ります。',
     loginAfterCourses: 'ログイン後、コース一覧を保存してポータルに戻ります。',

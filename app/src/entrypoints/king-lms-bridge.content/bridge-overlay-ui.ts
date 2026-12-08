@@ -1,28 +1,32 @@
 /**
- * 同期中の全画面オーバーレイ、ログイン案内バー、およびスクロール固定の表示・解除です。
+ * King LMS のページに出す表示。取り込み中の全画面のオーバーレイ、ログインを促す帯、
+ * オーバーレイを出している間のスクロール止めを受け持つ。配色はポータル側のテーマに合わせる。
  */
 
 import { isLoginRedirectPage } from './bridge-urls';
-import { messagesForLanguage, type AppLanguage } from '../../domain/i18n/messages';
+import { messagesForLanguage } from '../../domain/i18n/messages';
+import { type AppLanguage } from '../../domain/i18n/languages';
 import { upsertRuntimeCss } from '../../platform/runtime-css';
-import { parseCustomThemes, parseThemeId } from '../../platform/storage/parsers';
+import { THEME_CHOICE_KEYS, themeChoiceFromStorage } from '../../domain/settings/settings';
 import { resolveThemeTokens } from '../../domain/themes/custom-themes';
 import { DEFAULT_THEME, THEMES } from '../../domain/themes/definitions';
 import type { ThemeTokens } from '../../domain/themes/theme-tokens';
-import { SK } from '../../contract/storage-keys';
 import mascotUrl from '../../assets/mascot-icon-144.webp';
+import { KING_LMS_SYNC_DOM } from '../../contract/dom';
 
-const OVERLAY_ID = 'kcg-portal-ext-sync-overlay';
-const LOGIN_HINT_ID = 'kcg-portal-ext-login-hint';
-const STYLE_ID = 'kcg-portal-ext-sync-overlay-style';
+const OVERLAY_ID = KING_LMS_SYNC_DOM.overlay;
+const LOGIN_HINT_ID = KING_LMS_SYNC_DOM.loginHint;
+const STYLE_ID = KING_LMS_SYNC_DOM.style;
 const THEME_STYLE_ID = 'kcg-portal-ext-sync-overlay-theme';
+const SCROLL_LOCK_CLASS = KING_LMS_SYNC_DOM.scrollLockClass;
 
 /** オーバーレイの配色に使う設定キー（呼び出し側の storage.get にまとめて渡す） */
-export const SYNC_OVERLAY_THEME_KEYS = [SK.theme, SK.customThemes] as const;
+export const SYNC_OVERLAY_THEME_KEYS = THEME_CHOICE_KEYS;
 
 /** storage.get の結果から利用者のテーマを解決する（ポータル側と同じテーマで覆う） */
 export function syncOverlayThemeFrom(data: Record<string, unknown>): ThemeTokens {
-  return resolveThemeTokens(parseThemeId(data[SK.theme]), parseCustomThemes(data[SK.customThemes]));
+  const { theme, customThemes } = themeChoiceFromStorage(data);
+  return resolveThemeTokens(theme, customThemes);
 }
 
 let scrollLocked = false;
@@ -33,15 +37,15 @@ let earlyStepMessage: string | null = null;
 function lockScroll(): void {
   if (scrollLocked) return;
   scrollLocked = true;
-  document.documentElement.classList.add('kcg-portal-ext-scroll-locked');
-  document.body?.classList.add('kcg-portal-ext-scroll-locked');
+  document.documentElement.classList.add(SCROLL_LOCK_CLASS);
+  document.body?.classList.add(SCROLL_LOCK_CLASS);
 }
 
 function unlockScroll(): void {
   if (!scrollLocked) return;
   scrollLocked = false;
-  document.documentElement.classList.remove('kcg-portal-ext-scroll-locked');
-  document.body?.classList.remove('kcg-portal-ext-scroll-locked');
+  document.documentElement.classList.remove(SCROLL_LOCK_CLASS);
+  document.body?.classList.remove(SCROLL_LOCK_CLASS);
 }
 
 const O = `#${OVERLAY_ID}`;
@@ -53,7 +57,7 @@ const O = `#${OVERLAY_ID}`;
 function ensureUiStyles(): void {
   upsertRuntimeCss(
     STYLE_ID,
-    'html.kcg-portal-ext-scroll-locked,body.kcg-portal-ext-scroll-locked{overflow:hidden}' +
+    `html.${SCROLL_LOCK_CLASS},body.${SCROLL_LOCK_CLASS}{overflow:hidden}` +
       // しゃがむ → 伸びて跳ぶ → 着地でつぶれる（アプリの PlayfulMascot と同じ 620ms の一跳ね）
       '@keyframes kcg-portal-ext-hop{' +
       '0%{transform:translateY(0) scale(1,1)}' +
@@ -136,6 +140,10 @@ function applyOverlayTheme(t: ThemeTokens): void {
   );
 }
 
+/**
+ * 取り込み中のオーバーレイを出す。もう出ていれば配色だけ合わせ直す。
+ * `message` を省くと、コース一覧を保存している旨の文を出す。
+ */
 export function mountSyncOverlay(
   language: AppLanguage,
   message?: string,
@@ -177,6 +185,7 @@ export function updateSyncOverlayMessage(text: string): void {
   if (msg.textContent !== text) msg.textContent = text;
 }
 
+/** オーバーレイを外し、スクロール止めを解く */
 export function removeSyncOverlay(): void {
   earlyStepMessage = null;
   document.getElementById(OVERLAY_ID)?.remove();
@@ -187,12 +196,21 @@ function removeLoginHint(): void {
   document.getElementById(LOGIN_HINT_ID)?.remove();
 }
 
-export function mountLoginHint(isAssignment: boolean, language: AppLanguage): void {
+/** どの取り込みの途中でログインを求められたか */
+type LoginHintKind = 'course' | 'assignment' | 'messages';
+
+/** ログインを挟んだあとに取り込みを続けることを伝える帯を出す。ログイン誘導のページでだけ出す。 */
+export function mountLoginHint(kind: LoginHintKind, language: AppLanguage): void {
   if (!isLoginRedirectPage()) return;
   ensureUiStyles();
   if (document.getElementById(LOGIN_HINT_ID)) return;
   const text = messagesForLanguage(language).sync;
-  const sub = isAssignment ? text.loginAfterAssignment : text.loginAfterCourses;
+  const sub =
+    kind === 'assignment'
+      ? text.loginAfterAssignment
+      : kind === 'messages'
+        ? text.loginAfterMessages
+        : text.loginAfterCourses;
   const bar = document.createElement('div');
   bar.id = LOGIN_HINT_ID;
   bar.setAttribute('role', 'status');

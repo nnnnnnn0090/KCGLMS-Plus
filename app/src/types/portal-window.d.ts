@@ -1,6 +1,6 @@
 /**
- * `portal-hooks` が捕捉した API リクエストヘッダーを、ページの `window` に載せるための宣言です。
- * `pageFetch` ブリッジが再取得時に参照します。
+ * `portal-hooks` が控えた API のヘッダーを、ページの `window` に載せるための型の宣言。
+ * オーバーレイから頼まれて API を呼び直すときに使う。
  */
 
 declare global {

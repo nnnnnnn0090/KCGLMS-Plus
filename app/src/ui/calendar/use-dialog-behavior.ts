@@ -1,6 +1,12 @@
+/** カレンダーのダイアログ（追加予定の編集・プレビュー）に共通の振る舞い。閉じるアニメーションと、フォーカスをダイアログの中に留めること。 */
+
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { prefersReducedMotion } from './anim';
 
+/**
+ * 閉じるアニメーションを流してから onClose を呼ぶ。動きを減らす設定ならすぐ閉じる。
+ * アニメーションの終わりが届かなくても、fallbackMs たてば閉じる。
+ */
 export function useAnimatedClose(onClose: () => void, fallbackMs: number) {
   const [closing, setClosing] = useState(false);
   const closingRef = useRef(false);
@@ -32,6 +38,7 @@ export function useAnimatedClose(onClose: () => void, fallbackMs: number) {
   return { closing, requestClose, finishClose };
 }
 
+/** Tab のフォーカスをダイアログの中で回し、Esc で閉じる。閉じたら開く前の要素へフォーカスを戻す */
 export function useDialogFocusTrap(
   rootRef: RefObject<HTMLElement | null>,
   requestClose: () => void,

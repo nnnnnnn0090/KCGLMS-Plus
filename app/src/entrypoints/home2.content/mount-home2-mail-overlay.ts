@@ -1,17 +1,19 @@
 /**
- * Home2 Web メール: テーマ・ホスト用 CSS・オーバーレイ DOM・React のマウントまでをまとめる。
+ * Home2 の Web メールにオーバーレイを載せる。テーマ、元のページへ足す CSS、
+ * オーバーレイの土台、React の描画までを順に行う。
  */
 
 import { createElement } from 'react';
 import '../../styles/overlay.css';
 import {
   appendPortalOverlayShell,
-  parseCustomThemeCollection,
+  markPortalSurface,
   removePortalBackdrop,
   retainPortalBackdropAfterFrames,
   syncPortalTheme,
-} from '../../domain/themes';
-import storage from '../../lib/storage';
+} from '../../services/appearance/theme';
+import { THEME_CHOICE_KEYS, themeChoiceFromStorage } from '../../domain/settings/settings';
+import storage from '../../services/storage';
 import { upsertRuntimeCss } from '../../platform/runtime-css';
 import type { Home2MailRoute } from '../../domain/home2/router';
 import {
@@ -22,30 +24,28 @@ import {
 } from '../../contract/dom';
 import { SK } from '../../contract/storage-keys';
 import { hostTweakCssForHome2MailLayout } from './host-tweak-css';
-import { DEFAULT_THEME } from '../../domain/themes/definitions';
 
+/** 開いている画面に合わせてオーバーレイを載せる。設定でオフなら覆いを外して何もしない。 */
 export async function mountHome2MailOverlay(route: Home2MailRoute): Promise<void> {
   try {
-    const themeSnap = await storage.get([SK.theme, SK.home2WebMailOverlay, SK.customThemes]);
+    const themeSnap = await storage.get([...THEME_CHOICE_KEYS, SK.home2WebMailOverlay]);
     if (themeSnap[SK.home2WebMailOverlay] === false) {
       removePortalBackdrop();
       return;
     }
-    const themeName = String(themeSnap[SK.theme] ?? '').trim() || DEFAULT_THEME;
-    const customThemes = parseCustomThemeCollection(themeSnap[SK.customThemes]);
+    const { theme, customThemes } = themeChoiceFromStorage(themeSnap);
 
     const hostTweakCss = hostTweakCssForHome2MailLayout(route.layout);
     if (hostTweakCss) {
       upsertRuntimeCss(PORTAL_DOM.home2HostTweak, hostTweakCss);
-      document.documentElement.classList.add('kcg-portal-surface');
-      document.body?.classList.add('kcg-portal-surface');
+      markPortalSurface();
     }
 
     const { overlay, scroller } = appendPortalOverlayShell();
     overlay.classList.add(HOME2_MAIL_OVERLAY_SURFACE_CLASS);
     if (route.layout === 'headerOnly') overlay.classList.add(HOME2_MAIL_OVERLAY_HEADER_ONLY_CLASS);
 
-    syncPortalTheme(themeName, customThemes);
+    syncPortalTheme(theme, customThemes);
 
     const [{ createRoot }, { PortalApp }] = await Promise.all([
       import('react-dom/client'),
@@ -61,7 +61,7 @@ export async function mountHome2MailOverlay(route: Home2MailRoute): Promise<void
       }),
     );
 
-    retainPortalBackdropAfterFrames(PORTAL_BOOT_COVER_RAF_FRAMES.default, themeName, customThemes);
+    retainPortalBackdropAfterFrames(PORTAL_BOOT_COVER_RAF_FRAMES.default, theme, customThemes);
   } catch {
     removePortalBackdrop();
   }

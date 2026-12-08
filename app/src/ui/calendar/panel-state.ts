@@ -1,6 +1,6 @@
 /**
- * `useCalendarPanel` が持つ可変状態（calRef）と、週・月の移動計算をまとめた純関数群です。
- * React には依存せず、フックからは状態の作成と移動先の計算だけを呼び出します。
+ * `useCalendarPanel` が持つ書き換えのできる状態（calRef）の形と、週・月の移動先の計算。
+ * React には頼らず、フックからは状態の作成と移動先の計算だけを呼ぶ。
  */
 
 import {
@@ -11,17 +11,20 @@ import {
   prevWeekRange,
   shiftMonthRef,
   type MonthRef,
-} from '../../lib/date';
+} from '../../domain/calendar/dates';
 import type { CalendarPanelCalMutable } from './calendar-panel-process-inbound';
 import { buildKogiSessionIndex } from './kogi-session';
-import type { CalEvent, CalParams } from './types';
+import type { CalEvent, CalParams } from '../../domain/calendar/types';
 
+/** 週・月の移動の向き */
 export type NavDir = 'prev' | 'next';
+/** 週表示か月表示か */
 export type CalendarViewMode = 'week' | 'month';
 
 /** 年バルク（または延長）の応答がこの時間内に来なければ、待つのをやめてツールバーを戻す */
 export const CALENDAR_FETCH_TIMEOUT_MS = 15_000;
 
+/** カレンダー 1 つの、描画に直接関わらない状態（ref に持つ） */
 export interface CalendarPanelState extends CalendarPanelCalMutable {
   /** 授業カレンダーの「第 n 回」用に、学年度ごとに取得した予定 */
   sessionItemsByYear: Map<number, CalEvent[]>;
@@ -29,6 +32,7 @@ export interface CalendarPanelState extends CalendarPanelCalMutable {
   sessionIndex: Map<string, number> | undefined;
 }
 
+/** カレンダーを開いたときの状態 */
 export function createCalendarPanelState(): CalendarPanelState {
   return {
     pendingKey: null,
@@ -61,10 +65,12 @@ export function isPanelBusy(m: CalendarPanelCalMutable): boolean {
   return m.loading || m.bulkFetching || m.swipeAnimating;
 }
 
+/** 1 週ずらした範囲 */
 export function stepWeek(wp: CalParams, dir: NavDir): CalParams {
   return dir === 'prev' ? prevWeekRange(wp) : nextWeekRange(wp);
 }
 
+/** 1 か月ずらした月 */
 export function stepMonth(mr: MonthRef, dir: NavDir): MonthRef {
   return shiftMonthRef(mr, dir === 'prev' ? -1 : 1);
 }
@@ -101,7 +107,7 @@ export function isOutsideBulkRange(
   return false;
 }
 
-export interface BulkExtendPlan {
+interface BulkExtendPlan {
   range: { start: string; end: string };
   kind: 'extend-next' | 'extend-prev';
   /** 応答が来たら確定させる移動先 */

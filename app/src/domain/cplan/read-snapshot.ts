@@ -2,8 +2,6 @@
 
 import type { CplanAttendanceSnapshot, CplanLink, CplanRoute, CplanSnapshot } from './types';
 
-export type { CplanSnapshot, CplanLink, CplanRoute, CplanAttendanceSnapshot };
-
 const normalizeText = (value: string | null | undefined) =>
   value?.replace(/\s+/g, ' ').trim() ?? '';
 
@@ -176,6 +174,7 @@ function readLinksForRoute(route: CplanRoute): CplanLink[] {
   return [];
 }
 
+/** いまの Campus Plan のページを読む。扱わないページや、まだ描かれていないページでは null */
 export function readCplanSnapshot(): CplanSnapshot | null {
   const route = detectRoute();
   if (!route) return null;

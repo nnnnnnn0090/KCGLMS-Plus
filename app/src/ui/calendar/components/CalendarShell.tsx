@@ -1,11 +1,12 @@
 /**
- * 週／月切替ツールバーとカレンダー本体（`calBody`）の共通レイアウトです。
- * `CalendarPanel` と `AssignmentCalendar` の双方から利用されます。
+ * 週・月を切り替えるツールバーと、カレンダー本体（`calBody`）の共通の枠。
+ * `CalendarPanel` と `AssignmentCalendar` の両方で使う。
  */
 
 import type { RefObject } from 'react';
-import { useI18n } from '../../../i18n';
+import { useI18n } from '../../i18n';
 
+/** {@link CalendarShell} に渡すもの */
 export interface CalendarShellProps {
   viewMode: 'week' | 'month';
   modeTitle: string;
@@ -21,6 +22,7 @@ export interface CalendarShellProps {
   controlsDisabled?: boolean;
 }
 
+/** ツールバー（週・月の切り替えと移動）とカレンダー本体の枠 */
 export function CalendarShell({
   viewMode,
   modeTitle,

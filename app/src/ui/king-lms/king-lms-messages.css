@@ -1,0 +1,307 @@
+/* King LMS メッセージのパネル（見出し・注記・取得中の表示は課題カレンダーのクラスを使う） */
+
+/* パネル見出しは大文字化されるが、「King LMS」はほかの表示と同じ表記のままにする */
+#portal-overlay .p-lms-msgs .p-panel-head {
+  text-transform: none;
+}
+
+#portal-overlay .p-lms-msgs__unread {
+  display: inline-block;
+  margin-left: 0.55rem;
+  padding: 0.05rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.5;
+  vertical-align: 0.1em;
+  color: var(--p-accent);
+  background: color-mix(in srgb, var(--p-accent) 14%, transparent);
+}
+
+#portal-overlay .p-lms-msgs-refresh {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 9.5rem;
+}
+#portal-overlay .p-lms-msgs-refresh.is-busy {
+  cursor: wait;
+}
+#portal-overlay .p-lms-msgs-refresh__label {
+  white-space: nowrap;
+  font-weight: 600;
+}
+@keyframes p-lms-msgs-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#portal-overlay .p-lms-msgs-refresh__spinner {
+  width: 1.05em;
+  height: 1.05em;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: 2.5px solid var(--p-border-light);
+  border-top-color: var(--p-accent);
+  border-radius: 50%;
+  animation: p-lms-msgs-spin 0.6s linear infinite;
+}
+
+#portal-overlay .p-lms-msgs__head-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem 0.85rem;
+  margin-left: auto;
+}
+#portal-overlay .p-lms-msgs__updated {
+  font-size: 0.75rem;
+  color: var(--p-text-dim);
+  white-space: nowrap;
+  cursor: help;
+}
+
+#portal-overlay .p-lms-msgs__section + .p-lms-msgs__section,
+#portal-overlay .p-lms-msgs__none + .p-lms-msgs__section {
+  border-top: 1px solid var(--p-border-light);
+}
+#portal-overlay .p-lms-msgs__label {
+  margin: 0;
+  padding: 0.55rem 1.15rem 0.1rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--p-text-dim);
+}
+#portal-overlay .p-lms-msgs__none {
+  margin: 0;
+  padding: 0.65rem 1.15rem;
+  font-size: 0.8125rem;
+  color: var(--p-text-dim);
+}
+#portal-overlay .p-lms-msgs__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#portal-overlay .p-lms-msg + .p-lms-msg {
+  border-top: 1px solid var(--p-border-light);
+}
+/* 開いたメッセージは、見出しと本文をひとまとまりに見せる（色の帯と左の線） */
+#portal-overlay .p-lms-msg.is-open {
+  background: color-mix(in srgb, var(--p-accent) 8%, var(--p-bg2));
+  box-shadow: inset 3px 0 0 var(--p-accent);
+}
+#portal-overlay .p-lms-msg__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.55rem 1.15rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#portal-overlay .p-lms-msg__toggle:hover {
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-lms-msg.is-open .p-lms-msg__toggle:hover {
+  background: color-mix(in srgb, var(--p-accent) 5%, transparent);
+}
+#portal-overlay .p-lms-msg__toggle:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: -2px;
+}
+#portal-overlay .p-lms-msg__dot {
+  flex-shrink: 0;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-top: 0.5rem;
+  border-radius: 50%;
+}
+#portal-overlay .p-lms-msg.is-unread .p-lms-msg__dot {
+  background: var(--p-accent);
+}
+#portal-overlay .p-lms-msg__main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+#portal-overlay .p-lms-msg__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  min-width: 0;
+}
+#portal-overlay .p-lms-msg__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--p-text);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#portal-overlay .p-lms-msg.is-unread .p-lms-msg__title {
+  font-weight: 700;
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-lms-msg.is-open .p-lms-msg__title {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#portal-overlay .p-lms-msg__date {
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  color: var(--p-text-dim);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+#portal-overlay .p-lms-msg__sub {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--p-text-muted);
+}
+/* 開いているときの見出し（コース・送信者） */
+#portal-overlay .p-lms-msg__from {
+  display: flex;
+  flex: 1;
+  align-items: baseline;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--p-text);
+}
+#portal-overlay .p-lms-msg__from .p-lms-msg__sep {
+  color: var(--p-text-dim);
+}
+#portal-overlay .p-lms-msg__course {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#portal-overlay .p-lms-msg__sep,
+#portal-overlay .p-lms-msg__sender {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+#portal-overlay .p-lms-msg__chevron {
+  flex-shrink: 0;
+  align-self: center;
+  width: 0.85rem;
+  height: 0.85rem;
+  color: var(--p-text-dim);
+  transition: transform 0.2s ease;
+}
+#portal-overlay .p-lms-msg.is-open .p-lms-msg__chevron {
+  transform: rotate(180deg);
+  color: var(--p-accent);
+}
+#portal-overlay .p-lms-msg__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+#portal-overlay .p-lms-msg__detail {
+  padding: 0.15rem 1.15rem 0.85rem calc(1.15rem + 1.05rem);
+}
+/* 本文は枠で囲み、件名・送信者との境目をはっきりさせる */
+#portal-overlay .p-lms-msg__body {
+  margin: 0 0 0.7rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--p-border);
+  border-radius: 10px;
+  background: var(--p-bg2);
+}
+#portal-overlay .p-lms-msg__text {
+  max-width: 46rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.75;
+  color: var(--p-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#portal-overlay .p-lms-msg__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  font-size: 0.75rem;
+  color: var(--p-text-dim);
+}
+#portal-overlay .p-lms-msg__open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid color-mix(in srgb, var(--p-accent) 45%, transparent);
+  border-radius: 999px;
+  background: var(--p-bg2);
+  font-weight: 600;
+  color: var(--p-accent);
+  text-decoration: none;
+}
+#portal-overlay .p-lms-msg__open:hover {
+  background: color-mix(in srgb, var(--p-accent) 10%, var(--p-bg2));
+}
+#portal-overlay .p-lms-msg__open:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+#portal-overlay .p-lms-msg__open-icon {
+  font-size: 0.85em;
+  line-height: 1;
+}
+
+#portal-overlay .p-lms-msgs__more {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  padding: 0.6rem 1.15rem;
+  border: none;
+  border-top: 1px solid var(--p-border-light);
+  background: var(--p-bg3);
+  color: var(--p-accent);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+#portal-overlay .p-lms-msgs__more:hover {
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-lms-msgs__more:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-lms-msg__chevron {
+    transition: none;
+  }
+  #portal-overlay .p-lms-msgs-refresh__spinner {
+    animation: none;
+    border-top-color: var(--p-text-dimmer);
+  }
+}

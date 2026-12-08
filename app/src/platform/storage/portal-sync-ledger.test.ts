@@ -5,8 +5,8 @@ import {
   PORTAL_SYNC_LEDGER_KEY,
   SK,
 } from '../../contract/storage-keys';
-import { portalSyncItemEntryId } from '../../domain/portal-sync-doc';
-import { installChromeStorageMock } from './chrome-storage-client.test-support';
+import { portalSyncItemEntryId } from '../../domain/sync/doc';
+import { installChromeStorageMock } from '../../test-support/chrome-storage-mock';
 import {
   backupLocalPortalSyncState,
   hasPendingPortalSyncChanges,

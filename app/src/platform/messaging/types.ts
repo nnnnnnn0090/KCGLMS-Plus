@@ -1,8 +1,16 @@
-import type { DueItem } from '../../domain/calendar';
+/**
+ * 同じタブの中で、ページ（MAIN ワールド）と拡張（ISOLATED ワールド）のあいだに流す postMessage の形。
+ *
+ * ページの JavaScript も同じ window に postMessage できるので、受け取る側は必ず {@link
+ * isPageMessage} で確かめてから使う。
+ */
+
+import type { DueItem } from '../../domain/calendar/types';
+import type { KingLmsMessage } from '../../domain/king-lms/messages';
 import { FETCH_HOOK, KING_LMS_HOOK, MSG } from '../../contract/messages';
 
 /** fetch フック → オーバーレイ（捕捉データ） */
-export type CapturedPortalMessage = {
+type CapturedPortalMessage = {
   type: (typeof MSG)[keyof typeof MSG];
   source: typeof FETCH_HOOK.source;
   url: string;
@@ -10,18 +18,18 @@ export type CapturedPortalMessage = {
 };
 
 /** オーバーレイ → フック（replay） */
-export type ReplayRequestMessage = {
+type ReplayRequestMessage = {
   type: typeof FETCH_HOOK.replayRequest;
 };
 
 /** オーバーレイ → フック（pageFetch） */
-export type PageFetchRequestMessage = {
+type PageFetchRequestMessage = {
   type: typeof FETCH_HOOK.pageFetch;
   url: string;
 };
 
 /** オーバーレイ → フック（認証付き API） */
-export type PortalApiRequestMessage = {
+type PortalApiRequestMessage = {
   type: typeof FETCH_HOOK.portalApiRequest;
   id: string;
   method: 'GET' | 'POST';
@@ -29,30 +37,20 @@ export type PortalApiRequestMessage = {
   body?: string;
 };
 
-/** フック → オーバーレイ（portalApiRequest 応答） */
-export type PortalApiResponseMessage = {
-  type: typeof FETCH_HOOK.portalApiResponse;
-  source: typeof FETCH_HOOK.source;
-  id: string;
-  ok: boolean;
-  status: number;
-  json: unknown;
-};
-
 /** オーバーレイ → フック（logoff） */
-export type LogoffTriggerMessage = {
+type LogoffTriggerMessage = {
   type: typeof FETCH_HOOK.logoffTrigger;
 };
 
 /** King LMS hooks → bridge（コース一覧） */
-export type KingLmsCoursesMessage = {
+type KingLmsCoursesMessage = {
   type: typeof KING_LMS_HOOK.coursesPostType;
   source: typeof KING_LMS_HOOK.source;
   courses: Array<{ displayName: string | null; externalAccessUrl: string | null }>;
 };
 
 /** King LMS hooks → bridge（課題一覧） */
-export type KingLmsAssignmentDueMessage = {
+type KingLmsAssignmentDueMessage = {
   type: typeof KING_LMS_HOOK.assignmentDuePostType;
   source: typeof KING_LMS_HOOK.source;
   items: DueItem[];
@@ -62,7 +60,7 @@ export type KingLmsAssignmentDueMessage = {
 };
 
 /** King LMS hooks → bridge（課題取得の進み具合。取得中オーバーレイの段階表示に使う） */
-export type KingLmsAssignmentProgressMessage = {
+type KingLmsAssignmentProgressMessage = {
   type: typeof KING_LMS_HOOK.assignmentProgressType;
   source: typeof KING_LMS_HOOK.source;
   step: 'calendar' | 'status';
@@ -70,13 +68,32 @@ export type KingLmsAssignmentProgressMessage = {
   total?: number;
 };
 
+/** King LMS hooks → bridge（メッセージ一覧。読み取れなかったときは captureState: 'error'） */
+type KingLmsMessagesMessage = {
+  type: typeof KING_LMS_HOOK.messagesPostType;
+  source: typeof KING_LMS_HOOK.source;
+  items: KingLmsMessage[];
+  capturedAt: number;
+  captureState?: 'error';
+};
+
+/** King LMS hooks → bridge（メッセージ取得の進み具合。取得中オーバーレイの段階表示に使う） */
+type KingLmsMessagesProgressMessage = {
+  type: typeof KING_LMS_HOOK.messagesProgressType;
+  source: typeof KING_LMS_HOOK.source;
+  step: 'courses' | 'messages';
+  done?: number;
+  total?: number;
+};
+
 /** King LMS hooks → bridge（同期中断） */
-export type KingLmsSyncAbortMessage = {
+type KingLmsSyncAbortMessage = {
   type: typeof KING_LMS_HOOK.syncAbortType;
   source: typeof KING_LMS_HOOK.source;
   reason?: string;
 };
 
+/** 拡張がやり取りするメッセージのすべて */
 export type PageMessage =
   | CapturedPortalMessage
   | ReplayRequestMessage
@@ -86,6 +103,8 @@ export type PageMessage =
   | KingLmsCoursesMessage
   | KingLmsAssignmentDueMessage
   | KingLmsAssignmentProgressMessage
+  | KingLmsMessagesMessage
+  | KingLmsMessagesProgressMessage
   | KingLmsSyncAbortMessage;
 
 const MSG_TYPES = new Set<string>(Object.values(MSG));
@@ -99,9 +118,12 @@ const KING_LMS_TYPES = new Set<string>([
   KING_LMS_HOOK.coursesPostType,
   KING_LMS_HOOK.assignmentDuePostType,
   KING_LMS_HOOK.assignmentProgressType,
+  KING_LMS_HOOK.messagesPostType,
+  KING_LMS_HOOK.messagesProgressType,
   KING_LMS_HOOK.syncAbortType,
 ]);
 
+/** 拡張がやり取りするメッセージか（種別と、種別ごとの必須項目を確かめる） */
 export function isPageMessage(data: unknown): data is PageMessage {
   if (!data || typeof data !== 'object') return false;
   const msg = data as Record<string, unknown>;
@@ -128,6 +150,10 @@ function isKingLmsMessageBody(type: string, msg: Record<string, unknown>): boole
   if (type === KING_LMS_HOOK.assignmentDuePostType) return Array.isArray(msg.items);
   if (type === KING_LMS_HOOK.assignmentProgressType) {
     return msg.step === 'calendar' || msg.step === 'status';
+  }
+  if (type === KING_LMS_HOOK.messagesPostType) return Array.isArray(msg.items);
+  if (type === KING_LMS_HOOK.messagesProgressType) {
+    return msg.step === 'courses' || msg.step === 'messages';
   }
   return true;
 }

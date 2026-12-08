@@ -11,16 +11,17 @@ import {
   parseIsoLocal,
   toIsoLocal,
   type CalendarWeekStart,
-} from '../../../lib/date';
+} from '../../../domain/calendar/dates';
 import {
   customCalEventsForIsoDate,
   formatCustomCalEventTimeLabel,
   type CustomCalEvent,
   type CustomCalWeekday,
-} from '../../../domain/custom-cal-events';
-import { useI18n } from '../../../i18n';
+} from '../../../domain/calendar/custom-events';
+import { useI18n } from '../../i18n';
 import { afterLayout, prefersReducedMotion, waitForTransition } from '../anim';
 
+/** カレンダー本体の週送りに合わせて、追加予定の帯もスライドさせる合図 */
 export interface CustomBandSwipeSignal {
   /** 同じ内容でも再トリガーできるよう単調増加キー */
   key: number;
@@ -287,6 +288,7 @@ function CustomBandContent({
   );
 }
 
+/** 授業カレンダーの上に、その週の追加予定を並べる帯 */
 export function CustomScheduleBand({
   rangeStart,
   rangeEnd,

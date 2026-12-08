@@ -3,11 +3,11 @@
  */
 
 import { FETCH_HOOK } from '../../contract/messages';
-import { isPageMessage, type PageMessage } from './types';
+import { type PageMessage } from './types';
 
 const TARGET_ORIGIN = '*';
 
-export function postPageMessage(msg: PageMessage): void {
+function postPageMessage(msg: PageMessage): void {
   try {
     window.postMessage(msg, TARGET_ORIGIN);
   } catch {
@@ -15,14 +15,17 @@ export function postPageMessage(msg: PageMessage): void {
   }
 }
 
+/** ページのフックに、これまで捕まえた通信の写しをもう一度送るよう頼む */
 export function postReplayRequest(): void {
   postPageMessage({ type: FETCH_HOOK.replayRequest });
 }
 
+/** ページのフックに、ページ自身の fetch で URL を取りに行くよう頼む（応答はフック経由で届く） */
 export function postPageFetchRequest(url: string): void {
   postPageMessage({ type: FETCH_HOOK.pageFetch, url });
 }
 
+/** ページのフックに、ログイン中の権限でポータルの API を呼ぶよう頼む（応答は id で突き合わせる） */
 export function postPortalApiRequest(req: {
   id: string;
   method: 'GET' | 'POST';
@@ -38,18 +41,7 @@ export function postPortalApiRequest(req: {
   });
 }
 
+/** ページのフックに、ポータル本体のログアウトを実行するよう頼む */
 export function postLogoffTrigger(): void {
   postPageMessage({ type: FETCH_HOOK.logoffTrigger });
-}
-
-export function listenPageMessages(
-  handler: (msg: PageMessage, event: MessageEvent) => void,
-): () => void {
-  const listener = (event: MessageEvent) => {
-    if (event.source !== window) return;
-    if (!isPageMessage(event.data)) return;
-    handler(event.data, event);
-  };
-  window.addEventListener('message', listener);
-  return () => window.removeEventListener('message', listener);
 }

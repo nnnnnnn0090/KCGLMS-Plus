@@ -2,12 +2,16 @@
 
 export const CLIENT_TIMESTAMP_HEADER = 'X-KCG-Portal-Timestamp' as const;
 
+/** 署名を入れるヘッダー名 */
 export const CLIENT_SIGNATURE_HEADER = 'X-KCG-Portal-Signature' as const;
 
+/** 署名の有効期間（サーバー側も同じ値で古い要求を断る） */
 export const TELEMETRY_MAX_AGE_MS = 10_000;
 
+/** 端末の時計が進んでいるときに許す差 */
 export const TELEMETRY_MAX_FUTURE_SKEW_MS = 5_000;
 
+/** 署名する文字列（時刻・メソッド・パスを決まった形でつないだもの） */
 export function buildTelemetryCanonicalString(
   timestampMs: string,
   method: string,
@@ -29,6 +33,7 @@ async function importHmacKey(secret: string): Promise<CryptoKey> {
   ]);
 }
 
+/** 要求に付ける時刻と HMAC-SHA256 の署名を作る */
 export async function signTelemetryRequest(
   secret: string,
   method: string,

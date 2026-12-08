@@ -1,6 +1,9 @@
+/** 繁体字中国語の画面の文言。項目は日本語（`ja.ts`）と同じで、型で揃っているかを確かめる。 */
+
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+/** 繁体字中国語の文言 */
 export const zhTWMessages: typeof jaMessages = {
   common: {
     loading: '載入中…',
@@ -150,6 +153,11 @@ export const zhTWMessages: typeof jaMessages = {
     showHomeCornerCharacter: '在首頁右下角顯示角色',
     hideProfileName: '在頁首隱藏姓名',
     hideAssignmentCalendar: '隱藏作業日曆',
+    hideKingLmsMessages: '隱藏 King LMS 訊息',
+    autoSyncKingLmsAssignments: '開啟入口網站時自動更新作業',
+    autoSyncKingLmsMessages: '開啟入口網站時自動更新訊息',
+    autoSyncKingLmsHint:
+      '在背景分頁開啟 King LMS 並匯入資料，完成後自動關閉。只在距離上次更新超過 15 分鐘時執行。',
     calendarWeekStart: '日曆一週起始日',
     weekStartMonday: '週一至週日',
     weekStartSunday: '週日至週六',
@@ -276,6 +284,8 @@ export const zhTWMessages: typeof jaMessages = {
   },
   developerNotice: {
     fallbackTitle: '開發者通知',
+    collapse: '收合',
+    expand: '展開',
   },
   developerSurvey: {
     submit: '送出回答',
@@ -457,6 +467,8 @@ export const zhTWMessages: typeof jaMessages = {
     code: '代碼',
     assignmentRefresh: '更新',
     assignmentPreparing: '準備中…',
+    assignmentAutoUpdating: '正在自動更新…',
+    assignmentAutoUpdatingAria: '正在從 King LMS 自動匯入作業',
     assignmentRefreshBusyAria: '正在準備開啟 King LMS 以匯入作業資料',
     assignmentRefreshAria: '從 King LMS 匯入最新作業資料（將開啟其他頁面）',
     assignmentRefreshLead: '擴充功能將開啟 King LMS 以取得最新作業資料。',
@@ -673,6 +685,32 @@ export const zhTWMessages: typeof jaMessages = {
       },
     },
   },
+  kingLmsMessages: {
+    title: 'King LMS 訊息',
+    refresh: '更新',
+    preparing: '準備中…',
+    autoUpdating: '正在自動更新…',
+    autoUpdatingAria: '正在從 King LMS 自動匯入訊息',
+    refreshAria: '從 King LMS 匯入訊息（將開啟其他頁面）',
+    refreshBusyAria: '正在準備開啟 King LMS 以匯入訊息',
+    refreshLead: '正在前往 King LMS 取得最新訊息。',
+    refreshHint: '請稍候，頁面即將切換（可能需要幾秒鐘）。',
+    noData: '尚無已儲存的訊息。點選「更新」即可從 King LMS 匯入。',
+    empty: '沒有訊息。',
+    cacheNote: (capturedAgo: string | null) =>
+      `顯示的是${capturedAgo != null ? ` ${capturedAgo} ` : ''}從 King LMS 取得並儲存的資料，可能不是最新狀態。`,
+    unreadCount: (count: number) => `${count} 則未讀`,
+    unread: '未讀',
+    unknownSender: '寄件人不明',
+    noText: '（無內文）',
+    open: '在 King LMS 中開啟',
+    showMore: '顯示更多',
+    openAll: (count: number) => `在 King LMS 查看全部（${count} 則）`,
+    listAria: 'King LMS 訊息',
+    recent: '最近',
+    noUnread: '沒有未讀訊息',
+    updated: (ago: string) => `更新：${ago}`,
+  },
   sync: {
     courseGuideToast: '初始設定已完成。要開啟 King LMS，請再次點擊該課程。',
     courseTimeout: '課程列表取得逾時',
@@ -687,6 +725,13 @@ export const zhTWMessages: typeof jaMessages = {
     assignmentFetching: '正在取得作業…',
     assignmentStepCalendar: '正在取得截止日期…',
     assignmentStepStatus: (done: number, total: number) => `正在確認繳交狀態…（${done}/${total}）`,
+    messagesDone: '訊息已取得',
+    messagesTimeout: '訊息取得逾時',
+    messagesError: '無法讀取訊息（King LMS 可能已變更）',
+    messagesFetching: '正在取得訊息…',
+    messagesStepCourses: '正在確認課程列表…',
+    messagesStepThreads: (done: number, total: number) => `正在讀取課程訊息…（${done}/${total}）`,
+    loginAfterMessages: '登入後將取得訊息並返回入口網站。',
     loginPlease: '請登入',
     loginAfterAssignment: '登入後將取得作業並返回入口網站。',
     loginAfterCourses: '登入後將儲存課程列表並返回入口網站。',

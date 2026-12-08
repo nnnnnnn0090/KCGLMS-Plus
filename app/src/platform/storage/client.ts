@@ -34,6 +34,7 @@ function splitObject(obj: Record<string, unknown>): {
   return { synced, local };
 }
 
+/** 拡張の storage。同期対象のキーを書いたり消したりすると、変更スタンプも一緒に書く */
 export const storageClient = {
   get(keys: string | string[]): Promise<Record<string, unknown>> {
     return chromeStorageClient.get(normalizeKeys(keys));
@@ -79,5 +80,3 @@ export const storageClient = {
     });
   },
 };
-
-export default storageClient;

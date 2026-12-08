@@ -1,0 +1,368 @@
+/*
+ * テーマを選ぶ・作る画面。
+ *
+ * `overlay.css` が番号順に読み込む。後のファイルほど優先されるので、順番を変えない。
+ */
+
+#portal-overlay .p-theme-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.25rem 0.55rem;
+  max-height: min(42vh, 14.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#portal-overlay .p-theme-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  flex: 1 1 calc(50% - 0.2rem);
+  min-width: 0;
+  max-width: calc(50% - 0.2rem);
+  padding: 0.4rem 0.5rem 0.45rem;
+  border-radius: 8px;
+  border: 2px solid var(--p-border);
+  background: var(--p-bg3);
+  color: var(--p-text-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+  line-height: 1.25;
+}
+#portal-overlay .p-theme-btn-swatches {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18rem;
+}
+#portal-overlay .p-theme-btn-swatch {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 2px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 1px solid color-mix(in srgb, var(--p-border) 70%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--p-text-bright) 12%, transparent);
+}
+#portal-overlay .p-theme-btn-label {
+  display: block;
+  text-align: center;
+}
+#portal-overlay .p-theme-btn:hover {
+  border-color: var(--p-border-hover);
+  background: var(--p-bg-hover);
+  color: var(--p-text);
+}
+#portal-overlay .p-theme-btn.is-active {
+  border-color: var(--p-accent);
+  background: var(--p-accent-bg);
+  color: var(--p-accent);
+}
+#portal-overlay .p-theme-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+#portal-overlay .p-theme-section-title button {
+  border: 1px solid var(--p-border);
+  border-radius: 7px;
+  background: var(--p-bg3);
+  color: var(--p-accent);
+  padding: 0.3rem 0.55rem;
+  font: inherit;
+  font-size: 0.68rem;
+  cursor: pointer;
+}
+#portal-overlay .p-theme-custom-card {
+  flex: 1 1 calc(50% - 0.2rem);
+  min-width: 8rem;
+  border: 2px solid var(--p-border);
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--p-bg3);
+}
+#portal-overlay .p-theme-custom-card.is-active {
+  border-color: var(--p-accent);
+}
+#portal-overlay .p-theme-custom-card .p-theme-btn {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+}
+#portal-overlay .p-theme-custom-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--p-border);
+}
+#portal-overlay .p-theme-custom-actions button {
+  border: 0;
+  border-right: 1px solid var(--p-border);
+  background: transparent;
+  color: var(--p-text-dim);
+  padding: 0.3rem 0.1rem;
+  font: inherit;
+  font-size: 0.57rem;
+  cursor: pointer;
+}
+#portal-overlay .p-theme-custom-actions button:last-child {
+  border-right: 0;
+  color: var(--p-danger);
+}
+#portal-overlay .p-theme-studio-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: rgba(0, 0, 0, 0.14);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: auto;
+  touch-action: none;
+  animation: p-theme-backdrop-in 0.16s ease-out;
+}
+#portal-overlay .p-theme-studio {
+  width: min(27rem, 88vw);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--p-bg);
+  color: var(--p-text);
+  border-left: 1px solid var(--p-border-hover);
+  box-shadow: -18px 0 48px var(--p-shadow-strong);
+  animation: p-theme-studio-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+  pointer-events: auto;
+  touch-action: auto;
+}
+#portal-overlay .p-theme-studio-head {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.15rem 0.9rem;
+  border-bottom: 1px solid var(--p-border);
+  background: var(--p-bg2);
+}
+#portal-overlay .p-theme-studio-head span {
+  display: block;
+  color: var(--p-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+#portal-overlay .p-theme-studio-head h2 {
+  margin: 0.18rem 0 0;
+  font-size: 1.15rem;
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-theme-studio-head > button {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--p-border);
+  border-radius: 50%;
+  background: var(--p-bg3);
+  color: var(--p-text);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+#portal-overlay .p-theme-studio-scroll {
+  flex: 1 1 auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1.15rem 1.5rem;
+}
+#portal-overlay .p-theme-name-field {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+  color: var(--p-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+#portal-overlay .p-theme-name-field input {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  background: var(--p-bg2);
+  color: var(--p-text-bright);
+  font: inherit;
+  font-size: 0.88rem;
+}
+#portal-overlay .p-theme-token-group {
+  margin: 0.8rem 0 1rem;
+}
+#portal-overlay .p-theme-token-group h3 {
+  margin: 0 0 0.35rem;
+  color: var(--p-text-bright);
+  font-size: 0.76rem;
+}
+#portal-overlay .p-theme-token-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.4rem;
+  padding: 0.42rem 0;
+  border-bottom: 1px solid var(--p-border-light);
+}
+#portal-overlay .p-theme-token-row label {
+  display: grid;
+  grid-template-columns: 7.4rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--p-text-muted);
+  font:
+    600 0.66rem/1.2 ui-monospace,
+    monospace;
+}
+#portal-overlay .p-theme-token-controls {
+  display: grid;
+  grid-template-columns: 2.15rem minmax(0, 1fr);
+  gap: 0.35rem;
+}
+#portal-overlay .p-theme-token-controls input[type='color'] {
+  width: 2.15rem;
+  height: 2rem;
+  padding: 0.12rem;
+  border: 1px solid var(--p-border);
+  border-radius: 6px;
+  background: var(--p-bg3);
+  cursor: pointer;
+}
+#portal-overlay .p-theme-token-controls input:not([type='color']) {
+  min-width: 0;
+  border: 1px solid var(--p-border);
+  border-radius: 6px;
+  background: var(--p-bg2);
+  color: var(--p-text);
+  padding: 0.38rem 0.48rem;
+  font:
+    500 0.65rem/1.2 ui-monospace,
+    monospace;
+}
+#portal-overlay .p-theme-token-controls input[aria-invalid='true'] {
+  border-color: var(--p-danger);
+}
+#portal-overlay .p-theme-token-row > button {
+  border: 0;
+  background: transparent;
+  color: var(--p-text-dim);
+  padding: 0.4rem 0.1rem;
+  font: inherit;
+  font-size: 0.61rem;
+  cursor: pointer;
+}
+#portal-overlay .p-theme-token-row > button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+#portal-overlay .p-theme-import-export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding-top: 0.5rem;
+}
+#portal-overlay .p-theme-import-export > button {
+  border: 1px solid var(--p-border);
+  border-radius: 7px;
+  background: var(--p-bg3);
+  color: var(--p-text-muted);
+  padding: 0.45rem 0.6rem;
+  font: inherit;
+  font-size: 0.66rem;
+  cursor: pointer;
+}
+#portal-overlay .p-theme-import-code {
+  flex: 1 0 100%;
+  display: grid;
+  gap: 0.4rem;
+}
+#portal-overlay .p-theme-import-code textarea {
+  min-height: 6rem;
+  resize: vertical;
+  border: 1px solid var(--p-border);
+  border-radius: 7px;
+  background: var(--p-bg2);
+  color: var(--p-text);
+  padding: 0.55rem;
+  font:
+    500 0.62rem/1.4 ui-monospace,
+    monospace;
+}
+#portal-overlay .p-theme-import-code button {
+  justify-self: end;
+  border: 0;
+  border-radius: 7px;
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+  padding: 0.42rem 0.75rem;
+  font: inherit;
+  cursor: pointer;
+}
+#portal-overlay .p-theme-studio-error {
+  color: var(--p-danger);
+  font-size: 0.7rem;
+}
+#portal-overlay .p-theme-studio-footer {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  padding: 0.8rem 1.15rem calc(0.8rem + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--p-border);
+  background: var(--p-bg2);
+}
+#portal-overlay .p-theme-studio-footer button {
+  min-width: 6.5rem;
+  border: 1px solid var(--p-border-hover);
+  border-radius: 8px;
+  background: var(--p-bg3);
+  color: var(--p-text);
+  padding: 0.58rem 0.8rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+#portal-overlay .p-theme-studio-footer button.is-primary {
+  border-color: var(--p-accent);
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+}
+@keyframes p-theme-studio-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes p-theme-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 600px) {
+  #portal-overlay .p-theme-studio {
+    width: 100%;
+    border-left: 0;
+  }
+  #portal-overlay .p-theme-token-row label {
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-theme-studio-root,
+  #portal-overlay .p-theme-studio {
+    animation-duration: 0.01ms;
+  }
+}

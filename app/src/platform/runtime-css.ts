@@ -1,3 +1,10 @@
+/**
+ * 実行時に作る CSS（テーマの色など）を、id ごとにページへ差し込む・差し替える・外す。
+ *
+ * 使えるときは constructable stylesheet（`document.adoptedStyleSheets`）を使い、
+ * 使えない環境では `<style>` 要素 1 つにまとめて書く。
+ */
+
 import { RUNTIME_CSS_FALLBACK_ID } from '../contract/dom';
 
 const runtimeSheets = new Map<string, CSSStyleSheet>();
@@ -84,6 +91,7 @@ function upsertConstructableCss(id: string, cssText: string): boolean {
   }
 }
 
+/** id の CSS を入れる。同じ id がすでにあれば差し替える */
 export function upsertRuntimeCss(id: string, cssText: string): void {
   runtimeCssTexts.set(id, cssText);
 
@@ -93,6 +101,7 @@ export function upsertRuntimeCss(id: string, cssText: string): void {
   flushFallbackStyleNode();
 }
 
+/** id の CSS を外す */
 export function removeRuntimeCss(id: string): void {
   runtimeCssTexts.delete(id);
 

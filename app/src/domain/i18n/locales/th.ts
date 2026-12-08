@@ -1,6 +1,9 @@
+/** タイ語の画面の文言。項目は日本語（`ja.ts`）と同じで、型で揃っているかを確かめる。 */
+
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+/** タイ語の文言 */
 export const thMessages: typeof jaMessages = {
   common: {
     loading: 'กำลังโหลด…',
@@ -152,6 +155,11 @@ export const thMessages: typeof jaMessages = {
     showHomeCornerCharacter: 'แสดงตัวละครที่มุมล่างขวาของหน้าแรก',
     hideProfileName: 'ซ่อนชื่อของฉันในส่วนหัว',
     hideAssignmentCalendar: 'ซ่อนปฏิทินงาน',
+    hideKingLmsMessages: 'ซ่อนข้อความ King LMS',
+    autoSyncKingLmsAssignments: 'อัปเดตงานอัตโนมัติเมื่อเปิดพอร์ทัล',
+    autoSyncKingLmsMessages: 'อัปเดตข้อความอัตโนมัติเมื่อเปิดพอร์ทัล',
+    autoSyncKingLmsHint:
+      'เปิด King LMS ในแท็บเบื้องหลังเพื่อดึงข้อมูล แล้วปิดแท็บเองเมื่อเสร็จ ทำงานเฉพาะเมื่ออัปเดตครั้งล่าสุดผ่านไปแล้วอย่างน้อย 15 นาที',
     calendarWeekStart: 'สัปดาห์ปฏิทินเริ่มวัน',
     weekStartMonday: 'จันทร์ถึงอาทิตย์',
     weekStartSunday: 'อาทิตย์ถึงเสาร์',
@@ -281,6 +289,8 @@ export const thMessages: typeof jaMessages = {
   },
   developerNotice: {
     fallbackTitle: 'ประกาศจากนักพัฒนา',
+    collapse: 'ย่อ',
+    expand: 'ขยาย',
   },
   developerSurvey: {
     submit: 'ส่งคำตอบ',
@@ -462,6 +472,8 @@ export const thMessages: typeof jaMessages = {
     code: 'รหัส',
     assignmentRefresh: 'อัปเดต',
     assignmentPreparing: 'กำลังเตรียม…',
+    assignmentAutoUpdating: 'กำลังอัปเดตอัตโนมัติ…',
+    assignmentAutoUpdatingAria: 'กำลังดึงงานจาก King LMS อัตโนมัติ',
     assignmentRefreshBusyAria: 'กำลังเตรียมเปิด King LMS เพื่อนำเข้าข้อมูลงาน',
     assignmentRefreshAria: 'นำเข้าข้อมูลงานล่าสุดจาก King LMS (เปิดหน้าอื่น)',
     assignmentRefreshLead: 'ส่วนขยายจะเปิด King LMS เพื่อดึงข้อมูลงานล่าสุด',
@@ -691,6 +703,32 @@ export const thMessages: typeof jaMessages = {
       },
     },
   },
+  kingLmsMessages: {
+    title: 'ข้อความ King LMS',
+    refresh: 'อัปเดต',
+    preparing: 'กำลังเตรียม…',
+    autoUpdating: 'กำลังอัปเดตอัตโนมัติ…',
+    autoUpdatingAria: 'กำลังดึงข้อความจาก King LMS อัตโนมัติ',
+    refreshAria: 'นำเข้าข้อความจาก King LMS (เปิดหน้าอื่น)',
+    refreshBusyAria: 'กำลังเตรียมเปิด King LMS เพื่อนำเข้าข้อความ',
+    refreshLead: 'กำลังไปที่ King LMS เพื่อดึงข้อความล่าสุด',
+    refreshHint: 'กรุณารอสักครู่ หน้าจะเปลี่ยนในไม่ช้า (อาจใช้เวลาสองสามวินาที)',
+    noData: 'ยังไม่มีข้อความที่บันทึกไว้ กด "อัปเดต" เพื่อนำเข้าจาก King LMS',
+    empty: 'ไม่มีข้อความ',
+    cacheNote: (capturedAgo: string | null) =>
+      `นี่คือข้อมูลที่บันทึกไว้ซึ่งดึงมาจาก King LMS${capturedAgo != null ? ` ${capturedAgo}` : ''} อาจไม่ใช่ข้อมูลล่าสุด`,
+    unreadCount: (count: number) => `ยังไม่ได้อ่าน ${count} รายการ`,
+    unread: 'ยังไม่ได้อ่าน',
+    unknownSender: 'ไม่ทราบผู้ส่ง',
+    noText: '(ไม่มีเนื้อหา)',
+    open: 'เปิดใน King LMS',
+    showMore: 'ดูเพิ่มเติม',
+    openAll: (count: number) => `ดูทั้งหมดใน King LMS (${count})`,
+    listAria: 'ข้อความ King LMS',
+    recent: 'ล่าสุด',
+    noUnread: 'ไม่มีข้อความที่ยังไม่ได้อ่าน',
+    updated: (ago: string) => `อัปเดต ${ago}`,
+  },
   sync: {
     courseGuideToast: 'ตั้งค่าเริ่มต้นเสร็จแล้ว เปิด King LMS โดยคลิกชั้นเรียนอีกครั้ง',
     courseTimeout: 'ดึงรายการคอร์สเกินเวลา',
@@ -706,6 +744,14 @@ export const thMessages: typeof jaMessages = {
     assignmentStepCalendar: 'กำลังดึงกำหนดส่ง…',
     assignmentStepStatus: (done: number, total: number) =>
       `กำลังตรวจสอบสถานะการส่ง… (${done}/${total})`,
+    messagesDone: 'ดึงข้อความแล้ว',
+    messagesTimeout: 'ดึงข้อความเกินเวลา',
+    messagesError: 'อ่านข้อความไม่ได้ (King LMS อาจมีการเปลี่ยนแปลง)',
+    messagesFetching: 'กำลังดึงข้อความ…',
+    messagesStepCourses: 'กำลังตรวจสอบรายการคอร์ส…',
+    messagesStepThreads: (done: number, total: number) =>
+      `กำลังอ่านข้อความของคอร์ส… (${done}/${total})`,
+    loginAfterMessages: 'หลังเข้าสู่ระบบจะดึงข้อความและกลับพอร์ทัล',
     loginPlease: 'กรุณาเข้าสู่ระบบ',
     loginAfterAssignment: 'หลังเข้าสู่ระบบจะดึงงานและกลับพอร์ทัล',
     loginAfterCourses: 'หลังเข้าสู่ระบบจะบันทึกรายการคอร์สและกลับพอร์ทัล',

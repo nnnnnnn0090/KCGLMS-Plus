@@ -1,6 +1,9 @@
+/** ネパール語の画面の文言。項目は日本語（`ja.ts`）と同じで、型で揃っているかを確かめる。 */
+
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+/** ネパール語の文言 */
 export const neMessages: typeof jaMessages = {
   common: {
     loading: 'लोड हुँदैछ…',
@@ -153,6 +156,11 @@ export const neMessages: typeof jaMessages = {
     showHomeCornerCharacter: 'गृह पृष्ठको दायाँ तल पात्र देखाउनुहोस्',
     hideProfileName: 'हेडरमा मेरो नाम लुकाउनुहोस्',
     hideAssignmentCalendar: 'असाइनमेन्ट क्यालेन्डर लुकाउनुहोस्',
+    hideKingLmsMessages: 'King LMS सन्देशहरू लुकाउनुहोस्',
+    autoSyncKingLmsAssignments: 'पोर्टल खोल्दा असाइनमेन्टहरू स्वतः अद्यावधिक गर्नुहोस्',
+    autoSyncKingLmsMessages: 'पोर्टल खोल्दा सन्देशहरू स्वतः अद्यावधिक गर्नुहोस्',
+    autoSyncKingLmsHint:
+      'पृष्ठभूमि ट्याबमा King LMS खोलेर डाटा ल्याउँछ, सकिएपछि ट्याब आफैं बन्द हुन्छ। अघिल्लो अद्यावधिकबाट कम्तीमा 15 मिनेट बितेपछि मात्र चल्छ।',
     calendarWeekStart: 'क्यालेन्डर हप्ता सुरु हुने दिन',
     weekStartMonday: 'सोमबारदेखि आइतबार',
     weekStartSunday: 'आइतबारदेखि शनिबार',
@@ -281,6 +289,8 @@ export const neMessages: typeof jaMessages = {
   },
   developerNotice: {
     fallbackTitle: 'विकासकर्ता सूचना',
+    collapse: 'खुम्च्याउनुहोस्',
+    expand: 'फैलाउनुहोस्',
   },
   developerSurvey: {
     submit: 'उत्तर पठाउनुहोस्',
@@ -463,6 +473,8 @@ export const neMessages: typeof jaMessages = {
     code: 'कोड',
     assignmentRefresh: 'अद्यावधिक',
     assignmentPreparing: 'तयारी हुँदैछ…',
+    assignmentAutoUpdating: 'स्वतः अद्यावधिक हुँदैछ…',
+    assignmentAutoUpdatingAria: 'King LMS बाट असाइनमेन्टहरू स्वतः ल्याउँदै',
     assignmentRefreshBusyAria: 'असाइनमेन्ट डाटा आयात गर्न King LMS खोल्न तयारी',
     assignmentRefreshAria: 'King LMS बाट नवीनतम असाइनमेन्ट डाटा आयात (अर्को पृष्ठ खुल्छ)',
     assignmentRefreshLead: 'विस्तारले नवीनतम असाइनमेन्ट डाटा ल्याउन King LMS खोल्नेछ।',
@@ -709,6 +721,32 @@ export const neMessages: typeof jaMessages = {
       },
     },
   },
+  kingLmsMessages: {
+    title: 'King LMS सन्देशहरू',
+    refresh: 'अद्यावधिक',
+    preparing: 'तयारी हुँदैछ…',
+    autoUpdating: 'स्वतः अद्यावधिक हुँदैछ…',
+    autoUpdatingAria: 'King LMS बाट सन्देशहरू स्वतः ल्याउँदै',
+    refreshAria: 'King LMS बाट सन्देशहरू ल्याउनुहोस् (अर्को पृष्ठ खुल्छ)',
+    refreshBusyAria: 'सन्देशहरू ल्याउन King LMS खोल्न तयारी',
+    refreshLead: 'नयाँ सन्देशहरू ल्याउन King LMS मा जाँदैछ।',
+    refreshHint: 'कृपया पर्खनुहोस्। पृष्ठ छिट्टै बदलिनेछ (केही सेकेन्ड लाग्न सक्छ)।',
+    noData: 'अहिलेसम्म कुनै सन्देश बचत गरिएको छैन। King LMS बाट ल्याउन "अद्यावधिक" थिच्नुहोस्।',
+    empty: 'कुनै सन्देश छैन।',
+    cacheNote: (capturedAgo: string | null) =>
+      `यो King LMS बाट${capturedAgo != null ? ` ${capturedAgo}` : ''} ल्याइएको बचत डाटा हो। यो नयाँ नहुन सक्छ।`,
+    unreadCount: (count: number) => `${count} नपढिएको`,
+    unread: 'नपढिएको',
+    unknownSender: 'पठाउने अज्ञात',
+    noText: '(पाठ छैन)',
+    open: 'King LMS मा खोल्नुहोस्',
+    showMore: 'थप हेर्नुहोस्',
+    openAll: (count: number) => `King LMS मा सबै हेर्नुहोस् (${count})`,
+    listAria: 'King LMS सन्देशहरू',
+    recent: 'हालैका',
+    noUnread: 'नपढिएका सन्देशहरू छैनन्',
+    updated: (ago: string) => `अद्यावधिक: ${ago}`,
+  },
   sync: {
     courseGuideToast: 'प्रारम्भिक सेटअप सम्पन्न। King LMS खोल्न, कक्षा फेरि क्लिक गर्नुहोस्।',
     courseTimeout: 'पाठ्यक्रम सूची ल्याउन समय सकियो',
@@ -724,6 +762,14 @@ export const neMessages: typeof jaMessages = {
     assignmentStepCalendar: 'म्याद ल्याउँदै…',
     assignmentStepStatus: (done: number, total: number) =>
       `बुझाएको अवस्था जाँच गर्दै… (${done}/${total})`,
+    messagesDone: 'सन्देशहरू ल्याइयो',
+    messagesTimeout: 'सन्देश ल्याउन समय सकियो',
+    messagesError: 'सन्देशहरू पढ्न सकिएन (King LMS परिवर्तन भएको हुन सक्छ)',
+    messagesFetching: 'सन्देशहरू ल्याइँदैछ…',
+    messagesStepCourses: 'पाठ्यक्रम सूची जाँच्दै…',
+    messagesStepThreads: (done: number, total: number) =>
+      `पाठ्यक्रमका सन्देशहरू पढ्दै… (${done}/${total})`,
+    loginAfterMessages: 'लगइन पछि सन्देशहरू ल्याइ पोर्टलमा फर्किनेछ।',
     loginPlease: 'कृपया लगइन गर्नुहोस्',
     loginAfterAssignment: 'लगइन पछि असाइनमेन्ट ल्याइ पोर्टलमा फर्किनेछ।',
     loginAfterCourses: 'लगइन पछि पाठ्यक्रम सूची बचत भई पोर्टलमा फर्किनेछ।',

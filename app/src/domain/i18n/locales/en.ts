@@ -1,6 +1,9 @@
+/** 英語の画面の文言。項目は日本語（`ja.ts`）と同じで、型で揃っているかを確かめる。 */
+
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+/** 英語の文言 */
 export const enMessages: typeof jaMessages = {
   common: {
     loading: 'Loading...',
@@ -154,6 +157,11 @@ export const enMessages: typeof jaMessages = {
     showHomeCornerCharacter: 'Show character in the lower-right of Home',
     hideProfileName: 'Hide my name in the header',
     hideAssignmentCalendar: 'Hide assignment calendar',
+    hideKingLmsMessages: 'Hide King LMS messages',
+    autoSyncKingLmsAssignments: 'Update assignments automatically when the portal opens',
+    autoSyncKingLmsMessages: 'Update messages automatically when the portal opens',
+    autoSyncKingLmsHint:
+      'Opens King LMS in a background tab, imports the data, and closes the tab when done. Runs only when the last update was at least 15 minutes ago.',
     calendarWeekStart: 'Calendar week starts on',
     weekStartMonday: 'Monday to Sunday',
     weekStartSunday: 'Sunday to Saturday',
@@ -283,6 +291,8 @@ export const enMessages: typeof jaMessages = {
   },
   developerNotice: {
     fallbackTitle: 'Developer notice',
+    collapse: 'Collapse',
+    expand: 'Expand',
   },
   developerSurvey: {
     submit: 'Submit response',
@@ -466,6 +476,8 @@ export const enMessages: typeof jaMessages = {
     code: 'Code',
     assignmentRefresh: 'Update',
     assignmentPreparing: 'Preparing...',
+    assignmentAutoUpdating: 'Updating automatically…',
+    assignmentAutoUpdatingAria: 'Importing assignments from King LMS automatically',
     assignmentRefreshBusyAria: 'Preparing to open King LMS to import assignment data',
     assignmentRefreshAria: 'Import the latest assignment data from King LMS (opens another page)',
     assignmentRefreshLead: 'The extension will open King LMS to fetch the latest assignment data.',
@@ -710,6 +722,32 @@ export const enMessages: typeof jaMessages = {
       },
     },
   },
+  kingLmsMessages: {
+    title: 'King LMS messages',
+    refresh: 'Update',
+    preparing: 'Preparing…',
+    autoUpdating: 'Updating automatically…',
+    autoUpdatingAria: 'Importing messages from King LMS automatically',
+    refreshAria: 'Import messages from King LMS (opens another page)',
+    refreshBusyAria: 'Preparing to open King LMS to import messages',
+    refreshLead: 'Opening King LMS to get the latest messages.',
+    refreshHint: 'Please wait. The page will change shortly; this may take a few seconds.',
+    noData: 'There are no saved messages yet. Use "Update" to import them from King LMS.',
+    empty: 'There are no messages.',
+    cacheNote: (capturedAgo: string | null) =>
+      `This view uses saved data fetched from King LMS${capturedAgo != null ? ` ${capturedAgo}` : ''}. It may not be up to date.`,
+    unreadCount: (count: number) => `${count} unread`,
+    unread: 'Unread',
+    unknownSender: 'Unknown sender',
+    noText: '(No text)',
+    open: 'Open in King LMS',
+    showMore: 'Show more',
+    openAll: (count: number) => `See all ${count} in King LMS`,
+    listAria: 'King LMS messages',
+    recent: 'Recent',
+    noUnread: 'No unread messages',
+    updated: (ago: string) => `Updated ${ago}`,
+  },
   sync: {
     courseGuideToast: 'Initial setup is complete. To open King LMS, click the class again.',
     courseTimeout: 'Course list fetch did not finish in time',
@@ -725,6 +763,14 @@ export const enMessages: typeof jaMessages = {
     assignmentStepCalendar: 'Fetching due dates…',
     assignmentStepStatus: (done: number, total: number) =>
       `Checking submission status… (${done}/${total})`,
+    messagesDone: 'Messages fetched',
+    messagesTimeout: 'Fetching messages timed out',
+    messagesError: 'Could not read messages (King LMS may have changed)',
+    messagesFetching: 'Fetching messages…',
+    messagesStepCourses: 'Checking the course list…',
+    messagesStepThreads: (done: number, total: number) =>
+      `Reading course messages… (${done}/${total})`,
+    loginAfterMessages: 'After login, messages will be fetched and you will return to the portal.',
     loginPlease: 'Please log in',
     loginAfterAssignment:
       'After login, assignments will be fetched and you will return to the portal.',

@@ -51,6 +51,7 @@ export function resetWebLockForTests(): void {
   localQueues.clear();
 }
 
+/** name ごとに 1 つずつ task を実行する。Web Locks が使えないときは、このページ内だけで順番に実行する */
 export async function withWebLock<T>(name: string, task: () => Promise<T>): Promise<T> {
   const locks = await resolveUsableLocks();
   if (!locks) return runInLocalQueue(name, task);

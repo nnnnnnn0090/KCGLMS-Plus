@@ -1,13 +1,17 @@
 /**
- * カレンダー周りのアニメーションと、それに伴う軽い DOM 操作ユーティリティです。
- * 週送りのスワイプやモード切替のフェード、`transitionend` の待機などを担います。
+ * カレンダーのアニメーションと、それに伴う軽い DOM の操作。
+ * 週送りのスライド、週表示と月表示の切り替えのフェード、`transitionend` の待ち合わせなど。
  */
 
 import { setHtml } from '../../lib/dom';
-import { clearRuntimeElementCss, setRuntimeElementCss } from '../../lib/runtime-element-style';
+import {
+  clearRuntimeElementCss,
+  setRuntimeElementCss,
+} from '../../services/appearance/element-style';
 
 // ─── アクセシビリティ ─────────────────────────────────────────────────────
 
+/** 利用者が動きを減らす設定にしているか */
 export function prefersReducedMotion(): boolean {
   return (
     typeof window.matchMedia === 'function' &&
@@ -22,8 +26,10 @@ export function afterLayout(fn: () => void): void {
   requestAnimationFrame(() => requestAnimationFrame(fn));
 }
 
-// ─── transition / animation 待機 ─────────────────────────────────────────
+// ─── transition / animation 待機
+// ─────────────────────────────────────────
 
+/** 要素の transition が終わったら callback を呼ぶ。終わりの通知が来なくても maxMs で呼ぶ */
 export function waitForTransition(
   el: Element,
   propertyName: string,
@@ -49,11 +55,7 @@ export function waitForTransition(
   return { cancel: finish };
 }
 
-export function waitForAnimation(
-  el: Element,
-  callback: () => void,
-  maxMs = 500,
-): { cancel: () => void } {
+function waitForAnimation(el: Element, callback: () => void, maxMs = 500): { cancel: () => void } {
   let done = false;
   const finish = () => {
     if (done) return;
@@ -75,8 +77,8 @@ export function waitForAnimation(
 // ─── ローディング属性のクリア ─────────────────────────────────────────────
 
 /**
- * カレンダー本体要素の `data-cal-loading` / `data-cal-mode` と `minHeight` を消します。
- * ローディング中に仮で入れた最低高さを外すために呼びます。
+ * カレンダー本体の `data-cal-loading` / `data-cal-mode` と最低の高さを外す。
+ * 読み込み中に仮で入れた最低の高さを、読み込みが終わったら外すために呼ぶ。
  */
 export function clearCalBodyLoadingAttrs(mount: HTMLElement | null | undefined): void {
   if (!mount) return;
@@ -88,8 +90,7 @@ export function clearCalBodyLoadingAttrs(mount: HTMLElement | null | undefined):
 // ─── スワイプアニメーション ───────────────────────────────────────────────
 
 /**
- * 前週・次週へ移るときのスライド切り替えです。
- * `oldHtml` から `newHtml` へトランジションで渡します。
+ * 前の週・次の週へ移るときに、`oldHtml` から `newHtml` へ横にスライドして切り替える。
  */
 export function applyCalSwipe(
   bodyEl: HTMLElement | null,
@@ -146,12 +147,11 @@ export function applyCalSwipe(
 // ─── モード切替アニメーション ─────────────────────────────────────────────
 
 /**
- * 週表示と月表示を切り替えるときのフェードインを再生します。
- * `setHtml` の直後（初回ペイント前）に呼ぶ想定です。
- * `animation-fill-mode: both` により、クラス付与と同時に `opacity: 0` の開始フレームが効くため、
- * グリッドが一瞬見えてから消えるチラつきを抑えます（`afterLayout` は不要）。
+ * 週表示と月表示を切り替えるときのフェードイン。`setHtml` の直後（最初の描画の前）に呼ぶ。
+ * `animation-fill-mode: both` でクラスを付けた時点から `opacity: 0` が効くので、
+ * 表が一瞬見えてから消えるちらつきは出ない（`afterLayout` は要らない）。
  */
-export function playCalModeEnterAnim(bodyEl: HTMLElement | null): void {
+function playCalModeEnterAnim(bodyEl: HTMLElement | null): void {
   if (!bodyEl || prefersReducedMotion()) return;
   const el = bodyEl.querySelector('.p-cal-grid') ?? bodyEl.querySelector('.p-empty');
   if (!el || !bodyEl.contains(el)) return;
@@ -171,8 +171,7 @@ export function playCalModeEnterAnim(bodyEl: HTMLElement | null): void {
 // ─── 高さアニメーション ───────────────────────────────────────────────────
 
 /**
- * HTML を差し替えつつ、高さの変化をスムーズに見せます。
- * 高さ差が 3px 未満ならアニメーションは行いません。
+ * HTML を差し替え、高さの変化をなめらかに見せる。高さの差が 3px 未満ならアニメーションしない。
  */
 export function setCalBodyHtmlSmooth(
   el: HTMLElement | null,
@@ -213,7 +212,8 @@ export function setCalBodyHtmlSmooth(
     );
   });
 
-  // 550ms = transition 時間 420ms + バッファ 130ms。transitionend が来なかった場合のフォールバック。
+  // 550ms = transition 時間 420ms + バッファ 130ms。transitionend
+  // が来なかった場合のフォールバック。
   waitForTransition(
     el,
     'min-height',

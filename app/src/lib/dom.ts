@@ -1,6 +1,6 @@
 /**
- * DOM 操作ユーティリティ（HTML エスケープ・安全な innerHTML 置換・プレーンテキスト変換）。
- * 純粋な文字列変換は lib/date.ts など、DOM に依存する処理はすべてここに集約する。
+ * DOM を使う汎用の道具（HTML のエスケープ、無害化した innerHTML の差し替え、HTML から
+ * プレーンテキストへの変換）。ポータルや King LMS の知識は持たない。
  */
 
 import DOMPurify from 'dompurify';

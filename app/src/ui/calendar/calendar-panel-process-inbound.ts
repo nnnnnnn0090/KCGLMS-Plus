@@ -1,13 +1,17 @@
 /**
- * `useCalendarPanel` が受け取る `postMessage` の処理です。可変な `calRef` と React の `setState` を束ねます。
- * 受信分岐が肥大化しないよう、`use-panel` から切り出しています。
+ * `useCalendarPanel` が受け取る `postMessage` の処理。書き換えのできる `calRef` と
+ * React の `setState` の両方を扱う。分かれ道が多いので `use-panel` から切り出してある。
  *
- * 分岐の概要（`pendingKey`＝週／月の `fetchRange`、`bulkPendingKey`＝年バルク／延長のみ）:
- *  - [1] バルク完了 … `bulkPendingKey` と一致し `bulkFetching` 中ならマージして `clientDataMode` へ
- *  - [2] クライアントモード中の別レス … グリッドは触らず週／月パラメータだけ passive 更新
- *  - [2b] 期待した直接フェッチとキーが食い違う等 … [2] と同様の passive のみ（バルク応答は [1] へ任せる）
- *  - [3] 直接フェッチ完了 … `loading` かつ `pendingKey` 一致、またはリプレイ先行の「未依頼ペイント」
- *  - 上記以外 … 照合不能の遅延メッセージとして破棄
+ * 分かれ道（`pendingKey` は週・月の `fetchRange` に、`bulkPendingKey` は
+ * 1 年分の取得とその延長にだけ使う）:
+ * - [1] 1 年分の取得が終わった … `bulkPendingKey` が合い、取得中ならつないで
+ *   `clientDataMode` へ移る
+ * - [2] 手元のデータで動いている間に届いた別の応答 … 表は触らず、週・月の情報だけ更新する
+ * - [2b] 待っていた取得とキーが合わないなど … [2] と同じく情報だけ更新する
+ *   （1 年分の応答は [1] に任せる）
+ * - [3] 週・月の取得が終わった … 読み込み中で `pendingKey` が合うとき。または頼む前に
+ *   送り直しで届いた最初の描画
+ * - それ以外 … どれとも合わない遅れた応答として捨てる
  */
 
 import type { Dispatch, RefObject, SetStateAction } from 'react';
@@ -17,11 +21,11 @@ import {
   isoToMonthRef,
   type CalendarWeekStart,
   type MonthRef,
-} from '../../lib/date';
-import { parseCalendarRequest } from '../../lib/api';
+} from '../../domain/calendar/dates';
+import { parseCalendarRequest } from '../../services/portal/api';
 import { mergeCalItemLists, rangeKey } from './merge';
 import { storeFromParsed, storePassive } from './view-params';
-import type { CalParams, CalEvent } from './types';
+import type { CalParams, CalEvent } from '../../domain/calendar/types';
 
 /** use-panel 内の calRef.current と同等のミュータブル塊 */
 export interface CalendarPanelCalMutable {
@@ -43,7 +47,7 @@ export interface CalendarPanelCalMutable {
   storedUKbn: string;
 }
 
-export interface CalendarPanelInboundContext {
+interface CalendarPanelInboundContext {
   msgType: string;
   calRef: RefObject<CalendarPanelCalMutable>;
   weekParamsRef: RefObject<CalParams | null>;
@@ -56,7 +60,10 @@ export interface CalendarPanelInboundContext {
   queueBulkYearFetch: () => void;
   /** 週の左端（サーバ返却の週境界をローカル表示に揃える） */
   weekStart: CalendarWeekStart;
-  /** `loading` / `bulkFetching` / `swipeAnimating` 変更後にツールバー無効化を React へ同期する */
+  /**
+   * `loading` / `bulkFetching` / `swipeAnimating` を変えたあとに呼び、
+   * ツールバーを押せるかどうかを React の状態へ反映する
+   */
   syncToolbarLocked?: () => void;
 }
 
@@ -217,6 +224,7 @@ function classifyInbound(m: CalendarPanelCalMutable, key: string): InboundAction
   return isDirectResult(m, match) ? 'direct' : 'drop';
 }
 
+/** カレンダーの取得結果を 1 通受け取り、ファイル冒頭の [1]〜[3] のどれかとして処理する。関係のないメッセージは無視する */
 export function runCalendarPanelInboundMessage(
   d: Record<string, unknown>,
   ctx: CalendarPanelInboundContext,

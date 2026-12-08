@@ -1,17 +1,12 @@
 /**
- * King LMS の calendarItems 由来データを、カレンダー描画用の `CalEvent` へ変換するアダプタです。
+ * King LMS から取り込んだ課題（calendarItems）を、カレンダーに描く `CalEvent` へ直す。
  */
 
-import { isoToMonthRef, calEventDayIso } from '../../lib/date';
+import { calEventDayIso } from '../../domain/calendar/dates';
 import { KING_LMS_ORIGIN } from '../../contract/origins';
-import type { CalEvent, DueItem } from '../../domain/calendar';
-import {
-  localeForLanguage,
-  messagesForLanguage,
-  type AppLanguage,
-} from '../../domain/i18n/messages';
-
-export type { DueItem, DuePayload } from '../../domain/calendar';
+import type { CalEvent, DueItem } from '../../domain/calendar/types';
+import { localeForLanguage, messagesForLanguage } from '../../domain/i18n/messages';
+import { type AppLanguage } from '../../domain/i18n/languages';
 
 /** 課題カレンダーの描画オプション（授業カレンダー用のコース一覧は使わない） */
 export const assignmentViewMeta = {
@@ -45,7 +40,7 @@ function pickRepresentative(rows: DueItem[], locale: string): DueItem {
   )[0]!;
 }
 
-export type AssignmentDisplayStatus = 'submitted' | 'pending' | 'overdue' | 'unknown';
+type AssignmentDisplayStatus = 'submitted' | 'pending' | 'overdue' | 'unknown';
 
 /** 課題セルのバッジ用: 提出済み / 未提出 / 期限切れ（未提出かつ締切超過） */
 export function resolveAssignmentDisplayStatus(
@@ -62,6 +57,7 @@ export function resolveAssignmentDisplayStatus(
   return 'unknown';
 }
 
+/** 課題の提出状況の表示名 */
 export function assignmentStatusLabel(
   status: AssignmentDisplayStatus,
   language: AppLanguage = 'ja',
@@ -78,9 +74,6 @@ export function assignmentStatusLabel(
       return '';
   }
 }
-
-export { weekRangeContaining } from '../../lib/date';
-export type { CalendarWeekStart } from '../../lib/date';
 
 /**
  * 保存データの取得時刻（ミリ秒 epoch）から、注意書き用の相対表現を返す（秒まで表示）。
@@ -126,7 +119,7 @@ export function formatKingLmsCapturedAgo(
 }
 
 /** 期限日時を日本語形式にフォーマット */
-export function formatDueLabel(iso: string, language: AppLanguage = 'ja'): string {
+function formatDueLabel(iso: string, language: AppLanguage = 'ja'): string {
   try {
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return String(iso);
@@ -262,9 +255,4 @@ export function dueItemsToCalEvents(raw: DueItem[], language: AppLanguage = 'ja'
 
   out.sort((a, b) => String(a.start).localeCompare(String(b.start)));
   return out;
-}
-
-/** 今日を含む月の MonthRef を返す */
-export function todayMonthRef(iso: string) {
-  return isoToMonthRef(iso);
 }

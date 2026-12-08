@@ -1,7 +1,7 @@
 /**
- * ポータル API リクエストから認証関連ヘッダーを `window.__portalCapturedApiHeaders` に保持します。
- * `pageFetch` ブリッジが再リクエストするときに参照されます。
- * `X-CPAuthorize` が揃ったタイミングで `PORTAL_CP_AUTHORIZE_READY` を発火し、ポーリング待機を減らします。
+ * ページが API を呼ぶときの認証まわりのヘッダーを `window.__portalCapturedApiHeaders` に控える。
+ * オーバーレイから頼まれて API を呼び直すときに、同じヘッダーを付けるため。
+ * `X-CPAuthorize` がそろったら `PORTAL_CP_AUTHORIZE_READY` を出し、待っている側をすぐに起こす。
  */
 
 import { isPortalApiUrl } from '../../contract/api-paths';
@@ -9,6 +9,7 @@ import { PORTAL_CP_AUTHORIZE_READY } from '../../contract/messages';
 
 const CAPTURE_HEADERS = ['X-CPAuthorize', 'X-Requested-With', 'Content-Type', 'Accept'];
 
+/** `X-CPAuthorize` を控えてあるか */
 export function hasPortalCpAuthorizeHeaders(): boolean {
   const cap = window.__portalCapturedApiHeaders;
   if (!cap) return false;
@@ -20,6 +21,7 @@ function notifyCpAuthorizeReadyIfPresent(): void {
   window.dispatchEvent(new CustomEvent(PORTAL_CP_AUTHORIZE_READY));
 }
 
+/** `fetch` に渡されたヘッダーから、要るものを控える（ポータルの API だけ） */
 export function captureHeaders(url: string, headers: HeadersInit | undefined): void {
   if (!isPortalApiUrl(url) || !headers) return;
   try {
@@ -35,6 +37,7 @@ export function captureHeaders(url: string, headers: HeadersInit | undefined): v
   notifyCpAuthorizeReadyIfPresent();
 }
 
+/** XHR の `setRequestHeader` で付けられたヘッダーを控える（ポータルの API だけ） */
 export function captureXhrHeader(url: string, name: string, value: string): void {
   if (!isPortalApiUrl(url)) return;
   if (!['x-cpauthorize', 'x-requested-with', 'content-type', 'accept'].includes(name.toLowerCase()))

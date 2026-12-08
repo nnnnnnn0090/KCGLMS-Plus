@@ -1,0 +1,67 @@
+/*
+ * 画面の部品が少しずつ遅れてふわっと出る入場アニメーション。
+ *
+ * `overlay.css` が番号順に読み込む。後のファイルほど優先されるので、順番を変えない。
+ */
+
+/* 入場フェード（@keyframes p-fade-in は 00-base.css） */
+
+#portal-overlay .p-main-head {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease) var(--p-enter-delay-head) both;
+}
+#portal-overlay .p-site-footer {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease)
+    calc(var(--p-enter-delay-head) + 0.16s) both;
+}
+#portal-overlay .p-grid {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease) both;
+  animation-delay: calc(var(--p-enter-delay-head) + 0.28s);
+}
+#portal-overlay .p-fab-cluster {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease) calc(var(--p-enter-delay-head) + 0.2s)
+    both;
+}
+
+#portal-overlay .p-news-nendo-nav,
+#portal-overlay .p-kyuko-jump {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease)
+    calc(var(--p-enter-delay-head) + 0.04s) both;
+}
+#portal-overlay .p-news-nendo-msg {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease)
+    calc(var(--p-enter-delay-head) + 0.08s) both;
+}
+#portal-overlay .p-news-aside > .p-news-filter-page-title {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease)
+    calc(var(--p-enter-delay-head) + 0.06s) both;
+}
+#portal-overlay .p-news-aside > .p-news-mat {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease) both;
+}
+#portal-overlay .p-news-aside > .p-news-mat:nth-of-type(1) {
+  animation-delay: calc(var(--p-enter-delay-head) + 0.1s);
+}
+#portal-overlay .p-news-aside > .p-news-mat:nth-of-type(2) {
+  animation-delay: calc(var(--p-enter-delay-head) + 0.13s);
+}
+#portal-overlay .p-news-aside > .p-news-mat:nth-of-type(3) {
+  animation-delay: calc(var(--p-enter-delay-head) + 0.16s);
+}
+#portal-overlay .p-news-aside > .p-news-mat:nth-of-type(4) {
+  animation-delay: calc(var(--p-enter-delay-head) + 0.19s);
+}
+#portal-overlay .p-news-aside > .p-news-mat:nth-of-type(5) {
+  animation-delay: calc(var(--p-enter-delay-head) + 0.22s);
+}
+#portal-overlay .p-news-aside > .p-news-clear {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease)
+    calc(var(--p-enter-delay-head) + 0.24s) both;
+}
+#portal-overlay .p-news-detail-foot {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease) calc(var(--p-enter-delay-head) + 0.1s)
+    both;
+}
+#portal-overlay .p-questionnaire-list-error {
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease)
+    calc(var(--p-enter-delay-head) + 0.06s) both;
+}

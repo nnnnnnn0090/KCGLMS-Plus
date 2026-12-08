@@ -2,7 +2,8 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { buildCalendarGridHtml } from './grid';
 import type { ViewMeta } from './types';
 import { buildKogiSessionIndex } from './kogi-session';
-import { KING_LMS_ORIGIN, KING_LMS_SAML_LOGIN_PATH } from '../../shared/king-lms-url';
+import { KING_LMS_ORIGIN } from '../../contract/origins';
+import { KING_LMS_SAML_LOGIN_PATH } from '../../contract/sync';
 
 const baseMeta: ViewMeta = {
   mode: 'week',

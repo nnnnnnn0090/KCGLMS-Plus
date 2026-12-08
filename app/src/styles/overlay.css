@@ -1,2 +1,28 @@
-@import './legacy/00-legacy-overlay.css';
+/*
+ * 拡張機能の画面（`#portal-overlay`）の見た目すべて。
+ *
+ * ポータル・Web メール・キャリアプランの content script が読み込む。番号の付いたファイルは
+ * もともと 1 つのファイルだったものを機能ごとに分けたもので、後に読むほど優先される
+ * （同じ強さの指定は後勝ち）。順番を変えると見た目が変わるので、新しい指定は該当する
+ * ファイルの末尾か、最後の `overlay-components.css` に足す。
+ */
+
+@import './overlay/00-base.css';
+@import './overlay/01-form-controls.css';
+@import './overlay/02-layout.css';
+@import './overlay/03-assignment.css';
+@import './overlay/04-calendar.css';
+@import './overlay/05-home-panels.css';
+@import './overlay/06-developer.css';
+@import './overlay/07-news-links.css';
+@import './overlay/08-settings.css';
+@import './overlay/09-theme-studio.css';
+@import './overlay/10-pages.css';
+@import './overlay/11-utilities.css';
+@import './overlay/12-motion.css';
+@import './overlay/13-guided-tour.css';
+@import './overlay/14-home2-mail.css';
+@import './overlay/15-cplan.css';
+@import './overlay/16-settings-sync.css';
+@import './overlay/17-spotlight-tour.css';
 @import './overlay-components.css';

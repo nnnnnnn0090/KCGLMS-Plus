@@ -1,45 +1,45 @@
 /**
- * ホーム（ダッシュボード）ページです。
- * 授業カレンダー・課題カレンダー・お知らせ・ショートカットをまとめて表示します。
+ * ホーム。授業と課題のカレンダー、King LMS のメッセージ、お知らせ、よく使うページへの入口をまとめて出す。
+ * King LMS から戻ってきたときは、更新したパネルの位置までスクロールする。
  */
 
 import { useState, useCallback, useMemo, useEffect, type ComponentProps } from 'react';
 import { MSG } from '../../contract/messages';
 import { SK } from '../../contract/storage-keys';
-import storage from '../../lib/storage';
-import { urls } from '../../lib/api';
-import type { Settings } from '../../context/settings';
-import { useSettings } from '../../context/settings';
-import { useCourses } from '../../context/courses';
-import { usePortalDom } from '../../context/portalDom';
-import { useHomeStorageBootstrap } from '../../hooks/useHomeStorageBootstrap';
-import { useHomePortalInbox } from '../../services/portal-inbox';
-import { useLastLogin } from '../../hooks/useLastLogin';
-import {
-  useDeveloperNotice,
-  type DeveloperNoticeI18n,
-  type DeveloperNoticeLang,
-} from '../../hooks/useDeveloperNotice';
-import { useDeveloperSurvey } from '../../hooks/useDeveloperSurvey';
-import { PageShell } from '../components/layout/PageShell';
-import { KinoPanel } from '../components/ui/KinoPanel';
-import { NewsList } from '../components/ui/NewsList';
-import { NewsTabs, type NewsTab } from '../components/ui/NewsTabs';
-import { isLostPropertyNews } from '../../lib/news-classification';
-import type { NewsListItem } from '../../shared/types';
-import { DeveloperSurveyPanel } from '../components/ui/DeveloperSurveyPanel';
-import { HomeCornerCharacter } from '../components/ui/HomeCornerCharacter';
-import { LinkEditor } from '../components/ui/LinkEditor';
-import { CalendarPanel, AssignmentCalendar, type DuePayload } from '../calendar';
-import { useI18n } from '../../i18n';
-import { renderMarkdown } from '../../lib/markdown';
+import storage from '../../services/storage';
+import { urls } from '../../services/portal/api';
+import type { Settings } from '../context/settings';
+import { useSettings } from '../context/settings';
+import { useCourses } from '../context/courses';
+import { usePortalDom } from '../context/portalDom';
+import { useHomeStorageBootstrap } from '../hooks/useHomeStorageBootstrap';
+import { useKingLmsAutoSyncOnOpen } from '../hooks/useKingLmsAutoSync';
+import { useHomePortalInbox } from '../hooks/useHomePortalInbox';
+import { useLastLogin } from '../hooks/useLastLogin';
+import { useDeveloperNotice } from '../hooks/useDeveloperNotice';
+import { useDeveloperSurvey } from '../hooks/useDeveloperSurvey';
+import { PageShell } from '../layout/PageShell';
+import { KinoPanel } from '../home/KinoPanel';
+import { NewsList } from '../home/NewsList';
+import { NewsTabs, type NewsTab } from '../home/NewsTabs';
+import { isLostPropertyNews } from '../../domain/portal/news-classification';
+import type { NewsListItem } from '../../domain/portal/types';
+import { DeveloperNoticePanel } from '../developer/DeveloperNoticePanel';
+import { DeveloperSurveyPanel } from '../developer/DeveloperSurveyPanel';
+import { HomeCornerCharacter } from '../home/HomeCornerCharacter';
+import { KingLmsMessagesPanel } from '../king-lms/KingLmsMessagesPanel';
+import { LinkEditor } from '../home/LinkEditor';
+import { CalendarPanel } from '../calendar/components/CalendarPanel';
+import { AssignmentCalendar } from '../calendar/components/AssignmentCalendar';
+import { type DuePayload } from '../../domain/calendar/types';
+import { useI18n } from '../i18n';
 import {
   PROMOTION_DEMO_MODE,
   PROMOTION_DEMO_NEWS,
   createPromotionDemoAssignments,
   createPromotionDemoKogiCalendar,
   promotionDemoTodayIso,
-} from '../../shared/promotion-demo';
+} from '../../domain/extension/promotion-demo';
 
 // ─── 型 ───────────────────────────────────────────────────────────────────
 
@@ -68,48 +68,52 @@ function scrollElementToVerticalCenter(
   }
 }
 
-/** King LMS 課題同期でホームへ戻った直後、課題カレンダーへスクロールする（bridge が立てたフラグ） */
-function useScrollToAssignmentOnce(overlayRoot: HTMLElement): void {
+/** 戻った直後の位置合わせを、上のパネルの読み込みでずれても合わせ直すタイミング（ミリ秒） */
+const SCROLL_ONCE_SETTLE_MS = [480, 1000, 1800] as const;
+
+/**
+ * King LMS の同期でホームへ戻った直後、同期を始めたパネルへスクロールする（bridge が立てたフラグ）。
+ * 上のパネルの読み込みやアニメーションで位置がずれるので、少しのあいだ合わせ直す。
+ * 利用者がスクロールし始めたら、それ以降は合わせ直さない。
+ */
+function useScrollToPanelOnce(overlayRoot: HTMLElement, flagKey: string, panelId: string): void {
   useEffect(() => {
     let cancelled = false;
-    let settleTimer: number | null = null;
+    const timers: number[] = [];
+    const stop = () => {
+      cancelled = true;
+    };
+    const userInputs = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
 
-    void storage.get(SK.portalScrollToAssignmentOnce).then((snap) => {
+    void storage.get(flagKey).then((snap) => {
       if (cancelled) return;
-      if (!snap[SK.portalScrollToAssignmentOnce]) return;
-      void storage.set({ [SK.portalScrollToAssignmentOnce]: false });
+      if (!snap[flagKey]) return;
+      void storage.set({ [flagKey]: false });
 
       const run = () => {
-        const el = document.getElementById('p-assignment-calendar-panel');
+        if (cancelled) return;
+        const el = document.getElementById(panelId);
         if (!(el instanceof HTMLElement)) return;
         scrollElementToVerticalCenter(overlayRoot, el, 'auto');
       };
 
-      const motionReduce =
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+      for (const type of userInputs) {
+        window.addEventListener(type, stop, { capture: true, passive: true });
+      }
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
-          if (cancelled) return;
           run();
-          // パネル入場（base.css の --p-enter-dur）後に再計測。初回はアニメ中の矩形でズレやすい。
-          if (!motionReduce) {
-            settleTimer = window.setTimeout(() => {
-              settleTimer = null;
-              if (cancelled) return;
-              run();
-            }, 480);
-          }
+          for (const ms of SCROLL_ONCE_SETTLE_MS) timers.push(window.setTimeout(run, ms));
         });
       });
     });
 
     return () => {
       cancelled = true;
-      if (settleTimer != null) window.clearTimeout(settleTimer);
+      for (const id of timers) window.clearTimeout(id);
+      for (const type of userInputs) window.removeEventListener(type, stop, { capture: true });
     };
-  }, [overlayRoot]);
+  }, [overlayRoot, flagKey, panelId]);
 }
 
 /** 宣伝用デモ表示のときだけ、カレンダーとお知らせにデモデータを使う */
@@ -128,33 +132,6 @@ function usePromotionDemo(newTopicsItems: NewsListItem[]) {
     demoTodayIso: PROMOTION_DEMO_MODE ? promotionDemoTodayIso() : undefined,
     displayedNews: PROMOTION_DEMO_MODE ? PROMOTION_DEMO_NEWS : newTopicsItems,
   };
-}
-
-function DeveloperNoticePanel({
-  notice,
-  lang,
-  fallbackTitle,
-}: {
-  notice: DeveloperNoticeI18n;
-  lang: DeveloperNoticeLang;
-  fallbackTitle: string;
-}) {
-  const entry = notice.byLang?.[lang];
-  const title = entry?.title || fallbackTitle;
-  const message = entry?.message ?? '';
-  const html = useMemo(() => (message ? renderMarkdown(message) : ''), [message]);
-  return (
-    <section className="p-panel">
-      <span className="p-panel-head p-developer-notice-head">
-        <span className="p-developer-notice-head-title">{title}</span>
-      </span>
-      {message ? (
-        <div className="p-panel-body" id="p-developer-notice">
-          <div className="p-developer-notice-markdown" dangerouslySetInnerHTML={{ __html: html }} />
-        </div>
-      ) : null}
-    </section>
-  );
 }
 
 function HomeNewsPanel({ items }: { items: NewsListItem[] }) {
@@ -207,6 +184,7 @@ function HomeShortcutsPanel({
 
 // ─── コンポーネント ────────────────────────────────────────────────────────
 
+/** ホームの画面 */
 export function HomePage({ settings }: HomePageProps) {
   const { language, t } = useI18n();
   const { settingsReady } = useSettings();
@@ -220,7 +198,12 @@ export function HomePage({ settings }: HomePageProps) {
   const [assignmentPayload, setAssignmentPayload] = useState<DuePayload | null>(null);
 
   useHomeStorageBootstrap({ settingsReady, setAssignmentPayload });
-  useScrollToAssignmentOnce(overlayRoot);
+  useKingLmsAutoSyncOnOpen(settingsReady, {
+    assignments: !PROMOTION_DEMO_MODE && settings.autoSyncKingLmsAssignments,
+    messages: !PROMOTION_DEMO_MODE && settings.autoSyncKingLmsMessages,
+  });
+  useScrollToPanelOnce(overlayRoot, SK.portalScrollToAssignmentOnce, 'p-assignment-calendar-panel');
+  useScrollToPanelOnce(overlayRoot, SK.portalScrollToMessagesOnce, 'p-lms-messages-panel');
 
   const kogiDisplayDeps = useMemo(
     () =>
@@ -231,7 +214,12 @@ export function HomePage({ settings }: HomePageProps) {
   );
   const getKingLmsCourses = useCallback(() => courses, [courses]);
   const lastLogin = useLastLogin();
-  const { notice: developerNotice, lang: noticeLang } = useDeveloperNotice(language);
+  const {
+    notice: developerNotice,
+    lang: noticeLang,
+    collapsed: noticeCollapsed,
+    toggleCollapsed: toggleNotice,
+  } = useDeveloperNotice(language);
   const developerSurvey = useDeveloperSurvey(language);
 
   return (
@@ -244,7 +232,8 @@ export function HomePage({ settings }: HomePageProps) {
           <DeveloperNoticePanel
             notice={developerNotice}
             lang={noticeLang}
-            fallbackTitle={t.developerNotice.fallbackTitle}
+            collapsed={noticeCollapsed}
+            onToggle={toggleNotice}
           />
         ) : null}
 
@@ -284,6 +273,9 @@ export function HomePage({ settings }: HomePageProps) {
             demoTodayIso={demoTodayIso}
           />
         ) : null}
+
+        {/* King LMS メッセージ（宣伝用のデモ表示では、本物のメッセージを出さない） */}
+        {!PROMOTION_DEMO_MODE && !settings.hideKingLmsMessages ? <KingLmsMessagesPanel /> : null}
 
         {/* 補修カレンダー */}
         <CalendarPanel

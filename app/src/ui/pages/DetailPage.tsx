@@ -1,20 +1,22 @@
 /**
- * お知らせ詳細ページです。
- * 本文・掲載情報・添付の表示を担います。
- * 添付は公式ポータル側の Knockout バインドに任せるため、
- * 元 DOM のリンクを委譲クリックで開きます。
+ * お知らせの詳細ページ。本文、掲載の情報、添付ファイルを出す。
+ * 添付ファイルは元のページ（Knockout）の仕組みでしか開けないので、
+ * 元のページにある同じ名前のリンクを代わりに押す。
  */
 
 import { useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
-import { urls, pageFetch } from '../../lib/api';
-import { usePortalMessage, type PortalCapturedMessage } from '../../hooks/usePortalMessage';
+import { urls } from '../../services/portal/api';
+import { pageFetch } from '../../services/portal/page-fetch';
+import type { PortalCapturedMessage } from '../../domain/portal/types';
+import { usePortalMessage } from '../hooks/usePortalMessage';
 import {
   type NewsDetailPayload,
   reduceNewsDetailPortalMessage,
-} from '../../lib/portal-messages-pages';
+} from '../../domain/portal/messages-pages';
 import { formatMessageBody } from '../../lib/dom';
-import { PageShell } from '../components/layout/PageShell';
-import { useI18n, type I18nMessages } from '../../i18n';
+import { PageShell } from '../layout/PageShell';
+import { useI18n } from '../i18n';
+import { type I18nMessages } from '../../domain/i18n/messages';
 
 // ─── 型 ───────────────────────────────────────────────────────────────────
 
@@ -150,6 +152,7 @@ function detailFiles(detail: NewsDetail | null): unknown[] {
 
 // ─── コンポーネント ────────────────────────────────────────────────────────
 
+/** お知らせの詳細。本文を読み込むまでは読み込み中の表示を出す。 */
 export function DetailPage({ newsDetailId }: DetailPageProps) {
   const { t } = useI18n();
   const [detail, setDetail] = useState<NewsDetail | null>(null);

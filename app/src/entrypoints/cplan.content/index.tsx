@@ -1,6 +1,13 @@
+/**
+ * Web 授業計画（cplan）で `document_end` に読み込み、元のページから授業計画を読み取って
+ * React のオーバーレイで描き直す。表がまだ出ていなければ、少し待って読み直す。
+ * 読み取れないときや設定でオフのときは、覆いを外して元のページのままにする。
+ */
+
 import { createElement } from 'react';
 import '../../styles/overlay.css';
-import { CplanApp } from '../../ui/components/cplan/CplanApp';
+import { CplanApp } from '../../ui/cplan/CplanApp';
+import { CPLAN_SURFACE_CLASS } from '../../contract/dom';
 import { CPLAN_CONTENT_SCRIPT_MATCHES } from '../../contract/origins';
 import { TIMING } from '../../contract/timing';
 import { readCplanSnapshot } from '../../domain/cplan/read-snapshot';
@@ -8,11 +15,11 @@ import {
   appendPortalOverlayShell,
   removePortalBackdrop,
   syncCplanSurfaceRuntime,
-} from '../../domain/themes';
+} from '../../services/appearance/theme';
 import {
   isExtensionBlocked,
   startExtensionOperationalWatch,
-} from '../../services/extension-runtime';
+} from '../../services/extension/runtime';
 import { storageRepo } from '../../platform/storage/repo';
 
 async function waitForCplanSnapshot() {
@@ -48,7 +55,7 @@ export default defineContentScript({
         }
 
         const { overlay, scroller } = appendPortalOverlayShell();
-        overlay.classList.add('p-surface-cplan');
+        overlay.classList.add(CPLAN_SURFACE_CLASS);
         syncCplanSurfaceRuntime();
 
         const { createRoot } = await import('react-dom/client');

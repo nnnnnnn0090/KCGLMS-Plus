@@ -68,6 +68,7 @@ export function pathnameIncludesFragment(u: string, fragment: string): boolean {
   }
 }
 
+/** URL のパスの最後の部分（末尾の `/` は無視する）。読めない URL は空文字 */
 export function pathLastSegment(u: string): string {
   try {
     let p = new URL(u, location.href).pathname;
@@ -78,19 +79,3 @@ export function pathLastSegment(u: string): string {
     return '';
   }
 }
-
-/** fetch フック: URL → MSG 種別の対応表 */
-export const PORTAL_API_MSG_MAP = {
-  [PORTAL_API.portalKinoMessage]: 'kinoMessage',
-  [PORTAL_API.kogiCalendar]: 'kogiCalendar',
-  [PORTAL_API.hoshuCalendar]: 'hoshuCalendar',
-  [PORTAL_API.campusCalendar]: 'campusCalendar',
-  [PORTAL_API.kyukoInfo]: 'kyukoInfo',
-  [PORTAL_API.hokoInfo]: 'hokoInfo',
-  [PORTAL_API.kyoshitsuChange]: 'kyoshitsuChange',
-  [PORTAL_API.questionnaireInfo]: 'questionnaireInfo',
-  [PORTAL_API.deliveredNews]: 'deliveredNews',
-  [PORTAL_API.newTopics]: 'newTopics',
-  [PORTAL_API.kogiNews]: 'kogiNews',
-  [PORTAL_API.userHtmlLink]: 'userHtmlLink',
-} as const;

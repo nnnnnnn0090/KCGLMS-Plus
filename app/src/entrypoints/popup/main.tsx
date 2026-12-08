@@ -18,20 +18,20 @@ import {
   PORTAL_COMMUNITY_DISCORD_INVITE_URL,
   PORTAL_ORIGIN,
 } from '../../contract/origins';
-import { chromeStorageClient } from '../../platform/storage/chrome-storage-client';
 import { storageClient } from '../../platform/storage/client';
-import { parseCustomThemes, parseThemeId } from '../../platform/storage/parsers';
+import { themeChoiceFromStorage } from '../../domain/settings/settings';
 import { resolveThemeTokens } from '../../domain/themes/custom-themes';
 import type { ThemeTokens } from '../../domain/themes/theme-tokens';
+import { messagesForLanguage, normalizeLanguage } from '../../domain/i18n/messages';
+import { type AppLanguage } from '../../domain/i18n/languages';
+import { readExtensionVersion } from '../../services/extension/version';
 import {
-  messagesForLanguage,
-  normalizeLanguage,
-  type AppLanguage,
-} from '../../domain/i18n/messages';
-import { readExtensionVersion } from '../../lib/extension-version';
-import { normalizeUiFont, UI_FONT_STACK, uiFontStylesheetHref } from '../../domain/ui-font';
-import { checkExtensionUpdateAvailable } from '../../lib/fetch-latest-extension-version';
-import { buildKingLmsSamlLoginUrl } from '../../shared/king-lms-url';
+  normalizeUiFont,
+  UI_FONT_STACK,
+  uiFontStylesheetHref,
+} from '../../domain/settings/ui-font';
+import { checkExtensionUpdateAvailable } from '../../services/extension/latest-version';
+import { buildKingLmsSamlLoginUrl } from '../../domain/king-lms/navigation-urls';
 import './style.css';
 
 const PORTAL_HOME_URL = `${PORTAL_ORIGIN}/portal/`;
@@ -128,15 +128,11 @@ function Popup() {
   const t = messagesForLanguage(language).popup;
 
   useEffect(() => {
-    void chromeStorageClient
+    void storageClient
       .get([SK.theme, SK.customThemes, SK.language, SK.font, SK.extensionUserDisabled])
       .then((data) => {
-        applyTheme(
-          resolveThemeTokens(
-            parseThemeId(data[SK.theme]),
-            parseCustomThemes(data[SK.customThemes]),
-          ),
-        );
+        const { theme, customThemes } = themeChoiceFromStorage(data);
+        applyTheme(resolveThemeTokens(theme, customThemes));
         applyFont(data[SK.font]);
         const lang = normalizeLanguage(data[SK.language]);
         setLanguage(lang);

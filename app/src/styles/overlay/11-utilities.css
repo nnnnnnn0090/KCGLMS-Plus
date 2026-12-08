@@ -1,0 +1,364 @@
+/*
+ * 小さな部品: スクロールバー・浮かぶボタン・共有・ページ先頭へ・トースト・リンクの編集。
+ *
+ * `overlay.css` が番号順に読み込む。後のファイルほど優先されるので、順番を変えない。
+ */
+
+/* オーバーレイ内ネストしたスクロール領域（WebKit）— ルートは 00-base.css */
+#portal-overlay *::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+#portal-overlay *::-webkit-scrollbar-track {
+  background: var(--p-scroll-track);
+  border-radius: 999px;
+}
+#portal-overlay *::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 2px solid var(--p-scroll-track);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--p-accent-light) 38%, var(--p-scroll-thumb)) 0%,
+    var(--p-scroll-thumb) 42%,
+    color-mix(in srgb, var(--p-accent) 26%, var(--p-border)) 100%
+  );
+  background-clip: padding-box;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--p-text-bright) 10%, transparent);
+}
+#portal-overlay *::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--p-accent-light) 48%, var(--p-scroll-thumb-hover)) 0%,
+    var(--p-scroll-thumb-hover) 42%,
+    color-mix(in srgb, var(--p-accent) 36%, var(--p-border-hover)) 100%
+  );
+  background-clip: padding-box;
+}
+#portal-overlay *::-webkit-scrollbar-thumb:active {
+  background: var(--p-scroll-thumb-active);
+  background-clip: padding-box;
+  box-shadow: none;
+}
+#portal-overlay *::-webkit-scrollbar-corner {
+  background: var(--p-bg);
+}
+#portal-overlay .p-fab-cluster {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 55;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.5rem;
+}
+#portal-overlay .p-share-ext-btn {
+  min-height: 3rem;
+  padding: 0 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid var(--p-border);
+  background-color: color-mix(in srgb, var(--p-bg) 88%, transparent);
+  background-image: linear-gradient(var(--p-bg2), var(--p-bg2));
+  color: var(--p-text-muted);
+  box-shadow: 0 8px 28px var(--p-shadow-strong);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  font-family: inherit;
+  transition:
+    background-image 0.2s,
+    transform 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+#portal-overlay .p-share-ext-btn:hover {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--p-accent) 10%, var(--p-bg2)),
+    color-mix(in srgb, var(--p-accent) 10%, var(--p-bg2))
+  );
+  border-color: var(--p-accent-border);
+  color: var(--p-accent-light);
+  transform: translateY(-2px);
+}
+#portal-overlay .p-share-ext-btn:active {
+  transform: translateY(0);
+}
+#portal-overlay .p-scroll-top-btn {
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--p-border);
+  background-color: color-mix(in srgb, var(--p-bg) 88%, transparent);
+  background-image: linear-gradient(var(--p-bg2), var(--p-bg2));
+  color: var(--p-accent-light);
+  box-shadow: 0 8px 28px var(--p-shadow-strong);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition:
+    background-image 0.2s,
+    transform 0.2s,
+    border-color 0.2s;
+}
+#portal-overlay .p-scroll-top-btn:hover {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--p-accent) 10%, var(--p-bg2)),
+    color-mix(in srgb, var(--p-accent) 10%, var(--p-bg2))
+  );
+  border-color: var(--p-accent-border);
+  transform: translateY(-2px);
+}
+#portal-overlay .p-scroll-top-btn:active {
+  transform: translateY(0);
+}
+#portal-overlay .p-toast {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 5.25rem;
+  z-index: 56;
+  max-width: min(20rem, calc(100vw - 2.5rem));
+  padding: 0.55rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--p-border);
+  background: var(--p-bg2);
+  color: var(--p-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  box-shadow: 0 12px 40px var(--p-shadow-strong);
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: p-scale-in var(--p-pop-dur) var(--p-enter-ease) both;
+}
+#portal-overlay .p-toast.p-toast--closing:not(.p-toast--top) {
+  animation: p-toast-out var(--p-pop-dur) var(--p-enter-ease) forwards;
+}
+#portal-overlay .p-toast.p-toast--top.p-toast--closing {
+  animation: p-toast-out-top var(--p-pop-dur) var(--p-enter-ease) forwards;
+}
+#portal-overlay .p-toast.p-toast--top {
+  top: 4.75rem;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: fit-content;
+  max-width: min(20rem, calc(100vw - 2.5rem));
+  margin-inline: auto;
+  padding-inline: 1rem;
+  text-align: center;
+  animation: p-toast-from-top var(--p-pop-dur) var(--p-enter-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-toast {
+    animation: none;
+  }
+}
+#portal-overlay .p-toast[hidden] {
+  display: none;
+}
+#portal-overlay .p-panel-links .p-panel-head {
+  justify-content: space-between;
+}
+#portal-overlay .p-link-edit-btn {
+  margin-left: auto;
+  padding: 0.2rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid var(--p-border);
+  background: transparent;
+  color: var(--p-text-dimmer);
+  font-size: 0.65rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: 0;
+  transition: all 0.15s ease;
+}
+#portal-overlay .p-link-edit-btn:hover {
+  border-color: var(--p-border-hover);
+  color: var(--p-text-muted);
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-link-edit-btn.is-active {
+  border-color: var(--p-accent);
+  background: var(--p-accent-bg);
+  color: var(--p-accent);
+}
+#portal-overlay .p-link-edit-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+#portal-overlay .p-link-edit-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--p-border-light);
+  background: var(--p-bg-hover);
+  transition: all 0.18s ease;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#portal-overlay .p-link-edit-item:hover {
+  border-color: var(--p-border-hover);
+}
+#portal-overlay .p-link-edit-item.is-hidden {
+  opacity: 0.4;
+}
+#portal-overlay .p-link-edit-item.is-dragging {
+  opacity: 0.5;
+  border-color: var(--p-accent-border);
+  background: var(--p-accent-bg);
+  box-shadow: 0 4px 16px var(--p-shadow);
+}
+#portal-overlay .p-link-edit-item.is-drag-over {
+  border-color: var(--p-accent);
+  background: color-mix(in srgb, var(--p-accent) 14%, var(--p-bg-hover));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--p-accent) 30%, transparent);
+}
+#portal-overlay .p-link-edit-grip {
+  cursor: grab;
+  font-size: 0.65rem;
+  line-height: 1;
+  color: var(--p-text-dimmer);
+  flex-shrink: 0;
+  touch-action: none;
+  padding: 0.15rem 0.1rem;
+  letter-spacing: -0.12em;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#portal-overlay .p-link-edit-grip:active {
+  cursor: grabbing;
+}
+#portal-overlay .p-link-edit-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--p-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#portal-overlay .p-link-edit-vis {
+  flex-shrink: 0;
+  min-width: 2.6em;
+  padding: 0.28rem 0.45rem;
+  border: none;
+  background: transparent;
+  font-size: 0.72rem;
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--p-text-muted);
+  cursor: pointer;
+  line-height: 1.2;
+  border-radius: 4px;
+  transition: background 0.12s;
+  white-space: nowrap;
+  text-align: center;
+}
+#portal-overlay .p-link-edit-vis:hover {
+  background: var(--p-bg2);
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-link-edit-del {
+  flex-shrink: 0;
+  min-width: 1.75em;
+  padding: 0.15rem 0.35rem;
+  border: none;
+  background: transparent;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: var(--p-text-dimmer);
+  line-height: 1;
+  border-radius: 4px;
+  transition: all 0.12s;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+#portal-overlay .p-link-edit-del:hover {
+  background: color-mix(in srgb, var(--p-danger) 15%, transparent);
+  color: var(--p-danger);
+}
+#portal-overlay .p-link-edit-ghost {
+  position: fixed;
+  z-index: 2147483647;
+  pointer-events: none;
+  opacity: 0.85;
+  box-shadow: 0 8px 32px var(--p-shadow-strong);
+}
+#portal-overlay .p-link-add-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--p-border-light);
+}
+#portal-overlay .p-link-add-input {
+  flex: 1 1 6rem;
+  min-width: 0;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--p-border);
+  background: var(--p-bg3);
+  color: var(--p-text);
+  font-size: 0.78rem;
+  font-family: inherit;
+  line-height: 1.4;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+#portal-overlay .p-link-add-input::placeholder {
+  color: var(--p-text-dimmer);
+  opacity: 1;
+}
+#portal-overlay .p-link-add-input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--p-accent) 50%, var(--p-border));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--p-accent) 16%, transparent);
+}
+#portal-overlay .p-link-add-btn {
+  flex-shrink: 0;
+  padding: 0.45rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--p-accent-border);
+  background: var(--p-accent-bg);
+  color: var(--p-accent-light);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+#portal-overlay .p-link-add-btn:hover {
+  background: color-mix(in srgb, var(--p-accent) 22%, transparent);
+  border-color: var(--p-accent);
+}
+#portal-overlay #p-links.is-editing,
+#portal-overlay .p-links-wrap.is-editing {
+  max-height: none;
+  overflow: visible;
+}

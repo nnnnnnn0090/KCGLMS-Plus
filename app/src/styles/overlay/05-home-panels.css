@@ -1,0 +1,160 @@
+/*
+ * ホームのパネルの並び（グリッド・お知らせの枠・スタック）と、順番に出るアニメーション。
+ *
+ * `overlay.css` が番号順に読み込む。後のファイルほど優先されるので、順番を変えない。
+ */
+
+#portal-overlay .p-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  align-items: stretch;
+}
+@media (max-width: 900px) {
+  #portal-overlay .p-grid {
+    grid-template-columns: 1fr;
+  }
+}
+#portal-overlay .p-grid > .p-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  animation: none;
+}
+#portal-overlay .p-grid > .p-panel > .p-panel-head {
+  flex-shrink: 0;
+  width: 100%;
+  height: 2.875rem;
+  min-height: 2.875rem;
+  box-sizing: border-box;
+}
+#portal-overlay .p-grid > .p-panel > .p-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 420px;
+  overflow: auto;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+#portal-overlay #p-news > .p-news-tabs {
+  position: sticky;
+  top: -0.55rem;
+  z-index: 1;
+  margin: -0.55rem -1.15rem 0.2rem;
+  padding-left: 0.75rem;
+  background: var(--p-bg2);
+}
+#portal-overlay .p-panel {
+  background: var(--p-bg2);
+  border: 1px solid var(--p-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 24px var(--p-shadow);
+  overflow: hidden;
+  min-height: 0;
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease) both;
+  backdrop-filter: blur(8px);
+}
+#portal-overlay .p-stack > *:nth-child(1).p-panel,
+#portal-overlay .p-stack > *:nth-child(1) .p-panel,
+#portal-overlay .p-stack > *:nth-child(1).p-panel-cal-wrap {
+  animation-delay: 0.05s;
+}
+#portal-overlay .p-stack > *:nth-child(2).p-panel,
+#portal-overlay .p-stack > *:nth-child(2) .p-panel,
+#portal-overlay .p-stack > *:nth-child(2).p-panel-cal-wrap {
+  animation-delay: 0.1s;
+}
+#portal-overlay .p-stack > *:nth-child(3).p-panel,
+#portal-overlay .p-stack > *:nth-child(3) .p-panel,
+#portal-overlay .p-stack > *:nth-child(3).p-panel-cal-wrap {
+  animation-delay: 0.15s;
+}
+#portal-overlay .p-stack > *:nth-child(4).p-panel,
+#portal-overlay .p-stack > *:nth-child(4) .p-panel,
+#portal-overlay .p-stack > *:nth-child(4).p-panel-cal-wrap {
+  animation-delay: 0.2s;
+}
+#portal-overlay .p-stack > *:nth-child(5).p-panel,
+#portal-overlay .p-stack > *:nth-child(5) .p-panel,
+#portal-overlay .p-stack > *:nth-child(5).p-panel-cal-wrap {
+  animation-delay: 0.25s;
+}
+#portal-overlay .p-stack > *:nth-child(6).p-panel,
+#portal-overlay .p-stack > *:nth-child(6) .p-panel,
+#portal-overlay .p-stack > *:nth-child(6).p-panel-cal-wrap {
+  animation-delay: 0.3s;
+}
+#portal-overlay .p-stack > *:nth-child(7).p-panel,
+#portal-overlay .p-stack > *:nth-child(7) .p-panel,
+#portal-overlay .p-stack > *:nth-child(7).p-panel-cal-wrap {
+  animation-delay: 0.35s;
+}
+#portal-overlay .p-stack > *:nth-child(8).p-panel,
+#portal-overlay .p-stack > *:nth-child(8) .p-panel,
+#portal-overlay .p-stack > *:nth-child(8).p-panel-cal-wrap {
+  animation-delay: 0.4s;
+}
+#portal-overlay .p-panel-cal-wrap > .p-panel.p-panel-cal {
+  animation: none;
+}
+#portal-overlay .p-panel:nth-child(1) {
+  animation-delay: 0.05s;
+}
+#portal-overlay .p-panel:nth-child(2) {
+  animation-delay: 0.1s;
+}
+#portal-overlay .p-panel:nth-child(3) {
+  animation-delay: 0.15s;
+}
+#portal-overlay .p-panel:nth-child(4) {
+  animation-delay: 0.2s;
+}
+#portal-overlay .p-panel:nth-child(5) {
+  animation-delay: 0.25s;
+}
+#portal-overlay .p-panel:nth-child(6) {
+  animation-delay: 0.3s;
+}
+#portal-overlay .p-panel:nth-child(7) {
+  animation-delay: 0.35s;
+}
+#portal-overlay .p-panel:nth-child(8) {
+  animation-delay: 0.4s;
+}
+#portal-overlay .p-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.15rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--p-text-dim);
+  margin: 0;
+  background: var(--p-bg3);
+  border-bottom: 1px solid var(--p-border-light);
+}
+#portal-overlay .p-panel-body {
+  padding: 1rem 1.15rem;
+  max-height: 420px;
+  overflow: auto;
+}
+#portal-overlay .p-panel-body.p-cal-scroll {
+  max-height: none;
+  overflow: visible;
+}
+#portal-overlay #p-kogi-news.p-panel-body {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+#portal-overlay #p-news-page-list.p-panel-body {
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+  max-height: none;
+  overflow: visible;
+}
+#portal-overlay #p-developer-notice.p-panel-body {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}

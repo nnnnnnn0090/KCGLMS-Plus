@@ -1,16 +1,18 @@
+/** 追加予定のリンク欄（最大 4 件）。行の追加・削除と、入力した URL の確認を受け持つ。 */
+
 import { useRef, useState } from 'react';
 import {
   CUSTOM_CAL_EVENT_URLS_MAX,
   normalizeCustomCalEventUrl,
-} from '../../../domain/custom-cal-events';
-import { useI18n } from '../../../i18n';
+} from '../../../domain/calendar/custom-events';
+import { useI18n } from '../../i18n';
 
 interface UrlRow {
   key: number;
   value: string;
 }
 
-export interface CustomCalEventUrlsController {
+interface CustomCalEventUrlsController {
   rows: UrlRow[];
   notice: string | null;
   add: () => void;
@@ -19,6 +21,7 @@ export interface CustomCalEventUrlsController {
   validate: (messages: { invalid: string; duplicate: string }) => string[] | null;
 }
 
+/** リンク欄の行と、上限に達したときなどの案内を持つフック */
 export function useCustomCalEventUrls(
   initialUrls: readonly string[] | undefined,
 ): CustomCalEventUrlsController {
@@ -74,6 +77,7 @@ export function useCustomCalEventUrls(
   return { rows, notice, add, remove, update, validate };
 }
 
+/** リンク欄を描く */
 export function CustomCalEventUrlFields({
   controller,
 }: {

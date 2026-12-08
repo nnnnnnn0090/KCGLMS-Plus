@@ -1,28 +1,28 @@
 /**
- * 授業・補修・キャンパスなど、ポータル公式カレンダー API を表示する汎用パネルです。
- * `useCalendarPanel` が `postMessage` とフェッチを束ね、`CalendarShell` がツールバーとグリッド領域を描画します。
+ * 学生ポータルのカレンダー（授業・補講・キャンパス）を出すパネル。
+ * データの受け取りと取得は `useCalendarPanel` が、ツールバーと表の枠は `CalendarShell` が受け持つ。
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import kogiWeekSleepMascotUrl from '../../../assets/mascot-display.webp';
-import { useSettings } from '../../../context/settings';
-import { useCustomCalEvents, type CustomCalEventInput } from '../../../context/custom-cal-events';
+import { useSettings } from '../../context/settings';
+import { useCustomCalEvents, type CustomCalEventInput } from '../../context/custom-cal-events';
 import {
   CUSTOM_CAL_EVENTS_MAX,
   customCalEventsFingerprint,
   type CustomCalEvent,
   type CustomCalWeekday,
-} from '../../../domain/custom-cal-events';
+} from '../../../domain/calendar/custom-events';
 import {
   nextWeekRange,
   parseIsoLocal,
   prevWeekRange,
   type CalendarWeekStart,
-} from '../../../lib/date';
+} from '../../../domain/calendar/dates';
 import { prefersReducedMotion } from '../anim';
 import { useCalendarPanel, type CalendarPanelConfig } from '../use-panel';
-import { useI18n } from '../../../i18n';
+import { useI18n } from '../../i18n';
 import { CalendarShell } from './CalendarShell';
 import { CustomScheduleBand, type CustomBandSwipeSignal } from './CustomScheduleBand';
 import { CustomCalEventModal, type CustomCalEditorTarget } from './CustomCalEventModal';
@@ -385,6 +385,7 @@ function KogiCalendarPanel(props: CalendarPanelConfig) {
   );
 }
 
+/** ポータルのカレンダー（授業・補習・学内行事）1 つを、週・月の切り替えと移動つきで表示する */
 export function CalendarPanel(props: CalendarPanelConfig) {
   return props.calKind === 'kogi' ? (
     <KogiCalendarPanel {...props} />

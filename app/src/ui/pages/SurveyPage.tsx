@@ -1,20 +1,22 @@
 /**
- * 授業評価アンケートの回答ページです。
- * 未回答のみの表示や、講義名・担当教員名のキーワード絞り込みに対応します。
+ * 授業アンケートの一覧ページ。まだ答えていないものだけを出したり、
+ * 授業名や先生の名前で絞り込んだりできる。
  */
 
 import { useState, useCallback, useEffect } from 'react';
-import { urls, pageFetch } from '../../lib/api';
-import { currentNendo } from '../../lib/date';
-import { usePortalMessage, type PortalCapturedMessage } from '../../hooks/usePortalMessage';
+import { urls } from '../../services/portal/api';
+import { pageFetch } from '../../services/portal/page-fetch';
+import { currentNendo } from '../../domain/calendar/dates';
+import type { PortalCapturedMessage } from '../../domain/portal/types';
+import { usePortalMessage } from '../hooks/usePortalMessage';
 import {
   type SurveyPortalState,
   reduceSurveyPortalMessage,
   pick,
-} from '../../lib/portal-messages-pages';
-import { PageShell } from '../components/layout/PageShell';
-import { KinoPanel } from '../components/ui/KinoPanel';
-import { useI18n } from '../../i18n';
+} from '../../domain/portal/messages-pages';
+import { PageShell } from '../layout/PageShell';
+import { KinoPanel } from '../home/KinoPanel';
+import { useI18n } from '../i18n';
 
 // ─── 型 ───────────────────────────────────────────────────────────────────
 
@@ -134,6 +136,7 @@ function SurveyRow({ row }: { row: Row }) {
 
 // ─── コンポーネント ────────────────────────────────────────────────────────
 
+/** 授業アンケートの一覧 */
 export function SurveyPage() {
   const { t } = useI18n();
   const nendo = String(currentNendo());

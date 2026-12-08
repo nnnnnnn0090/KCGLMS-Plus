@@ -1,22 +1,26 @@
+/**
+ * 学生ポータルの画面を React のオーバーレイへ置き換える起動処理。
+ * 設定の初回準備、テーマとフォントの反映、元のページの `<head>` の片付け、描画までを順に行う。
+ */
+
 import { createElement } from 'react';
 import { PORTAL_BOOT_COVER_RAF_FRAMES } from '../../contract/dom';
 import { ensureCanonicalPortalUrl } from '../../domain/portal/portal-location-url';
 import { matchPortalRoute } from '../../domain/portal/router';
 import {
   appendPortalOverlayShell,
-  parseCustomThemeCollection,
   removePortalBackdrop,
   retainPortalBackdropAfterFrames,
   syncPortalTheme,
-} from '../../domain/themes';
-import { syncPortalFont } from '../../domain/ui-font';
-import { resolveKingLmsMountToastMessage } from '../../services/sync-hash';
-import { ensurePortalExtensionBootstrapped } from '../../services/portal-settings-sync';
-import { capturePortalStudentGateMaterial } from '../../services/portal-student-key';
+} from '../../services/appearance/theme';
+import { syncPortalFont } from '../../services/appearance/font';
+import { resolveKingLmsMountToastMessage } from '../../services/king-lms/sync-hash';
+import { ensurePortalExtensionBootstrapped } from '../../services/sync/settings-sync';
+import { capturePortalStudentGateMaterial } from '../../services/community/student-key';
 import {
   isExtensionBlocked,
   startExtensionOperationalWatch,
-} from '../../services/extension-runtime';
+} from '../../services/extension/runtime';
 import { storageRepo } from '../../platform/storage/repo';
 
 /**
@@ -38,13 +42,11 @@ export async function bootPortalContent(): Promise<void> {
   try {
     await ensurePortalExtensionBootstrapped();
 
-    const [syncToastMsg, themeName, customThemesRaw, uiFont] = await Promise.all([
+    const [syncToastMsg, { theme, customThemes }, uiFont] = await Promise.all([
       resolveKingLmsMountToastMessage(),
-      storageRepo.getTheme(),
-      storageRepo.getCustomThemes(),
+      storageRepo.getThemeChoice(),
       storageRepo.getFont(),
     ]);
-    const customThemes = parseCustomThemeCollection(customThemesRaw);
 
     // 「みんなの活動」の入室確認に使う警告文は <head> にあるので、空にする前に控える
     capturePortalStudentGateMaterial();
@@ -54,11 +56,8 @@ export async function bootPortalContent(): Promise<void> {
 
     const { scroller } = appendPortalOverlayShell();
 
-    syncPortalTheme(themeName, customThemes);
+    syncPortalTheme(theme, customThemes);
     syncPortalFont(uiFont);
-
-    document.documentElement.classList.add('kcg-portal-surface');
-    document.body?.classList.add('kcg-portal-surface');
 
     const [{ createRoot }, { PortalApp }] = await Promise.all([
       import('react-dom/client'),
@@ -77,7 +76,7 @@ export async function bootPortalContent(): Promise<void> {
     const coverFrames = syncToastMsg
       ? PORTAL_BOOT_COVER_RAF_FRAMES.withToast
       : PORTAL_BOOT_COVER_RAF_FRAMES.default;
-    retainPortalBackdropAfterFrames(coverFrames, themeName, customThemes);
+    retainPortalBackdropAfterFrames(coverFrames, theme, customThemes);
   } catch {
     removePortalBackdrop();
   }

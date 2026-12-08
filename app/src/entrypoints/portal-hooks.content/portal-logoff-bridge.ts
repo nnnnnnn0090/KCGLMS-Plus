@@ -5,8 +5,9 @@
 
 import { devWarn } from '../../lib/debug';
 import { FETCH_HOOK } from '../../contract/messages';
-import { findHostLogoffAnchor, triggerHostLogoffAnchor } from '../../services/logoff';
+import { findHostLogoffAnchor, triggerHostLogoffAnchor } from '../../services/portal/logoff';
 
+/** オーバーレイからのログアウトの頼みを受け付ける。元のページのログアウトのリンクがなければ、ログイン画面へ移る。 */
 export function installLogoffBridge(): void {
   window.addEventListener('message', (e) => {
     if (e.source !== window) return;

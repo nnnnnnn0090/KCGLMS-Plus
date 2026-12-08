@@ -1,14 +1,16 @@
 /**
- * King LMS オリジンで `document_start`・MAIN ワールドとして読み込まれます。
- * `fetch` / XHR をフックし、コース一覧や calendarItems の結果を同一タブの `king-lms-bridge` へ `postMessage` します。
+ * King LMS で `document_start` に MAIN ワールドとして読み込む。
+ * ページの `fetch` と XHR をのぞいて、コース一覧・課題・メッセージを取り込み、
+ * 同じタブの `king-lms-bridge` へ `postMessage` で渡す。中身は
+ * `services/king-lms/hooks.ts`。
  */
 
 import { KING_LMS_ORIGIN } from '../../contract/origins';
 import {
   isExtensionBlocked,
   startExtensionOperationalWatch,
-} from '../../services/extension-runtime';
-import { installKingLmsHook } from '../../services/king-lms-hooks';
+} from '../../services/extension/runtime';
+import { installKingLmsHook } from '../../services/king-lms/hooks';
 
 export default defineContentScript({
   matches: [`${KING_LMS_ORIGIN}/*`],

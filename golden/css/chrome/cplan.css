@@ -2713,6 +2713,54 @@
   flex: 8rem;
   min-width: 0;
 }
+#portal-overlay .p-developer-notice-toggle {
+  border: none;
+  border-bottom: 1px solid var(--p-border-light);
+  width: 100%;
+  font-family: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+#portal-overlay .p-developer-notice-toggle:hover {
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-developer-notice-toggle:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--p-accent) 50%, transparent);
+  outline-offset: -2px;
+}
+#portal-overlay .p-developer-notice.is-collapsed .p-developer-notice-toggle {
+  border-bottom-color: #0000;
+}
+#portal-overlay .p-developer-notice-toggle-hint {
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--p-text-dim);
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 500;
+  display: inline-flex;
+}
+#portal-overlay
+  .p-developer-notice-toggle:hover
+  .p-developer-notice-toggle-hint {
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-developer-notice-chevron {
+  opacity: 0.75;
+  transition: transform 0.22s var(--p-enter-ease);
+  font-size: 0.7rem;
+  line-height: 1;
+  display: inline-block;
+}
+#portal-overlay .p-developer-notice.is-collapsed .p-developer-notice-chevron {
+  transform: rotate(-90deg);
+}
+#portal-overlay #p-developer-notice[hidden] {
+  display: none;
+}
 #portal-overlay .p-developer-notice-lang-wrap {
   flex-shrink: 0;
   align-items: center;

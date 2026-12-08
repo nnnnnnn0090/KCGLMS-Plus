@@ -1,0 +1,595 @@
+/*
+ * 画面の枠: ヘッダー・ナビ・プロフィール・フッター・「みんなの活動」の入口と引き出し。
+ *
+ * `overlay.css` が番号順に読み込む。後のファイルほど優先されるので、順番を変えない。
+ */
+
+#portal-overlay .p-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--p-bg) 85%, transparent);
+  backdrop-filter: blur(16px) saturate(180%);
+  border-bottom: 1px solid var(--p-border);
+  margin: 0;
+  padding: 0;
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease) both;
+}
+#portal-overlay .p-header-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  min-width: 0;
+}
+#portal-overlay .p-site-nav {
+  display: flex;
+  flex-wrap: nowrap;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  justify-content: flex-start;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+#portal-overlay .p-site-nav::-webkit-scrollbar {
+  display: none;
+}
+#portal-overlay .p-site-nav:empty {
+  display: none;
+}
+#portal-overlay .p-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.4rem 0.7rem;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--p-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-family: inherit;
+}
+#portal-overlay .p-nav-btn:hover {
+  background: var(--p-bg-hover);
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-nav-dd {
+  position: relative;
+}
+#portal-overlay .p-nav-dd-sum {
+  list-style: none;
+}
+#portal-overlay .p-nav-dd-sum::-webkit-details-marker {
+  display: none;
+}
+#portal-overlay .p-nav-dd[open] .p-nav-dd-panel {
+  animation: p-scale-in var(--p-pop-dur) var(--p-enter-ease) both;
+}
+#portal-overlay .p-nav-dd-panel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: var(--p-bg2);
+  border: 1px solid var(--p-border);
+  box-shadow: 0 16px 48px var(--p-shadow-strong);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 12rem;
+  backdrop-filter: blur(8px);
+}
+#portal-overlay .p-nav-dd-panel a {
+  display: block;
+  padding: 0.55rem 0.7rem;
+  border-radius: 8px;
+  color: var(--p-text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  line-height: 1.4;
+  transition: all 0.15s ease;
+}
+#portal-overlay .p-nav-dd-panel a:hover {
+  background: var(--p-bg-hover);
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+  margin-left: auto;
+  min-width: 0;
+}
+#portal-overlay .p-community-activity-entry {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  flex: 0 0 auto;
+  padding: 0.38rem 0.6rem;
+  border: 1px solid var(--p-accent-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    var(--p-accent-bg),
+    color-mix(in srgb, var(--p-accent) 18%, var(--p-bg2))
+  );
+  color: var(--p-accent-light);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--p-accent) 14%, transparent);
+  font: 650 0.7rem/1.1 inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+#portal-overlay .p-community-activity-entry::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    color-mix(in srgb, var(--p-text-bright) 13%, transparent) 48%,
+    transparent 72%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.45s ease;
+}
+#portal-overlay .p-community-activity-entry:hover {
+  transform: translateY(-1px);
+  border-color: var(--p-accent);
+  box-shadow: 0 5px 18px color-mix(in srgb, var(--p-accent) 24%, transparent);
+}
+#portal-overlay .p-community-activity-entry:hover::before {
+  transform: translateX(120%);
+}
+#portal-overlay .p-community-activity-entry:active {
+  transform: translateY(0);
+}
+#portal-overlay .p-community-activity-entry:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+#portal-overlay .p-community-activity-entry svg {
+  flex: none;
+}
+@media (max-width: 720px) {
+  #portal-overlay .p-community-activity-entry {
+    padding: 0.38rem 0.46rem;
+  }
+  #portal-overlay .p-community-activity-entry span {
+    display: none;
+  }
+}
+#portal-overlay .p-community-activity-root {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  display: grid;
+  grid-template-columns: clamp(2.75rem, 7vw, 6rem) minmax(0, 1fr);
+  background: color-mix(in srgb, var(--p-bg) 38%, transparent);
+  animation: p-community-backdrop-in 0.2s ease-out;
+}
+#portal-overlay .p-community-activity-dismiss {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: w-resize;
+}
+#portal-overlay .p-community-activity-drawer {
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--p-bg);
+  border-left: 1px solid var(--p-border-hover);
+  box-shadow: -20px 0 60px var(--p-shadow-strong);
+  animation: p-community-drawer-in 0.36s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+#portal-overlay .p-community-activity-root.is-closing {
+  animation: p-community-backdrop-out 0.26s ease-in forwards;
+  pointer-events: none;
+}
+#portal-overlay .p-community-activity-root.is-closing .p-community-activity-drawer {
+  animation: p-community-drawer-out 0.26s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+@keyframes p-community-drawer-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes p-community-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes p-community-drawer-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes p-community-backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (max-width: 620px) {
+  #portal-overlay .p-community-activity-root {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-community-activity-root,
+  #portal-overlay .p-community-activity-drawer {
+    animation-duration: 0.01ms;
+    animation-delay: 0s;
+  }
+}
+#portal-overlay .p-profile-wrap {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-width: 0;
+  max-width: 11rem;
+  overflow: hidden;
+  opacity: 1;
+  margin-inline-end: 0;
+  transition:
+    grid-template-columns 0.28s ease,
+    opacity 0.22s ease,
+    margin-inline-end 0.28s ease;
+}
+#portal-overlay .p-profile-wrap.is-hidden {
+  grid-template-columns: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  margin-inline-end: -0.75rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-profile-wrap {
+    transition: none;
+  }
+}
+#portal-overlay .p-profile-link {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  max-width: 11rem;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--p-text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.15s;
+}
+#portal-overlay .p-profile-link:hover {
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
+  text-decoration: none;
+  color: var(--p-text-bright);
+  font-weight: 600;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  transition: opacity 0.15s;
+  white-space: nowrap;
+}
+#portal-overlay .p-brand:hover {
+  opacity: 0.85;
+}
+#portal-overlay .p-brand img {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px var(--p-shadow);
+}
+#portal-overlay .p-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: var(--p-danger);
+  color: #fff;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--p-danger) 25%, transparent);
+}
+#portal-overlay .p-logout:hover {
+  background: var(--p-danger-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--p-danger) 35%, transparent);
+}
+#portal-overlay .p-logout:active {
+  transform: translateY(0);
+}
+#portal-overlay .p-main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+#portal-overlay .p-main-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  margin: 0 0 1.5rem;
+}
+#portal-overlay .p-main-head .p-last-login {
+  margin-left: auto;
+  text-align: right;
+  flex: 0 1 auto;
+  max-width: min(100%, 18rem);
+  align-self: center;
+}
+#portal-overlay .p-main h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--p-text-bright);
+  margin: 0;
+  letter-spacing: -0.02em;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+#portal-overlay .p-last-login {
+  margin: 0;
+  padding: 0;
+  font-size: 0.65rem;
+  line-height: 1.35;
+  color: var(--p-text-dimmer);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-align: right;
+  flex: 0 1 auto;
+  max-width: min(100%, 16rem);
+}
+#portal-overlay .p-last-login[hidden] {
+  display: none;
+}
+#portal-overlay .p-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+#portal-overlay .p-site-footer {
+  margin: 0;
+  padding: 2rem 1.25rem 2.5rem;
+  border-top: 1px solid var(--p-border);
+  color: var(--p-text-dim);
+}
+#portal-overlay .p-site-footer .container {
+  max-width: 1100px;
+  margin: 0 auto;
+  text-align: center;
+}
+#portal-overlay .p-site-footer p {
+  margin: 0 0 0.4rem;
+  font-size: 0.875rem;
+  color: var(--p-text-muted);
+}
+#portal-overlay .p-site-footer small {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--p-text-dimmer);
+  line-height: 1.55;
+}
+#portal-overlay .p-site-footer .text-nowrap {
+  white-space: nowrap;
+}
+#portal-overlay .p-site-footer .pageTop {
+  display: none;
+}
+#portal-overlay small.p-footer-credit {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.68rem;
+  color: var(--p-text-dimmer);
+  line-height: 1.55;
+  opacity: 0.95;
+}
+#portal-overlay small.p-footer-credit a {
+  color: var(--p-text-dim);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, var(--p-text-dim) 45%, transparent);
+  transition:
+    color 0.15s ease,
+    text-decoration-color 0.15s ease;
+}
+#portal-overlay small.p-footer-credit a:hover {
+  color: var(--p-text-muted);
+  text-decoration-color: color-mix(in srgb, var(--p-text-muted) 60%, transparent);
+}
+#portal-overlay .p-site-footer[hidden] {
+  display: none;
+}
+#portal-overlay .p-community-consent-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483500;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  padding: 24px;
+  background: rgba(3, 5, 9, 0.76);
+  font-family: var(--p-font);
+  animation: p-community-consent-fade 0.18s ease both;
+}
+#portal-overlay .p-community-consent {
+  width: min(100%, 610px);
+  max-height: calc(100vh - 48px);
+  box-sizing: border-box;
+  overflow-y: auto;
+  border: 1px solid var(--p-border-hover);
+  border-radius: 18px;
+  padding: 30px;
+  background: var(--p-bg);
+  color: var(--p-text);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.48);
+  animation: p-community-consent-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+#portal-overlay .p-community-consent-mark {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 18px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--p-danger) 12%, transparent);
+  color: var(--p-danger);
+  font-size: 22px;
+  font-weight: 900;
+}
+#portal-overlay .p-community-consent > small {
+  color: var(--p-danger);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+#portal-overlay .p-community-consent h2 {
+  margin: 7px 0 12px;
+  color: var(--p-text-bright);
+  font-size: 22px;
+  line-height: 1.45;
+}
+#portal-overlay .p-community-consent > p {
+  margin: 0;
+  color: var(--p-text-muted);
+  font-size: 14px;
+  line-height: 1.8;
+}
+#portal-overlay .p-community-consent ul {
+  display: grid;
+  gap: 9px;
+  margin: 19px 0;
+  padding: 15px 16px 15px 34px;
+  border-radius: 11px;
+  background: var(--p-bg2);
+  color: var(--p-text-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+#portal-overlay .p-community-consent-check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: 11px;
+  border: 1px solid var(--p-border);
+  border-radius: 11px;
+  padding: 14px;
+  background: var(--p-bg2);
+  color: var(--p-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.6;
+  cursor: pointer;
+}
+#portal-overlay .p-community-consent-check input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: var(--p-accent);
+}
+#portal-overlay .p-community-consent footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 22px;
+}
+#portal-overlay .p-community-consent footer button {
+  border: 1px solid var(--p-border);
+  border-radius: 9px;
+  padding: 10px 16px;
+  background: var(--p-bg2);
+  color: var(--p-text);
+  font: 700 13px/1 var(--p-font);
+  cursor: pointer;
+}
+#portal-overlay .p-community-consent footer button.is-primary {
+  border-color: var(--p-accent);
+  background: var(--p-accent);
+  color: var(--p-on-accent);
+}
+#portal-overlay .p-community-consent footer button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@keyframes p-community-consent-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes p-community-consent-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 620px) {
+  #portal-overlay .p-community-consent-layer {
+    padding: 12px;
+  }
+  #portal-overlay .p-community-consent {
+    max-height: calc(100vh - 24px);
+    border-radius: 14px;
+    padding: 22px 18px;
+  }
+  #portal-overlay .p-community-consent h2 {
+    font-size: 19px;
+  }
+  #portal-overlay .p-community-consent footer {
+    display: grid;
+  }
+  #portal-overlay .p-community-consent footer button {
+    min-height: 42px;
+  }
+}

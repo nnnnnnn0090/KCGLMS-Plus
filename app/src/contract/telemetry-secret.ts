@@ -1,5 +1,6 @@
 /**
- * 配布 zip ビルド時に `VITE_EMBEDDED_CLIENT_KEY` を bundle へ注入（Web の TELEMETRY_HMAC_SECRET と同一）。
+ * 配布 zip ビルド時に `VITE_EMBEDDED_CLIENT_KEY` を bundle へ注入（Web の
+ * TELEMETRY_HMAC_SECRET と同一）。
  */
 
 import { isPortalDistributionBuild } from './distribution-build';

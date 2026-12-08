@@ -1,32 +1,32 @@
-/**
- * お知らせ一覧ページです。
- * 年度切替、配信元・カテゴリ・キーワードによる絞り込みを行います。
- */
+/** お知らせの一覧ページ。年度を切り替えられ、配信元・カテゴリ・キーワードで絞り込める。 */
 
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { urls, pageFetch, portalLastLoginRaw } from '../../lib/api';
-import { currentNendo } from '../../lib/date';
-import { usePortalMessage, type PortalCapturedMessage } from '../../hooks/usePortalMessage';
-import type { NewsListItem } from '../../shared/types';
+import { urls, portalLastLoginRaw } from '../../services/portal/api';
+import { pageFetch } from '../../services/portal/page-fetch';
+import { currentNendo } from '../../domain/calendar/dates';
+import type { PortalCapturedMessage } from '../../domain/portal/types';
+import { usePortalMessage } from '../hooks/usePortalMessage';
+import type { NewsListItem } from '../../domain/portal/types';
 import {
   reduceNewsListPortalMessage,
   type NewsListPortalState,
-} from '../../lib/portal-messages-pages';
+} from '../../domain/portal/messages-pages';
 import {
   parsePortalNewsListFilters,
   type ParsedNewsListFilters,
-} from '../../shared/news-list-filters';
-import { PageShell } from '../components/layout/PageShell';
-import { KinoPanel } from '../components/ui/KinoPanel';
-import { NewsList } from '../components/ui/NewsList';
-import { NewsTabs, type NewsTab } from '../components/ui/NewsTabs';
-import { useI18n } from '../../i18n';
-import { isLostPropertyNews } from '../../lib/news-classification';
+} from '../../domain/portal/news-list-filters';
+import { PageShell } from '../layout/PageShell';
+import { KinoPanel } from '../home/KinoPanel';
+import { NewsList } from '../home/NewsList';
+import { NewsTabs, type NewsTab } from '../home/NewsTabs';
+import { useI18n } from '../i18n';
+import { isLostPropertyNews } from '../../domain/portal/news-classification';
 
 type NewsItem = NewsListItem;
 
 // ─── コンポーネント ────────────────────────────────────────────────────────
 
+/** お知らせの一覧 */
 export function NewsPage() {
   const { t } = useI18n();
   const y0 = new Date().getFullYear();

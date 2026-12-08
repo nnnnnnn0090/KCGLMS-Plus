@@ -1,12 +1,25 @@
+/**
+ * 利用者が作るテーマ（自作テーマ）の形と、保存値の読み取り・作成。
+ *
+ * 色の値は CSS に直接入るので、`#rgb` 系と `rgb()` / `rgba()` だけを受け入れる。
+ */
+
 import { DEFAULT_THEME, THEMES } from './definitions';
 import type { ThemeTokens } from './theme-tokens';
 
+/** 保存形式の版 */
 export const CUSTOM_THEME_SCHEMA_VERSION = 1 as const;
+
+/**
+ * 自作テーマを選んだときに保存する値の頭（`custom:<id>`）。保存済みの選択を読むのに使うので変えない。
+ * `scripts/contract-freeze.mjs` もこの値を見張っている。
+ */
 export const CUSTOM_THEME_PREFIX = 'custom:' as const;
 
-export type ThemeRef = string | `${typeof CUSTOM_THEME_PREFIX}${string}`;
+/** 自作テーマで変えられる色（名前以外のすべて） */
 export type EditableThemeTokens = Omit<ThemeTokens, 'name'>;
 
+/** 自作テーマ 1 つ */
 export interface CustomTheme {
   schemaVersion: typeof CUSTOM_THEME_SCHEMA_VERSION;
   id: string;
@@ -17,16 +30,19 @@ export interface CustomTheme {
   updatedAt: string;
 }
 
+/** storage に保存する自作テーマの全体 */
 export interface StoredCustomThemeCollection {
   schemaVersion: typeof CUSTOM_THEME_SCHEMA_VERSION;
   themes: CustomTheme[];
 }
 
+/** 自作テーマが 1 つもないときの値 */
 export const EMPTY_CUSTOM_THEMES: StoredCustomThemeCollection = {
   schemaVersion: CUSTOM_THEME_SCHEMA_VERSION,
   themes: [],
 };
 
+/** テーマの色の項目（保存や同期でもこの順に並べる） */
 export const THEME_TOKEN_KEYS = [
   'bg',
   'bgSecondary',
@@ -53,6 +69,7 @@ export const THEME_TOKEN_KEYS = [
 
 const SAFE_CSS_COLOR = /^(?:#[\da-f]{3,8}|rgba?\([\d\s.,/+-]+\))$/i;
 
+/** CSS に入れてよい色の値か */
 export function isSafeThemeValue(value: unknown): value is string {
   return (
     typeof value === 'string' &&
@@ -67,14 +84,16 @@ function safeId(value: unknown): string | null {
   return value;
 }
 
+/** 自作テーマを選んだときに保存するテーマの値（`custom:<id>`） */
 export function customThemeRef(id: string): `${typeof CUSTOM_THEME_PREFIX}${string}` {
   return `${CUSTOM_THEME_PREFIX}${id}`;
 }
 
-export function customThemeId(ref: string): string | null {
+function customThemeId(ref: string): string | null {
   return ref.startsWith(CUSTOM_THEME_PREFIX) ? ref.slice(CUSTOM_THEME_PREFIX.length) || null : null;
 }
 
+/** テーマの色だけを取り出す */
 export function editableTokens(tokens: ThemeTokens): EditableThemeTokens {
   const result = {} as EditableThemeTokens;
   for (const key of THEME_TOKEN_KEYS) result[key] = tokens[key];
@@ -120,6 +139,7 @@ function parseCustomThemeEntry(candidate: unknown, id: string): CustomTheme {
   };
 }
 
+/** 保存された値を読む。壊れたテーマは除き、形が違えば空として扱う */
 export function parseCustomThemeCollection(raw: unknown): StoredCustomThemeCollection {
   if (!raw || typeof raw !== 'object') return EMPTY_CUSTOM_THEMES;
   const input = raw as { schemaVersion?: unknown; themes?: unknown };
@@ -138,6 +158,7 @@ export function parseCustomThemeCollection(raw: unknown): StoredCustomThemeColle
   return { schemaVersion: CUSTOM_THEME_SCHEMA_VERSION, themes };
 }
 
+/** テーマの値（組み込みのキーか `custom:<id>`）から色を引く。見つからなければ既定のテーマ */
 export function resolveThemeTokens(
   ref: string,
   collection: StoredCustomThemeCollection = EMPTY_CUSTOM_THEMES,
@@ -150,6 +171,7 @@ export function resolveThemeTokens(
   return THEMES[ref] ?? THEMES[DEFAULT_THEME];
 }
 
+/** source の色をもとに、新しい自作テーマを作る */
 export function createCustomTheme(
   name: string,
   baseTheme: string,
@@ -201,6 +223,7 @@ function parseRgbColor(value: string): Rgb | null {
   return { r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1 };
 }
 
+/** 色の値を RGBA として読む。読めなければ null */
 export function parseColor(value: string): Rgb | null {
   const trimmed = value.trim();
   const hex = parseHexColor(trimmed);

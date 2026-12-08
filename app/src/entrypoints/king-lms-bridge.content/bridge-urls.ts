@@ -1,14 +1,15 @@
-/**
- * King LMS ページ種別の判定（ログイン誘導・コース・カレンダー等）と、同期後のポータル URL へのハッシュ付与です。
- */
+/** King LMS のどのページにいるかの判定と、ポータルへ戻る URL に結果のハッシュを付ける処理。 */
 
 import { KING_LMS_HOSTNAME } from '../../contract/origins';
-import { isKingLmsSamlLoginUrl } from '../../shared/king-lms-url';
+import { isKingLmsSamlLoginUrl } from '../../domain/king-lms/navigation-urls';
+import { isKingLmsMessagesPage } from '../../domain/king-lms/api-urls';
 
+/** 学校のアカウントでのログイン（SAML）のページか */
 export function isSamlLoginPage(): boolean {
   return isKingLmsSamlLoginUrl(location.href);
 }
 
+/** ログインへ送られる途中のトップページ（`?new_loc=`）か */
 export function isLoginRedirectPage(): boolean {
   try {
     if (location.hostname !== KING_LMS_HOSTNAME) return false;
@@ -20,6 +21,7 @@ export function isLoginRedirectPage(): boolean {
   }
 }
 
+/** コース一覧のページか */
 export function isCoursePage(): boolean {
   try {
     return location.hostname === KING_LMS_HOSTNAME && /\/ultra\/course/.test(location.pathname);
@@ -28,6 +30,7 @@ export function isCoursePage(): boolean {
   }
 }
 
+/** 課題を取り込むカレンダーのページか */
 export function isAssignmentSyncPage(): boolean {
   try {
     return location.hostname === KING_LMS_HOSTNAME && /\/ultra\/calendar/.test(location.pathname);
@@ -36,6 +39,16 @@ export function isAssignmentSyncPage(): boolean {
   }
 }
 
+/** メッセージを取り込むページか */
+export function isMessagesSyncPage(): boolean {
+  try {
+    return location.hostname === KING_LMS_HOSTNAME && isKingLmsMessagesPage(location.pathname);
+  } catch {
+    return false;
+  }
+}
+
+/** `base` のハッシュを `hash` に置き換えた URL */
 export function buildRedirectUrl(base: string, hash: string): string {
   try {
     const u = new URL(base);
