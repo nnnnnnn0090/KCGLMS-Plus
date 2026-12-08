@@ -1,6 +1,4 @@
-/**
- * ポータル API の URL がフック対象かどうかを判定するためのヘルパーです。
- */
+/** API の URL から、のぞく対象かどうかと、どの API かを見分ける。 */
 
 import {
   PORTAL_API,
@@ -10,6 +8,7 @@ import {
   pathnameIncludesFragment,
 } from '../../contract/api-paths';
 
+/** 今のページを基準にした絶対 URL。直せないときはそのまま返す。 */
 export function toAbs(u: string): string {
   try {
     return new URL(u, location.href).href;
@@ -18,7 +17,7 @@ export function toAbs(u: string): string {
   }
 }
 
-export function pathOf(u: string): string {
+function pathOf(u: string): string {
   try {
     let p = new URL(u, location.href).pathname;
     while (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
@@ -55,6 +54,7 @@ function isDeliveredDetail(u: string): boolean {
   return ix >= 0 && ix + 1 < segs.length && /^[0-9]+$/.test(segs[ix + 1]!);
 }
 
+/** 結果をのぞく対象の API か */
 export function shouldHook(u: string): boolean {
   return (
     isNewTopics(u) ||

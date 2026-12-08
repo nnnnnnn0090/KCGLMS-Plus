@@ -1,3 +1,5 @@
+/** Markdown を、許可したタグと属性だけの安全な HTML に変える（開発者からのお知らせの表示用）。 */
+
 import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 
@@ -62,6 +64,7 @@ function hardenLinks(html: string): string {
   return doc.body.innerHTML;
 }
 
+/** Markdown を HTML にし、許可していないタグ・属性・危険なリンクを取り除いて返す */
 export function renderMarkdown(raw: string): string {
   const parsed = marked.parse(String(raw ?? ''), { async: false }) as string;
   const sanitized = DOMPurify.sanitize(parsed, {

@@ -6,12 +6,11 @@ import { PAGE, type PageType } from '../../contract/storage-keys';
 import { PORTAL_HOSTNAME } from '../../contract/origins';
 import { normalizePortalPathname } from './portal-location-url';
 
+/** 開いているポータルのページ */
 export interface PortalRoute {
   page: PageType;
   detailId?: string;
 }
-
-export { normalizePortalPathname } from './portal-location-url';
 
 /** 現在の URL がポータルオーバーレイを表示するパスか判定する */
 export function matchPortalRoute(): PortalRoute | null {

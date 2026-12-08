@@ -1,0 +1,1380 @@
+/*
+ * カレンダー（授業・課題）: ツールバー・グリッド・予定・ツールチップ・追加予定の編集。
+ *
+ * `overlay.css` が番号順に読み込む。後のファイルほど優先されるので、順番を変えない。
+ */
+
+#portal-overlay .p-cal-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 1.15rem;
+  border-bottom: 1px solid var(--p-border-light);
+  background: var(--p-bg3);
+}
+#portal-overlay .p-cal-title {
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--p-text-dim);
+  flex-shrink: 0;
+}
+#portal-overlay .p-cal-mode {
+  display: inline-flex;
+  border-radius: 8px;
+  background: var(--p-bg-hover);
+  overflow: hidden;
+  padding: 2px;
+}
+#portal-overlay .p-cal-mode-btn {
+  padding: 0.35rem 0.7rem;
+  border: none;
+  background: transparent;
+  color: var(--p-text-dim);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-radius: 6px;
+}
+#portal-overlay .p-cal-mode-btn.is-active {
+  background: var(--p-text-bright);
+  color: var(--p-bg);
+  box-shadow: 0 2px 8px var(--p-shadow);
+}
+#portal-overlay .p-cal-mode-btn:not(.is-active):hover:not(:disabled) {
+  color: var(--p-text);
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-cal-mode-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+#portal-overlay .p-cal-mode-btn:disabled.is-active {
+  background: var(--p-bg-hover);
+  color: var(--p-text-muted);
+  box-shadow: none;
+}
+#portal-overlay .p-cal-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+#portal-overlay .p-cal-range {
+  font-size: 0.8rem;
+  color: var(--p-text-muted);
+  font-weight: 500;
+  min-width: 10rem;
+  text-align: center;
+}
+#portal-overlay .p-cal-btn {
+  padding: 0.4rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--p-border);
+  background: transparent;
+  color: var(--p-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+#portal-overlay .p-cal-btn:hover:not(:disabled) {
+  border-color: var(--p-border-hover);
+  background: var(--p-bg-hover);
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-cal-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+#portal-overlay .p-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--p-accent-border);
+  background: var(--p-accent-bg);
+  color: var(--p-accent-light);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+  margin-top: 0.65rem;
+}
+#portal-overlay .p-btn:hover {
+  background: color-mix(in srgb, var(--p-accent) 22%, transparent);
+  border-color: var(--p-accent);
+}
+#portal-overlay .p-cal-scroll {
+  max-height: none;
+  overflow: visible;
+  transition: min-height 0.42s cubic-bezier(0.33, 1, 0.32, 1);
+}
+#portal-overlay .p-panel-body.p-cal-scroll > div {
+  transition: min-height 0.42s cubic-bezier(0.33, 1, 0.32, 1);
+}
+#portal-overlay .p-cal-scroll > div[data-cal-loading] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+}
+#portal-overlay .p-cal-scroll > div[data-cal-loading][data-cal-mode=\"week\"] {
+  min-height: min(72vh, 24rem);
+}
+#portal-overlay .p-cal-scroll > div[data-cal-loading][data-cal-mode=\"month\"] {
+  min-height: min(90vh, 42rem);
+}
+#portal-overlay .p-cal-scroll > div[data-cal-loading] .p-cal-loading-msg {
+  margin-block: auto;
+  text-align: center;
+}
+#portal-overlay .p-cal-swipe-viewport {
+  overflow: hidden;
+  width: 100%;
+}
+#portal-overlay .p-cal-swipe-track {
+  display: flex;
+  flex-direction: row;
+  width: 200%;
+  transition: transform var(--p-enter-dur) var(--p-enter-ease);
+  will-change: transform;
+}
+#portal-overlay .p-cal-swipe-cell {
+  flex: 0 0 50%;
+  min-width: 50%;
+  max-width: 50%;
+  box-sizing: border-box;
+}
+#portal-overlay .p-cal-swipe--next {
+  transform: translateX(0);
+}
+#portal-overlay .p-cal-swipe--next.is-mid {
+  transform: translateX(-50%);
+}
+#portal-overlay .p-cal-swipe--prev {
+  transform: translateX(-50%);
+}
+#portal-overlay .p-cal-swipe--prev.is-mid {
+  transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-cal-swipe-track {
+    transition: none;
+  }
+}
+#portal-overlay .p-cal-grid.p-cal-mode-swap-in,
+#portal-overlay .p-cal-scroll .p-empty.p-cal-mode-swap-in {
+  animation: p-cal-mode-swap var(--p-enter-dur) var(--p-enter-ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-cal-grid.p-cal-mode-swap-in,
+  #portal-overlay .p-cal-scroll .p-empty.p-cal-mode-swap-in {
+    animation: none;
+  }
+}
+#portal-overlay .p-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.75rem;
+}
+#portal-overlay .p-cal-wd {
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--p-text-dimmer);
+  padding: 0.25rem 0 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+#portal-overlay .p-cal-cell {
+  background: var(--p-bg2);
+  border: 1px solid var(--p-border-light);
+  border-radius: 12px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: all 0.2s ease;
+}
+#portal-overlay .p-cal-cell:hover {
+  border-color: var(--p-border-hover);
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-cal-cell.is-muted {
+  opacity: 0.4;
+}
+#portal-overlay .p-cal-cell.is-today {
+  border-color: var(--p-accent-border);
+  background: var(--p-accent-bg);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--p-accent) 22%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--p-accent) 12%, transparent);
+}
+#portal-overlay .p-cal-cell.is-today:hover {
+  border-color: var(--p-accent-light);
+  background: color-mix(in srgb, var(--p-accent) 18%, transparent);
+}
+#portal-overlay .p-cal-cell.is-today .p-cal-day-num {
+  color: var(--p-accent-light);
+  font-weight: 700;
+}
+#portal-overlay .p-cal-cell.is-muted.is-today {
+  opacity: 1;
+}
+#portal-overlay .p-cal-day-num {
+  padding: 0.4rem 0.5rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--p-text-dim);
+  border-bottom: 1px solid var(--p-border-light);
+  flex-shrink: 0;
+}
+#portal-overlay .p-cal-grid.is-week .p-cal-cell {
+  min-height: 12rem;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-cell {
+  min-height: 5rem;
+  overflow: visible;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-day-num {
+  padding: 0.28rem 0.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+#portal-overlay .p-cal-custom-day-add {
+  border: none;
+  background: transparent;
+  color: var(--p-text-dimmer);
+  cursor: pointer;
+  font-size: 0.75rem;
+  line-height: 1;
+  padding: 0.1rem 0.28rem;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+#portal-overlay .p-cal-custom-day-add:hover {
+  color: var(--p-accent-light);
+  background: var(--p-accent-bg);
+}
+#portal-overlay .p-cal-custom-day-add:focus-visible,
+#portal-overlay .p-cal-custom-band-add:focus-visible,
+#portal-overlay .p-cal-custom-band-toggle:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--p-accent) 50%, transparent);
+  outline-offset: 1px;
+}
+#portal-overlay .p-cal-day-body {
+  padding: 0.4rem 0.5rem;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  max-height: 11rem;
+}
+#portal-overlay .p-cal-grid.is-week .p-cal-day-body {
+  max-height: none;
+  min-height: auto;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-day-body {
+  flex: 0 0 auto;
+  max-height: none;
+  min-height: auto;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.2rem 0.35rem;
+}
+/* リンク化されていないセル（div）も a と同じホバー体験 */
+#portal-overlay div.p-cal-ev {
+  cursor: pointer;
+}
+#portal-overlay div.p-cal-ev:hover {
+  background: color-mix(in srgb, var(--p-accent) 20%, transparent);
+}
+#portal-overlay .p-cal-ev {
+  font-size: 0.7rem;
+  line-height: 1.4;
+  margin-bottom: 0.5rem;
+  padding: 0.35rem 0.45rem;
+  background: var(--p-accent-bg);
+  border-radius: 6px;
+}
+#portal-overlay a.p-cal-ev {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  outline-offset: 2px;
+}
+#portal-overlay a.p-cal-ev:hover {
+  background: color-mix(in srgb, var(--p-accent) 20%, transparent);
+}
+#portal-overlay a.p-cal-ev:focus-visible {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--p-accent) 50%, transparent);
+}
+#portal-overlay .p-cal-ev:last-child {
+  margin-bottom: 0;
+}
+#portal-overlay .p-cal-ev-title {
+  display: block;
+  color: var(--p-text);
+  font-weight: 500;
+}
+#portal-overlay .p-cal-ev-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  min-width: 0;
+  width: 100%;
+}
+#portal-overlay .p-cal-ev-head .p-cal-ev-title {
+  display: block;
+  flex: 1;
+  min-width: 0;
+}
+#portal-overlay .p-cal-ev.is-assignment-pending,
+#portal-overlay .p-cal-ev.is-assignment-overdue,
+#portal-overlay .p-cal-ev.is-assignment-submitted {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--p-accent-border) 40%, transparent);
+  gap: 0.18rem;
+}
+#portal-overlay .p-cal-ev.is-assignment-overdue {
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--p-danger) 35%, transparent);
+}
+#portal-overlay .p-cal-ev-assignment-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0 0 0.2rem;
+  padding: 0.1rem 0.38rem;
+  border-radius: 5px;
+  font-size: 0.55rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+  white-space: normal;
+  text-align: center;
+}
+#portal-overlay .p-cal-ev-assignment-badge + .p-cal-ev-title {
+  margin-top: 0.06rem;
+}
+#portal-overlay .p-cal-ev-assignment-badge.is-pending {
+  color: var(--p-accent-light);
+  background: color-mix(in srgb, var(--p-accent) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-accent-border) 48%, transparent);
+}
+#portal-overlay .p-cal-ev-assignment-badge.is-submitted {
+  color: var(--p-text-muted);
+  background: color-mix(in srgb, var(--p-text-dim) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-border-hover) 55%, transparent);
+}
+#portal-overlay .p-cal-ev-assignment-badge.is-overdue {
+  color: var(--p-danger-hover);
+  background: color-mix(in srgb, var(--p-danger) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-danger) 38%, transparent);
+}
+#portal-overlay .p-cal-ev-meta {
+  display: block;
+  color: var(--p-text-dim);
+  font-size: 0.65rem;
+  margin-top: 0.2rem;
+}
+/* 提出済み課題: バッジ付き・通常イベントより薄く（muted セルに近いトーン） */
+#portal-overlay .p-cal-ev.is-assignment-submitted {
+  opacity: 0.52;
+  background: color-mix(in srgb, var(--p-bg2) 58%, var(--p-accent-bg));
+}
+#portal-overlay a.p-cal-ev.is-assignment-submitted:hover {
+  opacity: 0.68;
+  background: color-mix(in srgb, var(--p-bg-hover) 52%, var(--p-accent-bg));
+}
+#portal-overlay .p-cal-grid.is-week .p-cal-ev {
+  margin-bottom: 0;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-height: 4.25rem;
+  height: 4.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  overflow: hidden;
+}
+#portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-pending,
+#portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-overdue,
+#portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-submitted {
+  min-height: 5.1rem;
+  height: 5.1rem;
+}
+/* 週表示: イベントタイトルは最大2行＋… */
+#portal-overlay .p-cal-grid.is-week .p-cal-ev .p-cal-ev-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 0 1 auto;
+  max-height: 2.8em;
+  line-height: 1.4;
+  word-break: break-word;
+  min-width: 0;
+}
+#portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-pending .p-cal-ev-title,
+#portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-overdue .p-cal-ev-title,
+#portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-submitted .p-cal-ev-title {
+  flex: 0 0 auto;
+  max-height: 3em;
+  line-height: 1.38;
+  padding-bottom: 0.05em;
+}
+#portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-pending .p-cal-ev-meta,
+#portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-overdue .p-cal-ev-meta,
+#portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-submitted .p-cal-ev-meta {
+  margin-top: 0.08rem;
+}
+#portal-overlay .p-cal-grid.is-week .p-cal-ev-head .p-cal-ev-title {
+  flex: 1 1 auto;
+}
+#portal-overlay .p-cal-grid.is-week .p-cal-ev-meta {
+  margin-top: 0.15rem;
+  flex-shrink: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-ev {
+  margin-bottom: 0;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  min-height: 2.7rem;
+  height: auto;
+  max-height: 3.25rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0.1rem 0.3rem;
+  font-size: 0.65rem;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-ev.is-assignment-pending,
+#portal-overlay .p-cal-grid.is-month .p-cal-ev.is-assignment-overdue,
+#portal-overlay .p-cal-grid.is-month .p-cal-ev.is-assignment-submitted {
+  min-height: 3.15rem;
+  max-height: 4.75rem;
+  justify-content: flex-start;
+  padding: 0.12rem 0.3rem 0.16rem;
+}
+/* 月表示: イベントタイトルは最大2行＋… */
+#portal-overlay .p-cal-grid.is-month .p-cal-ev .p-cal-ev-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.62rem;
+  line-height: 1.22;
+  word-break: break-word;
+  max-height: 2.48em;
+  min-width: 0;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-ev.is-assignment-pending .p-cal-ev-title,
+#portal-overlay .p-cal-grid.is-month .p-cal-ev.is-assignment-overdue .p-cal-ev-title,
+#portal-overlay .p-cal-grid.is-month .p-cal-ev.is-assignment-submitted .p-cal-ev-title {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  max-height: 2.6em;
+  line-height: 1.28;
+  padding-bottom: 0.04em;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-ev-assignment-badge {
+  font-size: 0.5rem;
+  padding: 0.08rem 0.3rem;
+  margin-bottom: 0.16rem;
+}
+#portal-overlay .p-cal-ev-gap {
+  flex-shrink: 0;
+  width: 100%;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+#portal-overlay .p-cal-grid.is-week .p-cal-ev-gap {
+  min-height: 4.25rem;
+  height: 4.25rem;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-ev-gap {
+  min-height: 2.7rem;
+  height: 2.7rem;
+}
+
+/* 授業カレンダー：追加予定帯（週）。グリッドと同じセル言語に揃える */
+#portal-overlay .p-cal-custom-band {
+  /* 左右は .p-panel-body(1.15rem) に合わせ、7列グリッドは下の .75rem で .p-cal-grid と揃える */
+  margin: 0;
+  padding: 0.65rem 1.15rem 0.75rem;
+  border: none;
+  border-top: 1px solid var(--p-border-light);
+  border-radius: 0;
+  background: var(--p-bg2);
+  animation: p-cal-mode-swap var(--p-enter-dur) var(--p-enter-ease) both;
+  box-sizing: border-box;
+}
+#portal-overlay .p-cal-custom-band.is-collapsed {
+  padding: 0.45rem 1.15rem 0.55rem;
+}
+#portal-overlay .p-cal-custom-band-chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 1.5rem;
+  flex-wrap: wrap;
+}
+#portal-overlay .p-cal-custom-band-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.15rem 0.1rem;
+  border: none;
+  background: transparent;
+  color: var(--p-text-dim);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 600;
+  border-radius: 6px;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+#portal-overlay .p-cal-custom-band-toggle:hover {
+  color: var(--p-text-bright);
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-cal-custom-band-label {
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+#portal-overlay .p-cal-custom-band-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.28rem;
+  border-radius: 999px;
+  background: var(--p-accent-bg);
+  color: var(--p-accent-light);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+#portal-overlay .p-cal-custom-band-chevron {
+  font-size: 0.7rem;
+  line-height: 1;
+  opacity: 0.75;
+  text-transform: none;
+  letter-spacing: 0;
+  display: inline-block;
+  transform: rotate(0deg);
+  transition:
+    transform 0.22s var(--p-enter-ease),
+    opacity 0.15s ease;
+}
+#portal-overlay .p-cal-custom-band.is-collapsed .p-cal-custom-band-chevron {
+  transform: rotate(-90deg);
+}
+#portal-overlay .p-cal-custom-band-hint {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--p-text-dimmer);
+  line-height: 1.35;
+  animation: p-fade-in 0.22s var(--p-enter-ease) both;
+}
+#portal-overlay .p-cal-custom-band-panel {
+  display: grid;
+  grid-template-rows: 1fr;
+  margin-top: 0.5rem;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--p-enter-dur) var(--p-enter-ease),
+    opacity 0.22s var(--p-enter-ease),
+    margin-top 0.22s var(--p-enter-ease);
+}
+#portal-overlay .p-cal-custom-band-panel.is-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  pointer-events: none;
+}
+#portal-overlay .p-cal-custom-band-panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+#portal-overlay .p-cal-custom-band-swipe {
+  margin: 0;
+}
+#portal-overlay .p-cal-custom-band-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.4rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0 0.75rem;
+}
+#portal-overlay .p-cal-custom-band-cell {
+  min-width: 0;
+  background: var(--p-bg2);
+  border: 1px solid var(--p-border-light);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  min-height: 5.25rem;
+  overflow: hidden;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+#portal-overlay .p-cal-custom-band-cell:hover {
+  border-color: var(--p-border-hover);
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-cal-custom-band-cell.is-today {
+  border-color: var(--p-accent-border);
+  background: var(--p-accent-bg);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--p-accent) 22%, transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--p-accent) 12%, transparent);
+}
+#portal-overlay .p-cal-custom-band-cell.is-today:hover {
+  border-color: var(--p-accent-light);
+  background: color-mix(in srgb, var(--p-accent) 18%, transparent);
+}
+#portal-overlay .p-cal-custom-band-cell-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.35rem 0.45rem;
+  border-bottom: 1px solid var(--p-border-light);
+  flex-shrink: 0;
+}
+#portal-overlay .p-cal-custom-band-wd {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--p-text-dimmer);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+#portal-overlay .p-cal-custom-band-cell.is-today .p-cal-custom-band-wd {
+  color: var(--p-accent-light);
+  font-weight: 700;
+}
+#portal-overlay .p-cal-custom-band-add {
+  border: none;
+  background: transparent;
+  color: var(--p-text-dim);
+  cursor: pointer;
+  font-size: 0.85rem;
+  line-height: 1;
+  padding: 0.15rem 0.3rem;
+  border-radius: 6px;
+}
+#portal-overlay .p-cal-custom-band-add:hover {
+  color: var(--p-accent-light);
+  background: var(--p-accent-bg);
+}
+#portal-overlay .p-cal-custom-band-body {
+  flex: 1;
+  padding: 0.4rem 0.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-height: 0;
+  max-height: 9.5rem;
+  overflow: auto;
+}
+/* 追加予定チップ：授業 .p-cal-ev と同型。高さは内容に合わせる（固定しない） */
+#portal-overlay .p-cal-custom-ev,
+#portal-overlay button.p-cal-custom-ev {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.35rem 0.45rem;
+  background: var(--p-accent-bg);
+  border: none;
+  border-radius: 6px;
+  color: inherit;
+  box-shadow: none;
+  min-height: 0;
+  height: auto;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+#portal-overlay .p-cal-custom-ev:hover {
+  background: color-mix(in srgb, var(--p-accent) 20%, transparent);
+}
+#portal-overlay .p-cal-custom-ev:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--p-accent) 50%, transparent);
+}
+#portal-overlay .p-cal-custom-ev-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  max-width: 100%;
+  margin: 0 0 0.16rem;
+  padding: 0.1rem 0.38rem;
+  border-radius: 5px;
+  font-size: 0.55rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+  white-space: normal;
+  text-align: center;
+  color: var(--p-accent-light);
+  background: color-mix(in srgb, var(--p-accent) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-accent-border) 48%, transparent);
+}
+#portal-overlay .p-cal-custom-ev .p-cal-ev-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--p-text);
+  line-height: 1.35;
+  word-break: break-word;
+  min-width: 0;
+}
+#portal-overlay .p-cal-custom-ev .p-cal-ev-meta {
+  display: block;
+  margin-top: 0.12rem;
+  font-size: 0.65rem;
+  color: var(--p-text-dim);
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 月表示: 週帯と同じ構成（バッジ＋タイトル＋時刻）。枠内に最低限の余白を確保 */
+#portal-overlay .p-cal-grid.is-month .p-cal-custom-ev,
+#portal-overlay .p-cal-grid.is-month button.p-cal-custom-ev {
+  min-height: 0;
+  max-height: none;
+  height: auto;
+  padding: 0.28rem 0.35rem 0.3rem;
+  font-size: 0.65rem;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-custom-ev-badge {
+  font-size: 0.5rem;
+  padding: 0.06rem 0.28rem;
+  margin: 0 0 0.12rem;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-custom-ev .p-cal-ev-title {
+  font-size: 0.62rem;
+  line-height: 1.25;
+  max-height: 2.5em;
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-custom-ev .p-cal-ev-meta {
+  margin-top: 0.1rem;
+  font-size: 0.58rem;
+}
+@media (max-width: 640px) {
+  #portal-overlay .p-cal-custom-band-cell {
+    min-height: 4.5rem;
+    border-radius: 10px;
+  }
+  #portal-overlay .p-cal-custom-band-body {
+    max-height: 7.5rem;
+    padding: 0.3rem 0.35rem;
+    gap: 0.28rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-cal-custom-band,
+  #portal-overlay .p-cal-custom-band-hint {
+    animation: none;
+  }
+  #portal-overlay .p-cal-custom-band-panel,
+  #portal-overlay .p-cal-custom-band-chevron,
+  #portal-overlay .p-cal-custom-band-cell {
+    transition: none;
+  }
+  #portal-overlay .p-cal-custom-band.is-collapsed .p-cal-custom-band-chevron {
+    transform: none;
+  }
+}
+/* 追加予定モーダル */
+#portal-overlay .p-custom-cal-modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: 96;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(0.75rem, env(safe-area-inset-top)) max(0.75rem, env(safe-area-inset-right))
+    max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
+  box-sizing: border-box;
+  background: rgba(8, 10, 18, 0.45);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  animation: p-changelog-modal-root-in var(--p-enter-dur) var(--p-enter-ease) both;
+}
+#portal-overlay .p-custom-cal-modal-root.is-closing {
+  animation: p-changelog-modal-root-out var(--p-pop-dur) var(--p-enter-ease) forwards;
+}
+#portal-overlay .p-custom-cal-modal {
+  width: min(22rem, calc(100vw - 1.5rem));
+  max-height: min(36rem, calc(100vh - 2.5rem));
+  background: var(--p-bg);
+  border: 1px solid var(--p-border);
+  border-radius: 14px;
+  box-shadow: 0 20px 56px var(--p-shadow-strong);
+  padding: 1rem 1.05rem 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: auto;
+  animation: p-changelog-modal-panel-in var(--p-enter-dur) var(--p-enter-ease) 0.06s both;
+}
+#portal-overlay .p-custom-cal-modal-root.is-closing .p-custom-cal-modal {
+  animation: none;
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity var(--p-pop-dur) var(--p-enter-ease),
+    transform var(--p-pop-dur) var(--p-enter-ease);
+}
+#portal-overlay .p-custom-cal-modal-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-custom-cal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--p-text-muted);
+}
+#portal-overlay .p-custom-cal-time-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.55rem;
+}
+#portal-overlay .p-custom-cal-hint {
+  margin: -0.35rem 0 0;
+  font-size: 0.68rem;
+  color: var(--p-text-dimmer);
+  line-height: 1.35;
+}
+#portal-overlay .p-custom-cal-urls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+#portal-overlay .p-custom-cal-url-row {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+#portal-overlay .p-custom-cal-url-row input {
+  flex: 1;
+  min-width: 0;
+}
+#portal-overlay .p-custom-cal-url-remove {
+  flex-shrink: 0;
+  min-width: 2rem;
+  padding: 0.35rem 0.45rem;
+  line-height: 1;
+}
+#portal-overlay .p-custom-cal-url-add {
+  align-self: flex-start;
+  padding: 0.32rem 0.65rem;
+  font-size: 0.72rem;
+}
+#portal-overlay .p-custom-cal-url-remove:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+#portal-overlay .p-custom-cal-url-notice {
+  color: var(--p-accent-light);
+  margin: 0.15rem 0 0;
+}
+#portal-overlay .p-custom-cal-field input[type='text'],
+#portal-overlay .p-custom-cal-field input[type='date'],
+#portal-overlay .p-custom-cal-field input[type='time'],
+#portal-overlay .p-custom-cal-field select,
+#portal-overlay .p-custom-cal-field textarea {
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: var(--p-bg2);
+  color: var(--p-text);
+  padding: 0.45rem 0.55rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+#portal-overlay .p-custom-cal-field input:focus-visible,
+#portal-overlay .p-custom-cal-field select:focus-visible,
+#portal-overlay .p-custom-cal-field textarea:focus-visible {
+  outline: none;
+  border-color: var(--p-accent-border);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--p-accent) 28%, transparent);
+}
+#portal-overlay .p-custom-cal-field input[type='time']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+#portal-overlay .p-custom-cal-field textarea {
+  resize: vertical;
+  min-height: 3rem;
+}
+#portal-overlay .p-custom-cal-kind {
+  border: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.4rem;
+}
+#portal-overlay .p-custom-cal-kind legend {
+  padding: 0;
+  margin: 0 0 0.15rem;
+  font-size: 0.75rem;
+  color: var(--p-text-muted);
+}
+#portal-overlay .p-custom-cal-kind label {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--p-text);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+#portal-overlay .p-custom-cal-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.15rem;
+}
+#portal-overlay .p-custom-cal-modal-actions-end {
+  display: flex;
+  gap: 0.4rem;
+}
+#portal-overlay .p-custom-cal-btn {
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--p-text);
+  padding: 0.4rem 0.75rem;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    filter 0.15s ease;
+}
+#portal-overlay .p-custom-cal-btn:hover {
+  background: var(--p-bg-hover);
+  border-color: var(--p-border-hover);
+}
+#portal-overlay .p-custom-cal-btn.is-primary {
+  background: var(--p-text-bright);
+  color: var(--p-bg);
+  border-color: transparent;
+}
+#portal-overlay .p-custom-cal-btn.is-primary:hover {
+  filter: brightness(1.05);
+}
+#portal-overlay .p-custom-cal-btn.is-danger {
+  color: var(--p-danger);
+  border-color: color-mix(in srgb, var(--p-danger) 45%, var(--p-border));
+}
+#portal-overlay .p-custom-cal-btn.is-danger:hover {
+  background: color-mix(in srgb, var(--p-danger) 12%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-custom-cal-modal-root,
+  #portal-overlay .p-custom-cal-modal {
+    animation: none;
+  }
+  #portal-overlay .p-custom-cal-modal-root.is-closing .p-custom-cal-modal {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 追加予定クリックプレビュー（授業カレンダーの .p-cal-hover-pop と同面） */
+#portal-overlay .p-cal-custom-preview {
+  position: fixed;
+  z-index: 2147483646;
+  min-width: min(17.5rem, calc(100vw - 1.5rem));
+  max-width: min(22rem, calc(100vw - 1.5rem));
+  padding: 0.82rem 0.95rem 0.95rem;
+  border-radius: 12px;
+  border: 1px solid var(--p-border);
+  /* テーマの --p-bg2 は半透明が多いので、下に --p-bg を敷いてホバーポップ相当の読みやすさを確保 */
+  background-color: var(--p-bg);
+  background-image: linear-gradient(var(--p-bg2), var(--p-bg2));
+  box-shadow: 0 16px 48px var(--p-shadow-strong);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: var(--p-text);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  box-sizing: border-box;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  animation: p-cal-hover-pop-in 0.14s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+#portal-overlay .p-cal-custom-preview.is-closing {
+  animation: p-changelog-modal-root-out 0.16s var(--p-enter-ease) forwards;
+}
+#portal-overlay .p-cal-custom-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.35rem;
+}
+#portal-overlay .p-cal-custom-preview-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--p-text-dimmer);
+  font-size: 1.05rem;
+  line-height: 1;
+  cursor: pointer;
+}
+#portal-overlay .p-cal-custom-preview-close:hover {
+  color: var(--p-text-bright);
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-cal-custom-preview-title {
+  margin: 0 0 0.15rem;
+  font-size: 0.95rem;
+  font-weight: 650;
+  color: var(--p-text-bright);
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  word-break: break-word;
+}
+#portal-overlay .p-cal-custom-preview-note {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+#portal-overlay .p-cal-custom-preview-links {
+  align-items: start;
+}
+#portal-overlay .p-cal-custom-preview-link-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+  min-width: 0;
+}
+#portal-overlay .p-cal-custom-preview-link {
+  color: var(--p-accent-light);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+  word-break: break-all;
+  line-height: 1.35;
+}
+#portal-overlay .p-cal-custom-preview-link:hover {
+  color: var(--p-accent);
+}
+#portal-overlay .p-cal-custom-preview-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.75rem;
+}
+#portal-overlay .p-cal-custom-preview-btn {
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--p-text);
+  padding: 0.35rem 0.7rem;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+#portal-overlay .p-cal-custom-preview-btn:hover {
+  background: var(--p-bg-hover);
+  border-color: var(--p-border-hover);
+}
+#portal-overlay .p-cal-custom-preview-btn.is-primary {
+  background: var(--p-text-bright);
+  color: var(--p-bg);
+  border-color: transparent;
+}
+#portal-overlay .p-cal-custom-preview-btn.is-primary:hover {
+  filter: brightness(1.05);
+}
+#portal-overlay .p-cal-custom-preview-btn.is-danger {
+  margin-right: auto;
+  color: var(--p-danger);
+  border-color: color-mix(in srgb, var(--p-danger) 45%, var(--p-border));
+}
+#portal-overlay .p-cal-custom-preview-btn.is-danger:hover {
+  background: color-mix(in srgb, var(--p-danger) 12%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-cal-custom-preview,
+  #portal-overlay .p-cal-custom-preview.is-closing {
+    animation: none;
+  }
+}
+
+#portal-overlay .p-cal-hover-pop {
+  position: fixed;
+  z-index: 2147483646;
+  padding: 0.82rem 0.95rem 0.95rem;
+  width: max-content;
+  max-width: min(calc(100vw - 1.25rem), 40rem);
+  border-radius: 12px;
+  border: 1px solid var(--p-border);
+  background: var(--p-bg2);
+  box-shadow: 0 16px 48px var(--p-shadow-strong);
+  pointer-events: none;
+  backdrop-filter: blur(10px);
+  color: var(--p-text);
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+#portal-overlay .p-cal-hover-pop[hidden] {
+  display: none;
+}
+#portal-overlay .p-cal-hover-pop.is-entering {
+  animation: p-cal-hover-pop-in 0.14s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes p-cal-hover-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-cal-hover-pop.is-entering {
+    animation: none;
+  }
+}
+#portal-overlay .p-cal-pop-title {
+  font-weight: 600;
+  color: var(--p-text-bright);
+  font-size: 0.875rem;
+  margin: 0 0 0.48rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+#portal-overlay .p-cal-pop-rail-wrap {
+  margin: 0.35rem 0 0;
+}
+/* 左レール＋ラベル列はブロック内で最長ラベル幅にそろえ、値の開始位置を揃える */
+#portal-overlay .p-cal-pop-rail-body {
+  margin: 0;
+  min-height: 1.1rem;
+  padding: 0.42rem 0 0.08rem 0.85rem;
+  border-left: 3px solid color-mix(in srgb, var(--p-accent) 72%, var(--p-border));
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.55rem;
+  row-gap: 0.42rem;
+  align-items: baseline;
+}
+#portal-overlay .p-cal-pop-rail-body--pending {
+  border-left-color: color-mix(in srgb, var(--p-accent) 88%, var(--p-border));
+}
+#portal-overlay .p-cal-pop-rail-body--overdue {
+  border-left-color: color-mix(in srgb, var(--p-danger) 72%, var(--p-border));
+}
+#portal-overlay .p-cal-pop-rail-body--submitted {
+  border-left-color: color-mix(in srgb, var(--p-text-dim) 55%, var(--p-border));
+}
+#portal-overlay .p-cal-pop-rail-status {
+  grid-column: 1/-1;
+  margin: 0;
+  padding: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+}
+#portal-overlay .p-cal-pop-rail-status.is-pending {
+  color: var(--p-accent-light);
+}
+#portal-overlay .p-cal-pop-rail-status.is-overdue {
+  color: var(--p-danger-hover);
+}
+#portal-overlay .p-cal-pop-rail-status.is-submitted {
+  color: var(--p-text-muted);
+}
+#portal-overlay .p-cal-pop-rail-pending {
+  grid-column: 1/-1;
+  margin: 0;
+  padding: 0;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  color: var(--p-accent-light);
+}
+#portal-overlay .p-cal-pop-rail-kv {
+  display: contents;
+  line-height: 1.45;
+}
+#portal-overlay .p-cal-pop-rail-due {
+  display: contents;
+}
+#portal-overlay .p-cal-pop-rail-k {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--p-text-dimmer);
+  white-space: nowrap;
+  line-height: 1.45;
+}
+#portal-overlay .p-cal-pop-rail-v {
+  font-size: 0.78rem;
+  min-width: 0;
+  color: var(--p-text-muted);
+  white-space: nowrap;
+  line-height: 1.45;
+}
+#portal-overlay .p-cal-custom-preview .p-cal-custom-preview-link-list {
+  white-space: normal;
+}
+#portal-overlay .p-cal-pop-rail-v--due {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.28rem;
+}
+#portal-overlay .p-cal-pop-due-primary {
+  font-weight: 600;
+  color: var(--p-text);
+}
+#portal-overlay .p-cal-pop-remain {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--p-accent-light);
+  letter-spacing: 0;
+  line-height: 1.35;
+  padding: 0.12rem 0.45rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--p-accent) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-accent-border) 55%, transparent);
+}
+#portal-overlay .p-cal-pop-rail-v--due > .p-cal-pop-remain {
+  margin: 0;
+}
+#portal-overlay .p-cal-pop-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: var(--p-text-muted);
+  margin: 0;
+  border-top: 1px solid color-mix(in srgb, var(--p-border-hover) 55%, var(--p-text-dim));
+  padding-top: 0.45rem;
+  margin-top: 0.35rem;
+}
+
+/* 講義セル右クリックメニュー（カレンダー専用・utilities から集約） */
+#portal-overlay .p-cal-ctx-menu {
+  position: fixed;
+  z-index: 2147483646;
+  min-width: 12rem;
+  padding: 0.35rem 0;
+  border-radius: 12px;
+  border: 1px solid var(--p-border);
+  background: var(--p-bg2);
+  box-shadow: 0 16px 48px var(--p-shadow-strong);
+  backdrop-filter: blur(10px);
+}
+#portal-overlay .p-cal-ctx-menu[hidden] {
+  display: none;
+}
+#portal-overlay .p-cal-ctx-item {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 1rem;
+  border: none;
+  background: transparent;
+  color: var(--p-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s;
+}
+#portal-overlay .p-cal-ctx-item:hover:not(:disabled) {
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-cal-ctx-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

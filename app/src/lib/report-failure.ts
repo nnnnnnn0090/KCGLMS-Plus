@@ -1,16 +1,17 @@
 /**
- * 失敗しても画面は動き続ける処理（通信・保存など）の失敗を、ブラウザの開発者ツールに残します。
+ * 失敗しても画面は動き続ける処理（通信・保存など）の失敗を、ブラウザの開発者ツールに残す。
  *
  * - どこにも送信しない。コンソールに出すだけ
  * - エラーの名前とメッセージだけを出す。スタックや応答の本文は出さない
  * - 開発ビルドでは console.warn、配布ビルドでは console.debug（開発者ツールの「詳細」表示でだけ見える）
  */
 
-export type FailureArea = 'community' | 'sync' | 'notice' | 'survey';
+type FailureArea = 'community' | 'sync' | 'notice' | 'survey';
 
 /** メッセージが長すぎるときに切る文字数 */
 const MAX_DETAIL_LENGTH = 200;
 
+/** エラーを 1 行の短い説明にする（名前とメッセージだけ。長いものは切る） */
 export function describeFailure(error: unknown): string {
   const text =
     error instanceof Error

@@ -1,10 +1,11 @@
 /**
- * Home2 Web メールのホストページ用 CSS（レイアウト別）。オーバーレイ表示時に runtime CSS carrier へ渡す。
+ * Home2 の Web メールで、元のページへ足す CSS（画面の種類ごと）。
+ * オーバーレイと重なる部分を隠したり、残す部分の見た目を整えたりする。
  */
 
 import type { Home2MailLayout } from '../../domain/home2/router';
 
-export const HOME2_MAIL_LOGIN_HOST_TWEAK_CSS = `
+const HOME2_MAIL_LOGIN_HOST_TWEAK_CSS = `
 .page > div:first-of-type {
   position: absolute;
   width: 1px;
@@ -59,7 +60,7 @@ export const HOME2_MAIL_LOGIN_HOST_TWEAK_CSS = `
 }
 `;
 
-export const HOME2_MAIL_MAILHEAD_HOST_TWEAK_CSS = `
+const HOME2_MAIL_MAILHEAD_HOST_TWEAK_CSS = `
 .page > div:first-of-type {
   position: absolute;
   width: 1px;
@@ -109,7 +110,7 @@ export const HOME2_MAIL_MAILHEAD_HOST_TWEAK_CSS = `
 }
 `;
 
-export const HOME2_MAIL_SENDMAIL_HOST_TWEAK_CSS = `
+const HOME2_MAIL_SENDMAIL_HOST_TWEAK_CSS = `
 .page > div:first-of-type {
   position: absolute;
   width: 1px;
@@ -172,7 +173,7 @@ export const HOME2_MAIL_SENDMAIL_HOST_TWEAK_CSS = `
 }
 `;
 
-export const HOME2_MAIL_READMAIL_HOST_TWEAK_CSS = `
+const HOME2_MAIL_READMAIL_HOST_TWEAK_CSS = `
 .page > div:first-of-type {
   position: absolute;
   width: 1px;
@@ -225,17 +226,14 @@ export const HOME2_MAIL_READMAIL_HOST_TWEAK_CSS = `
 }
 `;
 
+const HOST_TWEAK_CSS_BY_LAYOUT: Readonly<Partial<Record<Home2MailLayout, string>>> = {
+  full: HOME2_MAIL_LOGIN_HOST_TWEAK_CSS,
+  mailHead: HOME2_MAIL_MAILHEAD_HOST_TWEAK_CSS,
+  readMail: HOME2_MAIL_READMAIL_HOST_TWEAK_CSS,
+  sendMail: HOME2_MAIL_SENDMAIL_HOST_TWEAK_CSS,
+};
+
+/** 画面の種類に合わせて元のページへ足す CSS。足すものがない画面では null */
 export function hostTweakCssForHome2MailLayout(layout: Home2MailLayout): string | null {
-  switch (layout) {
-    case 'full':
-      return HOME2_MAIL_LOGIN_HOST_TWEAK_CSS;
-    case 'mailHead':
-      return HOME2_MAIL_MAILHEAD_HOST_TWEAK_CSS;
-    case 'readMail':
-      return HOME2_MAIL_READMAIL_HOST_TWEAK_CSS;
-    case 'sendMail':
-      return HOME2_MAIL_SENDMAIL_HOST_TWEAK_CSS;
-    default:
-      return null;
-  }
+  return HOST_TWEAK_CSS_BY_LAYOUT[layout] ?? null;
 }

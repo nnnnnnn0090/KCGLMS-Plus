@@ -4,7 +4,8 @@
  */
 
 import { esc } from '../../lib/dom';
-import type { AppLanguage, I18nMessages } from '../../domain/i18n/messages';
+import type { AppLanguage } from '../../domain/i18n/languages';
+import type { I18nMessages } from '../../domain/i18n/messages';
 import { formatRemainingUntilDue } from './assignment';
 
 /** 予定要素の data 属性から読み取った値 */
@@ -23,6 +24,7 @@ export interface CalendarTooltipData {
   isCustomEvent: boolean;
 }
 
+/** 予定要素の data 属性を読む */
 export function readCalendarTooltipData(anchor: HTMLElement): CalendarTooltipData {
   const d = anchor.dataset;
   return {

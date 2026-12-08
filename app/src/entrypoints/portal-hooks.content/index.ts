@@ -1,13 +1,14 @@
 /**
- * 学ポータル上で `document_start`・MAIN ワールドとして読み込まれます。
- * ページ本体と同じ `fetch` / XHR をラップし、対象 API の JSON をオーバーレイ側へ `postMessage` するとともに、`pageFetch` ブリッジで認証付き再取得を行います。
+ * 学生ポータルで `document_start` に MAIN ワールドとして読み込む。
+ * ページの `fetch` と XHR をのぞいて、オーバーレイに要る API の結果を `postMessage` で渡す。
+ * あわせて、オーバーレイから頼まれた API の再取得とログアウトを、ページ側で代わりに行う。
  */
 
 import { PORTAL_CONTENT_SCRIPT_MATCHES } from '../../contract/origins';
 import {
   isExtensionBlocked,
   startExtensionOperationalWatch,
-} from '../../services/extension-runtime';
+} from '../../services/extension/runtime';
 import { installFetchHook } from './portal-fetch-hook';
 import { installLogoffBridge } from './portal-logoff-bridge';
 import { installFetchBridge } from './portal-page-fetch-bridge';

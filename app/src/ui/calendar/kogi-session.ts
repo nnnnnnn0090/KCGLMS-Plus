@@ -1,13 +1,13 @@
 /**
- * 授業カレンダーの「第 n 回」を数える純関数群です。
+ * 授業カレンダーの「第 n 回」を数える。
  *
- * 学年度（4/1〜翌 3/31）分の KogiCalendar を集め、同じ講義（講義コード、無ければ授業名）が
- * その日までに何日目の授業かを数えます。同じ日に連続するコマ（例: 3・4 限）は 1 回として数えます。
+ * 学年度（4/1〜翌 3/31）の授業カレンダーを集め、同じ授業（講義コード、なければ授業名）が
+ * その日までに何日目かを数える。同じ日に続くコマ（例: 3・4 限）は 1 回と数える。
  */
 
-import { addDaysIso, calEventDayIso, parseIsoLocal } from '../../lib/date';
+import { addDaysIso, calEventDayIso, parseIsoLocal } from '../../domain/calendar/dates';
 import { kogiLectureCode, parseLeadingPeriodTitle } from './kogi';
-import type { CalEvent } from './types';
+import type { CalEvent } from '../../domain/calendar/types';
 
 /** 学年度の開始年（1〜3 月は前年度扱い） */
 export function academicYearOf(iso: string): number {
@@ -29,7 +29,7 @@ export function academicYearFromRange(start: string, end: string): number | null
 }
 
 /** 講義を識別するキー。講義コードを優先し、無ければ時限番号を除いた授業名を使う */
-export function kogiCourseKey(ev: Pick<CalEvent, 'tooltip' | 'title'>): string {
+function kogiCourseKey(ev: Pick<CalEvent, 'tooltip' | 'title'>): string {
   // 「コード：」ラベル付きのときだけ講義コードを使う（3 行目フォールバックは別の情報を拾い得るため使わない）
   const code = kogiLectureCode(String(ev.tooltip ?? ''), '');
   if (code) return `c:${code}`;

@@ -12,3 +12,19 @@ describe('isPageMessage King LMS progress', () => {
     expect(isPageMessage({ ...base, source: 'x', step: 'calendar' })).toBe(false);
   });
 });
+
+describe('isPageMessage King LMS messages', () => {
+  const source = KING_LMS_HOOK.source;
+
+  it('needs an item list', () => {
+    expect(isPageMessage({ type: KING_LMS_HOOK.messagesPostType, source, items: [] })).toBe(true);
+    expect(isPageMessage({ type: KING_LMS_HOOK.messagesPostType, source })).toBe(false);
+  });
+
+  it('accepts only the courses / messages steps', () => {
+    const base = { type: KING_LMS_HOOK.messagesProgressType, source };
+    expect(isPageMessage({ ...base, step: 'courses' })).toBe(true);
+    expect(isPageMessage({ ...base, step: 'messages', done: 1, total: 3 })).toBe(true);
+    expect(isPageMessage({ ...base, step: 'calendar' })).toBe(false);
+  });
+});

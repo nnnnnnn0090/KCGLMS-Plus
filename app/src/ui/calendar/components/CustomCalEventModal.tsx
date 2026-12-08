@@ -4,14 +4,15 @@
 
 import { useEffect, useId, useRef, useState, type AnimationEvent, type FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import type { CustomCalEvent, CustomCalWeekday } from '../../../domain/custom-cal-events';
-import type { CustomCalEventInput } from '../../../context/custom-cal-events';
+import type { CustomCalEvent, CustomCalWeekday } from '../../../domain/calendar/custom-events';
+import type { CustomCalEventInput } from '../../context/custom-cal-events';
 import { PORTAL_DOM } from '../../../contract/dom';
-import { parseIsoLocal, toIsoLocal, type CalendarWeekStart } from '../../../lib/date';
-import { useI18n } from '../../../i18n';
+import { parseIsoLocal, toIsoLocal, type CalendarWeekStart } from '../../../domain/calendar/dates';
+import { useI18n } from '../../i18n';
 import { useAnimatedClose, useDialogFocusTrap } from '../use-dialog-behavior';
 import { CustomCalEventUrlFields, useCustomCalEventUrls } from './CustomCalEventUrlFields';
 
+/** 編集画面を開く対象（新しく作るか、既存の予定を編集するか） */
 export type CustomCalEditorTarget =
   | { mode: 'new'; presetIso?: string; presetWeekday?: CustomCalWeekday }
   | { mode: 'edit'; event: CustomCalEvent };
@@ -79,6 +80,7 @@ function initialFormValues(target: CustomCalEditorTarget) {
   };
 }
 
+/** 追加予定を作る・編集するダイアログ */
 export function CustomCalEventModal({
   target,
   weekStart,

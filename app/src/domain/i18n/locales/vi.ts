@@ -1,6 +1,9 @@
+/** ベトナム語の画面の文言。項目は日本語（`ja.ts`）と同じで、型で揃っているかを確かめる。 */
+
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+/** ベトナム語の文言 */
 export const viMessages: typeof jaMessages = {
   common: {
     loading: 'Đang tải…',
@@ -155,6 +158,11 @@ export const viMessages: typeof jaMessages = {
     showHomeCornerCharacter: 'Hiển thị nhân vật ở góc dưới bên phải trang chủ',
     hideProfileName: 'Ẩn tên của tôi trên thanh tiêu đề',
     hideAssignmentCalendar: 'Ẩn lịch bài tập',
+    hideKingLmsMessages: 'Ẩn tin nhắn King LMS',
+    autoSyncKingLmsAssignments: 'Tự động cập nhật bài tập khi mở cổng thông tin',
+    autoSyncKingLmsMessages: 'Tự động cập nhật tin nhắn khi mở cổng thông tin',
+    autoSyncKingLmsHint:
+      'Mở King LMS trong một tab nền để lấy dữ liệu, rồi tự đóng tab khi xong. Chỉ chạy khi lần cập nhật trước đã cách đây ít nhất 15 phút.',
     calendarWeekStart: 'Tuần lịch bắt đầu từ',
     weekStartMonday: 'Thứ Hai đến Chủ Nhật',
     weekStartSunday: 'Chủ Nhật đến Thứ Bảy',
@@ -284,6 +292,8 @@ export const viMessages: typeof jaMessages = {
   },
   developerNotice: {
     fallbackTitle: 'Thông báo từ nhà phát triển',
+    collapse: 'Thu gọn',
+    expand: 'Mở rộng',
   },
   developerSurvey: {
     submit: 'Gửi câu trả lời',
@@ -466,6 +476,8 @@ export const viMessages: typeof jaMessages = {
     code: 'Mã',
     assignmentRefresh: 'Cập nhật',
     assignmentPreparing: 'Đang chuẩn bị…',
+    assignmentAutoUpdating: 'Đang tự động cập nhật…',
+    assignmentAutoUpdatingAria: 'Đang tự động lấy bài tập từ King LMS',
     assignmentRefreshBusyAria: 'Đang chuẩn bị mở King LMS để nhập dữ liệu bài tập',
     assignmentRefreshAria: 'Nhập dữ liệu bài tập mới nhất từ King LMS (mở trang khác)',
     assignmentRefreshLead: 'Tiện ích sẽ mở King LMS để lấy dữ liệu bài tập mới nhất.',
@@ -707,6 +719,32 @@ export const viMessages: typeof jaMessages = {
       },
     },
   },
+  kingLmsMessages: {
+    title: 'Tin nhắn King LMS',
+    refresh: 'Cập nhật',
+    preparing: 'Đang chuẩn bị…',
+    autoUpdating: 'Đang tự động cập nhật…',
+    autoUpdatingAria: 'Đang tự động lấy tin nhắn từ King LMS',
+    refreshAria: 'Nhập tin nhắn từ King LMS (mở trang khác)',
+    refreshBusyAria: 'Đang chuẩn bị mở King LMS để nhập tin nhắn',
+    refreshLead: 'Đang chuyển đến King LMS để lấy tin nhắn mới nhất.',
+    refreshHint: 'Vui lòng chờ. Trang sẽ chuyển trong giây lát (có thể mất vài giây).',
+    noData: 'Chưa có tin nhắn nào được lưu. Nhấn "Cập nhật" để nhập từ King LMS.',
+    empty: 'Không có tin nhắn.',
+    cacheNote: (capturedAgo: string | null) =>
+      `Đây là dữ liệu đã lưu, lấy từ King LMS${capturedAgo != null ? ` ${capturedAgo}` : ''}. Có thể chưa phải là mới nhất.`,
+    unreadCount: (count: number) => `${count} chưa đọc`,
+    unread: 'Chưa đọc',
+    unknownSender: 'Không rõ người gửi',
+    noText: '(Không có nội dung)',
+    open: 'Mở trong King LMS',
+    showMore: 'Xem thêm',
+    openAll: (count: number) => `Xem tất cả trên King LMS (${count})`,
+    listAria: 'Tin nhắn King LMS',
+    recent: 'Gần đây',
+    noUnread: 'Không có tin nhắn chưa đọc',
+    updated: (ago: string) => `Cập nhật ${ago}`,
+  },
   sync: {
     courseGuideToast: 'Thiết lập ban đầu hoàn tất. Để mở King LMS, nhấp lại lớp học đó.',
     courseTimeout: 'Lấy danh sách khóa học quá thời gian',
@@ -722,6 +760,14 @@ export const viMessages: typeof jaMessages = {
     assignmentStepCalendar: 'Đang lấy hạn nộp…',
     assignmentStepStatus: (done: number, total: number) =>
       `Đang kiểm tra trạng thái nộp… (${done}/${total})`,
+    messagesDone: 'Đã lấy tin nhắn',
+    messagesTimeout: 'Lấy tin nhắn quá thời gian',
+    messagesError: 'Không đọc được tin nhắn (King LMS có thể đã thay đổi)',
+    messagesFetching: 'Đang lấy tin nhắn…',
+    messagesStepCourses: 'Đang kiểm tra danh sách khóa học…',
+    messagesStepThreads: (done: number, total: number) =>
+      `Đang đọc tin nhắn của khóa học… (${done}/${total})`,
+    loginAfterMessages: 'Sau khi đăng nhập, tin nhắn sẽ được lấy và bạn quay lại cổng thông tin.',
     loginPlease: 'Vui lòng đăng nhập',
     loginAfterAssignment: 'Sau khi đăng nhập, bài tập sẽ được lấy và bạn quay lại cổng thông tin.',
     loginAfterCourses:

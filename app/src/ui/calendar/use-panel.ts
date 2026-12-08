@@ -1,27 +1,36 @@
 /**
- * 公式カレンダーパネル（授業・補修・キャンパス）の表示とデータ取得を束ねるフックです。
- * `postMessage` の受信、バルク取得、グリッド HTML の更新、スワイプ演出までをまとめます。
+ * 学生ポータルのカレンダー（授業・補講・キャンパス）の表示と取得をまとめるフック。
+ * `postMessage` の受け取り、1 年分の取得、表の HTML の更新、週送りのスライドまでを受け持つ。
  *
- * クロージャに古い props が閉じないよう `propsRef` を用い、
- * フェッチ状態など再レンダーを抑えたい値は `calRef` に集約します。
+ * 古い props を閉じ込めないよう `propsRef` を使い、取得の状態のように描き直しを起こしたくない
+ * 値は `calRef` にまとめる。
  *
- * ── calRef（ミュータブル）の役割と照合キー ─────────────────────────────
- * - `pendingKey` … `fetchRange` が投げた週／月の `pageFetch` とだけ照合する（`rangeKey(start,end)`）。
- * - `bulkPendingKey` … `queueBulkYearFetch` / `queueBulkExtend` の年レンジ専用。週の再取得とキーを分離し、
- *   設定の「週始まり」整列などで `fetchRange` が走ってもバルク完了判定が壊れないようにする。
- * - `loading` … 上記「直接フェッチ」が未完了。`navigate` は loading / bulkFetching / swipe 中はブロック。
- *   `fetchRange` は `bulkFetching` 中は開始しない（重なると loading が取り残されツールバーがロックしたままになる）。
- * - `bulkFetching` … 年バルクまたは延長フェッチ進行中。完了は `calendar-panel-process-inbound` の [1]。
- * - `clientDataMode` + `bulkItems` + `bulkParsed` … バルク済み。週送りは `navigateClientSide` + `applyCalSwipe`。
- * - `pendingExtend` … 境界で `queueBulkExtend` したあと、バルク応答で週／月 state を確定させるための保留。
- * - `lastItems` / `lastParsed` … 直近の描画入力（コース一覧更新時の再描画など）。
- * - `sessionItemsByYear` / `sessionIndex` … 授業カレンダーの「第 n 回」用に、学年度（4/1〜翌 4/1）単位で
- *   別途取得したデータとその集計。応答は区間の形で見分け、上の照合キーの流れには乗せない。
+ * ── calRef（書き換えのできる状態）の中身と、応答を見分けるキー ──
+ * - `pendingKey` … `fetchRange` が頼んだ週・月の `pageFetch` とだけ照らし合わせる
+ *   （`rangeKey(start, end)`）。
+ * - `bulkPendingKey` … `queueBulkYearFetch` / `queueBulkExtend` による
+ *   1 年分の取得だけに使う。週の取得とはキーを分け、「週の始まり」を変えて `fetchRange` が走っても、
+ *   1 年分の取得の終わりを見誤らないようにする。
+ * - `loading` … 週・月の取得が終わっていない。`loading` / `bulkFetching` / スライド中は
+ *   `navigate` を受け付けない。`bulkFetching` 中は `fetchRange` を始めない
+ *   （重なると `loading` が残り、ツールバーが押せないままになる）。
+ * - `bulkFetching` … 1 年分の取得かその延長の途中。終わりは
+ *   `calendar-panel-process-inbound` の [1]。
+ * - `clientDataMode` + `bulkItems` + `bulkParsed` … 1 年分を取得済み。週送りは
+ *   `navigateClientSide` と `applyCalSwipe` で手元のデータから描く。
+ * - `pendingExtend` … 範囲の端で `queueBulkExtend` したあと、応答が届いたら週・月を
+ *   確定させるための控え。
+ * - `lastItems` / `lastParsed` … 最後に描いたときの入力（コース一覧が変わったときの描き直しなど）。
+ * - `sessionItemsByYear` / `sessionIndex` … 授業カレンダーの「第 n 回」のために、
+ *   学年度（4/1〜翌 3/31）ごとに別に取得したデータとその集計。応答は範囲の形で見分け、
+ *   上のキーの流れには乗せない。
  *
- * ざっくりした遷移（正常系）:
- *   初回メッセージ → inbound [3] で描画 → `queueBulkYearFetch` → `bulkPendingKey` でバルク
- *   → inbound [1] で `clientDataMode` → 以降の週移動は `navigateClientSide`（スワイプ）。
- *   境界超えは `queueBulkExtend` → 応答 [1] で `pendingExtend` を state に反映。
+ * ふつうの流れ:
+ * 1. 最初の応答 → inbound の [3] で描く → `queueBulkYearFetch` で
+ *    1 年分を頼む（`bulkPendingKey`）
+ * 2. inbound の [1] で `clientDataMode` に移る → 以後の週送りは
+ *    `navigateClientSide`（スライド）
+ * 3. 範囲の端を越えるときは `queueBulkExtend` → 応答の [1] で `pendingExtend` を反映する
  */
 
 import { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
@@ -34,11 +43,13 @@ import {
   weekRangeContaining,
   calParamsAfterWeekStartChange,
   type CalendarWeekStart,
-} from '../../lib/date';
-import { pageFetch, parseCalendarRequest } from '../../lib/api';
-import { useSettings } from '../../context/settings';
+} from '../../domain/calendar/dates';
+import { pageFetch } from '../../services/portal/page-fetch';
+import { parseCalendarRequest } from '../../services/portal/api';
+import { useSettings } from '../context/settings';
 import { buildCalendarGridHtml } from './grid';
-import { usePortalMessage, type PortalCapturedMessage } from '../../hooks/usePortalMessage';
+import type { PortalCapturedMessage } from '../../domain/portal/types';
+import { usePortalMessage } from '../hooks/usePortalMessage';
 import { formatWeekTitle, formatMonthTitle } from './view-params';
 import { clearCalBodyLoadingAttrs, setCalBodyHtmlSmooth } from './anim';
 import { runCalendarPanelInboundMessage } from './calendar-panel-process-inbound';
@@ -51,11 +62,13 @@ import {
   type CalendarViewMode,
   type CalendarViewPosition,
 } from './panel-state';
-import type { CalParams, CalEvent, ViewMeta } from './types';
-import { useI18n } from '../../i18n';
+import type { CalParams, CalEvent } from '../../domain/calendar/types';
+import type { ViewMeta } from './types';
+import { useI18n } from '../i18n';
 
 // ─── 設定インターフェース ──────────────────────────────────────────────────
 
+/** カレンダー 1 つの設定（どの API から取り、どう表示するか） */
 export interface CalendarPanelConfig {
   /** カレンダー API URL ビルダー */
   calUrl: (p: CalParams) => string;
@@ -88,6 +101,7 @@ export interface CalendarPanelConfig {
 
 // ─── フック ───────────────────────────────────────────────────────────────
 
+/** カレンダー 1 つの取得・表示・移動をまとめて受け持つフック */
 export function useCalendarPanel({
   calUrl,
   calKind,

@@ -1,10 +1,16 @@
 /**
- * 週表示・月表示のパラメータを、API レスポンスから確定する純関数群です。
+ * API の応答から、週表示・月表示の範囲と見出しを決める。
  */
 
-import { addDaysIso, parseIsoLocal, isoToMonthRef, type MonthRef } from '../../lib/date';
-import type { CalParams } from './types';
-import { messagesForLanguage, type AppLanguage } from '../../domain/i18n/messages';
+import {
+  addDaysIso,
+  parseIsoLocal,
+  isoToMonthRef,
+  type MonthRef,
+} from '../../domain/calendar/dates';
+import type { CalParams } from '../../domain/calendar/types';
+import { messagesForLanguage } from '../../domain/i18n/messages';
+import { type AppLanguage } from '../../domain/i18n/languages';
 
 // ─── ラベル生成 ───────────────────────────────────────────────────────────
 
@@ -14,11 +20,13 @@ function isoToLabel(iso: string): string {
   return `${m[1]}/${+m[2]}/${+m[3]}`;
 }
 
+/** 週表示の見出し（期間） */
 export function formatWeekTitle(start: string, end: string, language: AppLanguage = 'ja'): string {
   const t = messagesForLanguage(language).calendar;
   return t.weekRange(isoToLabel(start), isoToLabel(addDaysIso(end, -1)));
 }
 
+/** 月表示の見出し（年月） */
 export function formatMonthTitle(ref: MonthRef, language: AppLanguage = 'ja'): string {
   return messagesForLanguage(language).calendar.monthTitle(ref.y, ref.m + 1);
 }

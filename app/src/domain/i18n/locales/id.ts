@@ -1,6 +1,9 @@
+/** インドネシア語の画面の文言。項目は日本語（`ja.ts`）と同じで、型で揃っているかを確かめる。 */
+
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+/** インドネシア語の文言 */
 export const idMessages: typeof jaMessages = {
   common: {
     loading: 'Memuat…',
@@ -153,6 +156,11 @@ export const idMessages: typeof jaMessages = {
     showHomeCornerCharacter: 'Tampilkan karakter di kanan bawah Beranda',
     hideProfileName: 'Sembunyikan nama saya di header',
     hideAssignmentCalendar: 'Sembunyikan kalender tugas',
+    hideKingLmsMessages: 'Sembunyikan pesan King LMS',
+    autoSyncKingLmsAssignments: 'Perbarui tugas otomatis saat portal dibuka',
+    autoSyncKingLmsMessages: 'Perbarui pesan otomatis saat portal dibuka',
+    autoSyncKingLmsHint:
+      'Membuka King LMS di tab latar belakang untuk mengambil data, lalu menutup tab setelah selesai. Hanya berjalan jika pembaruan terakhir sudah minimal 15 menit yang lalu.',
     calendarWeekStart: 'Minggu kalender dimulai pada',
     weekStartMonday: 'Senin hingga Minggu',
     weekStartSunday: 'Minggu hingga Sabtu',
@@ -283,6 +291,8 @@ export const idMessages: typeof jaMessages = {
   },
   developerNotice: {
     fallbackTitle: 'Pemberitahuan pengembang',
+    collapse: 'Ciutkan',
+    expand: 'Bentangkan',
   },
   developerSurvey: {
     submit: 'Kirim jawaban',
@@ -466,6 +476,8 @@ export const idMessages: typeof jaMessages = {
     code: 'Kode',
     assignmentRefresh: 'Perbarui',
     assignmentPreparing: 'Menyiapkan…',
+    assignmentAutoUpdating: 'Memperbarui otomatis…',
+    assignmentAutoUpdatingAria: 'Mengambil tugas dari King LMS secara otomatis',
     assignmentRefreshBusyAria: 'Menyiapkan membuka King LMS untuk mengimpor data tugas',
     assignmentRefreshAria: 'Impor data tugas terbaru dari King LMS (membuka halaman lain)',
     assignmentRefreshLead: 'Ekstensi akan membuka King LMS untuk mengambil data tugas terbaru.',
@@ -706,6 +718,32 @@ export const idMessages: typeof jaMessages = {
       },
     },
   },
+  kingLmsMessages: {
+    title: 'Pesan King LMS',
+    refresh: 'Perbarui',
+    preparing: 'Menyiapkan…',
+    autoUpdating: 'Memperbarui otomatis…',
+    autoUpdatingAria: 'Mengambil pesan dari King LMS secara otomatis',
+    refreshAria: 'Ambil pesan dari King LMS (membuka halaman lain)',
+    refreshBusyAria: 'Menyiapkan membuka King LMS untuk mengambil pesan',
+    refreshLead: 'Membuka King LMS untuk mengambil pesan terbaru.',
+    refreshHint: 'Mohon tunggu. Halaman akan segera berganti (mungkin perlu beberapa detik).',
+    noData: 'Belum ada pesan yang disimpan. Tekan "Perbarui" untuk mengambilnya dari King LMS.',
+    empty: 'Tidak ada pesan.',
+    cacheNote: (capturedAgo: string | null) =>
+      `Ini adalah data tersimpan yang diambil dari King LMS${capturedAgo != null ? ` ${capturedAgo}` : ''}. Mungkin belum yang terbaru.`,
+    unreadCount: (count: number) => `${count} belum dibaca`,
+    unread: 'Belum dibaca',
+    unknownSender: 'Pengirim tidak diketahui',
+    noText: '(Tidak ada isi)',
+    open: 'Buka di King LMS',
+    showMore: 'Tampilkan lebih banyak',
+    openAll: (count: number) => `Lihat semua (${count}) di King LMS`,
+    listAria: 'Pesan King LMS',
+    recent: 'Terbaru',
+    noUnread: 'Tidak ada pesan yang belum dibaca',
+    updated: (ago: string) => `Diperbarui ${ago}`,
+  },
   sync: {
     courseGuideToast: 'Penyiapan awal selesai. Untuk membuka King LMS, klik kelas tersebut lagi.',
     courseTimeout: 'Pengambilan daftar kursus melebihi waktu',
@@ -721,6 +759,14 @@ export const idMessages: typeof jaMessages = {
     assignmentStepCalendar: 'Mengambil tenggat waktu…',
     assignmentStepStatus: (done: number, total: number) =>
       `Memeriksa status pengumpulan… (${done}/${total})`,
+    messagesDone: 'Pesan diambil',
+    messagesTimeout: 'Pengambilan pesan melebihi waktu',
+    messagesError: 'Tidak dapat membaca pesan (King LMS mungkin telah berubah)',
+    messagesFetching: 'Mengambil pesan…',
+    messagesStepCourses: 'Memeriksa daftar kursus…',
+    messagesStepThreads: (done: number, total: number) =>
+      `Membaca pesan kursus… (${done}/${total})`,
+    loginAfterMessages: 'Setelah masuk, pesan akan diambil dan Anda kembali ke portal.',
     loginPlease: 'Silakan masuk',
     loginAfterAssignment: 'Setelah masuk, tugas akan diambil dan Anda kembali ke portal.',
     loginAfterCourses: 'Setelah masuk, daftar kursus akan disimpan dan Anda kembali ke portal.',

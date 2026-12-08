@@ -1,6 +1,6 @@
 /**
- * カレンダーグリッドの HTML 文字列を組み立てる純関数群です。
- * DOM には触れず、`buildCalendarGridHtml` の戻り値を `innerHTML` へ代入する想定です。
+ * カレンダーの表の HTML を組み立てる。DOM には触らず、`buildCalendarGridHtml` の結果を
+ * 呼び出し側が `innerHTML` に入れる。
  */
 
 import {
@@ -9,7 +9,7 @@ import {
   toIsoLocal,
   calEventDayIso,
   type CalendarWeekStart,
-} from '../../lib/date';
+} from '../../domain/calendar/dates';
 import { esc, escAttr, plainFromHtml } from '../../lib/dom';
 import {
   parseKogiMeta,
@@ -20,19 +20,17 @@ import {
   syllabusUrl,
 } from './kogi';
 import { lookupKogiSession } from './kogi-session';
-import type { CalEvent, ViewMeta } from './types';
+import type { CalEvent } from '../../domain/calendar/types';
+import type { ViewMeta } from './types';
 import { assignmentStatusLabel, resolveAssignmentDisplayStatus } from './assignment';
-import {
-  messagesForLanguage,
-  normalizeLanguage,
-  type AppLanguage,
-} from '../../domain/i18n/messages';
-import { buildKingLmsSamlLoginUrl } from '../../shared/king-lms-url';
+import { messagesForLanguage, normalizeLanguage } from '../../domain/i18n/messages';
+import { type AppLanguage } from '../../domain/i18n/languages';
+import { buildKingLmsSamlLoginUrl } from '../../domain/king-lms/navigation-urls';
 import {
   customCalEventsForIsoDate,
   formatCustomCalEventTimeLabel,
   type CustomCalEvent,
-} from '../../domain/custom-cal-events';
+} from '../../domain/calendar/custom-events';
 
 /** 列順は `enumerateRange` と一致するよう weekStart に応じて並べる */
 function weekdayLabels(weekStart: CalendarWeekStart, language: AppLanguage): string[] {

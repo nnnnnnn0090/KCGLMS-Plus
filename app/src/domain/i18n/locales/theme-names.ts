@@ -1,3 +1,5 @@
+/** テーマの表示名の翻訳。日本語の名前はテーマの定義（`domain/themes`）にあり、ここには日本語以外を置く。 */
+
 const themeNamesEn: Record<string, string> = {
   dark: 'Dark',
   light: 'Light',
@@ -534,6 +536,7 @@ const themeNamesTh: Record<string, string> = {
   graphiteLight: 'กราไฟต์',
 };
 
+/** 言語ごとの、テーマのキー → 表示名 */
 export const themeNames = {
   en: themeNamesEn,
   zh: themeNamesZh,

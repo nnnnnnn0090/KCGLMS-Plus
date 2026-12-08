@@ -2,6 +2,7 @@
 
 import { isPortalDistributionBuild } from './distribution-build';
 
+/** 学ポータル（KCG ポータル） */
 export const PORTAL_ORIGIN = 'https://home.kcg.ac.jp' as const;
 
 /** `location.hostname` 比較用 */
@@ -21,6 +22,7 @@ export const CPLAN_CONTENT_SCRIPT_MATCHES = [
 /** Home2 Web メール（専用 content script） */
 export const HOME2_ORIGIN = 'https://home2.kcg.ac.jp' as const;
 
+/** `location.hostname` 比較用 */
 export const HOME2_HOSTNAME = new URL(HOME2_ORIGIN).hostname;
 
 /** `/Mail`・`/Mail/`・`/Mail/*` いずれにもマッチさせる */
@@ -30,14 +32,18 @@ export const HOME2_MAIL_CONTENT_SCRIPT_MATCHES = [
   `${HOME2_ORIGIN}/Mail/*`,
 ] as const;
 
+/** Web メールの受信箱の画面 */
 export const HOME2_MAIL_DEFAULT_URL = `${HOME2_ORIGIN}/Mail/Default.aspx` as const;
 
+/** Web メールのフォルダ（相対 URL の基準） */
 export const HOME2_MAIL_DIRECTORY_URL = `${HOME2_ORIGIN}/Mail/` as const;
 
 /** ヘッダー「ホーム」→ Default.aspx */
 export const HOME2_TOP_PAGE_URL = `${HOME2_ORIGIN}/Default.aspx` as const;
 
+/** King LMS（Blackboard Learn Ultra） */
 export const KING_LMS_ORIGIN = 'https://king-lms.kcg.edu' as const;
+/** `location.hostname` 比較用 */
 export const KING_LMS_HOSTNAME = new URL(KING_LMS_ORIGIN).hostname;
 
 /** 拡張紹介ページ・開発者お知らせ JSON のオリジン（host_permissions と URL 生成用） */
@@ -56,12 +62,14 @@ export function listAllowedCommunityApiOrigins(): readonly string[] {
   return [COMMUNITY_API_ORIGIN, ...COMMUNITY_E2E_API_ORIGINS];
 }
 
+/** 接続してよい「みんなの活動」API の origin か */
 export function isAllowedCommunityApiOrigin(origin: string): boolean {
   const normalized = normalizeCommunityApiOrigin(origin);
   if (!normalized) return false;
   return listAllowedCommunityApiOrigins().includes(normalized);
 }
 
+/** http(s) の URL を origin だけにそろえる。URL として読めなければ空文字 */
 export function normalizeCommunityApiOrigin(value: unknown): string {
   if (typeof value !== 'string') return '';
   try {
@@ -129,7 +137,8 @@ function vitePrivateUrl(
 }
 
 /**
- * Discord 招待 URL。`VITE_PORTAL_DISCORD_INVITE_URL` を `app/.env.local` などに書きビルドする（Git に含めない）。
+ * Discord 招待 URL。`VITE_PORTAL_DISCORD_INVITE_URL` を `app/.env.local`
+ * などに書きビルドする（Git に含めない）。
  * 未設定・空のときは設定パネルに Discord ボタンを出さない。
  */
 export const PORTAL_COMMUNITY_DISCORD_INVITE_URL = vitePrivateUrl('VITE_PORTAL_DISCORD_INVITE_URL');

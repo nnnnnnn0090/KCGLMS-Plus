@@ -51,7 +51,7 @@ export function sanitizePortalLocationUrl(url: URL): void {
   url.pathname = canonicalPortalPathname(url.pathname);
 }
 
-export function isPortalLocationUrl(url: URL): boolean {
+function isPortalLocationUrl(url: URL): boolean {
   return url.hostname === PORTAL_HOSTNAME;
 }
 

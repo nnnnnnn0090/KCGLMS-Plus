@@ -1,6 +1,6 @@
 /**
- * 拡張ストレージに保存された King LMS 課題をカレンダー表示するパネルです。
- * データが無い場合も枠と「最新の状態に更新」導線は常に表示します（`hideWhenEmpty` は行いません）。
+ * King LMS から取り込んで保存してある課題を、カレンダーで出すパネル。
+ * データがなくても、枠と「最新の状態に更新」のボタンは出す（空のときに隠すことはしない）。
  */
 
 import { useState, useLayoutEffect, useEffect, useRef, useCallback, useMemo } from 'react';
@@ -15,31 +15,32 @@ import {
   calendarRealignAnchorIso,
   type CalendarWeekStart,
   type MonthRef,
-} from '../../../lib/date';
-import { clearRuntimeElementCss, setRuntimeElementCss } from '../../../lib/runtime-element-style';
-import { useSettings } from '../../../context/settings';
+} from '../../../domain/calendar/dates';
+import {
+  clearRuntimeElementCss,
+  setRuntimeElementCss,
+} from '../../../services/appearance/element-style';
+import { useSettings } from '../../context/settings';
 import { buildCalendarGridHtml } from '../grid';
-import type { CalEvent } from '../types';
-import type { AppLanguage } from '../../../domain/i18n/messages';
+import type { CalEvent } from '../../../domain/calendar/types';
+import type { AppLanguage } from '../../../domain/i18n/languages';
 import { SK } from '../../../contract/storage-keys';
 import { KING_LMS_ASSIGNMENT_SYNC_URL } from '../../../contract/sync';
 import { canonicalPortalHref } from '../../../domain/portal/portal-location-url';
-import storage from '../../../lib/storage';
+import storage from '../../../services/storage';
 import {
   clearCalBodyLoadingAttrs,
   applyCalSwipe,
   setCalBodyHtmlSmooth,
   prefersReducedMotion,
 } from '../anim';
-import {
-  assignmentViewMeta,
-  dueItemsToCalEvents,
-  formatKingLmsCapturedAgo,
-  weekRangeContaining,
-  type DuePayload,
-} from '../assignment';
+import { assignmentViewMeta, dueItemsToCalEvents, formatKingLmsCapturedAgo } from '../assignment';
+import { weekRangeContaining } from '../../../domain/calendar/dates';
+import { type DuePayload } from '../../../domain/calendar/types';
 import { CalendarShell } from './CalendarShell';
-import { useI18n } from '../../../i18n';
+import type { I18nMessages } from '../../../domain/i18n/messages';
+import { useI18n } from '../../i18n';
+import { useKingLmsAutoSyncStep } from '../../hooks/useKingLmsAutoSync';
 
 // ─── 型 ───────────────────────────────────────────────────────────────────
 
@@ -84,31 +85,40 @@ function capturedAtOf(payload: DuePayload | null): number | null {
   return capturedAt != null && Number.isFinite(capturedAt) ? capturedAt : null;
 }
 
-type I18nT = ReturnType<typeof useI18n>['t'];
-
 function AssignmentRefreshButton({
   busy,
+  autoUpdating,
   t,
   onRefresh,
 }: {
   busy: boolean;
-  t: I18nT;
+  /** 裏のタブで自動更新中 */
+  autoUpdating: boolean;
+  t: I18nMessages;
   onRefresh: () => void;
 }) {
+  const working = busy || autoUpdating;
+  const ariaLabel = busy
+    ? t.calendar.assignmentRefreshBusyAria
+    : autoUpdating
+      ? t.calendar.assignmentAutoUpdatingAria
+      : t.calendar.assignmentRefreshAria;
   return (
     <button
       type="button"
       id="p-assignment-refresh-btn"
-      className={`p-settings-resync-btn${busy ? ' is-busy' : ''}`}
-      disabled={busy}
-      aria-busy={busy}
-      aria-label={busy ? t.calendar.assignmentRefreshBusyAria : t.calendar.assignmentRefreshAria}
+      className={`p-settings-resync-btn${working ? ' is-busy' : ''}`}
+      disabled={working}
+      aria-busy={working}
+      aria-label={ariaLabel}
       onClick={onRefresh}
     >
-      {busy ? (
+      {working ? (
         <>
           <span className="p-assignment-refresh-spinner" aria-hidden />
-          <span className="p-assignment-refresh-label">{t.calendar.assignmentPreparing}</span>
+          <span className="p-assignment-refresh-label">
+            {busy ? t.calendar.assignmentPreparing : t.calendar.assignmentAutoUpdating}
+          </span>
         </>
       ) : (
         <span className="p-assignment-refresh-label">{t.calendar.assignmentRefresh}</span>
@@ -117,7 +127,7 @@ function AssignmentRefreshButton({
   );
 }
 
-function AssignmentRefreshStatus({ t }: { t: I18nT }) {
+function AssignmentRefreshStatus({ t }: { t: I18nMessages }) {
   const [before, after = ''] = t.calendar.assignmentRefreshLead.split('King LMS');
   return (
     <div className="p-assignment-refresh-status" role="status" aria-live="polite">
@@ -136,6 +146,7 @@ function AssignmentRefreshStatus({ t }: { t: I18nT }) {
 
 // ─── コンポーネント ────────────────────────────────────────────────────────
 
+/** King LMS の課題の締切を、週・月のカレンダーで表示する */
 export function AssignmentCalendar({ payload, titles, demoTodayIso }: AssignmentCalendarProps) {
   const todayIso = demoTodayIso ?? toIsoLocal(new Date());
   const demoNowMs = demoTodayIso ? Date.parse(`${demoTodayIso}T12:00:00+09:00`) : undefined;
@@ -154,6 +165,7 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
   const [swipeAnimating, setSwipeAnimating] = useState(false);
   /** King LMS 同期ページへ遷移する直前の storage 書き込み中 */
   const [refreshNavigating, setRefreshNavigating] = useState(false);
+  const autoSyncStep = useKingLmsAutoSyncStep();
 
   const calBodyRef = useRef<HTMLDivElement>(null);
   /** 取得時刻の「◯秒前」を1秒ごとに更新 */
@@ -338,6 +350,7 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
         <span className="p-panel-head">{t.home.assignmentCalendar}</span>
         <AssignmentRefreshButton
           busy={refreshNavigating}
+          autoUpdating={autoSyncStep === 'assignments'}
           t={t}
           onRefresh={() => void handleRefresh()}
         />

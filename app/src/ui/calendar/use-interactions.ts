@@ -1,21 +1,24 @@
 /**
- * カレンダーイベントのツールチップとコンテキストメニューを担うフックです。
- * `#portal-overlay` 上のキャプチャ段階のポインタ／コンテキストメニューイベントを処理し、表示 DOM は `CalendarOverlayUiProvider` の ref 経由で更新します。
+ * カレンダーの予定のツールチップと右クリックメニューを受け持つフック。
+ * `#portal-overlay` でポインタと右クリックのイベントを先取りして受け、
+ * 出す要素は `CalendarOverlayUiProvider` の ref を通して書き換える。
  */
 
 import { useEffect, useRef, type RefObject } from 'react';
 import { afterLayout } from './anim';
 import { setHtml } from '../../lib/dom';
-import { beginKingLmsCourseListSync } from '../../lib/king-lms-course-sync';
+import { beginKingLmsCourseListSync } from '../../services/king-lms/course-sync';
 import { KING_LMS_COURSE_SYNC_URL } from '../../contract/sync';
 import { calendarTooltipHtml, readCalendarTooltipData } from './tooltip-html';
 import { syllabusUrl, findKingLmsUrl } from './kogi';
-import { readStoredCourses, useCourses, type CourseRow } from '../../context/courses';
-import { useCalendarOverlayUiRefs } from '../../context/calendarOverlayUi';
-import { usePortalDom } from '../../context/portalDom';
-import { useI18n, type AppLanguage, type I18nMessages } from '../../i18n';
-import { buildKingLmsSamlLoginUrl } from '../../shared/king-lms-url';
-import { setRuntimeElementCss } from '../../lib/runtime-element-style';
+import { readStoredCourses, useCourses, type CourseRow } from '../context/courses';
+import { useCalendarOverlayUiRefs } from '../context/calendarOverlayUi';
+import { usePortalDom } from '../context/portalDom';
+import { useI18n } from '../i18n';
+import { type AppLanguage } from '../../domain/i18n/languages';
+import { type I18nMessages } from '../../domain/i18n/messages';
+import { buildKingLmsSamlLoginUrl } from '../../domain/king-lms/navigation-urls';
+import { setRuntimeElementCss } from '../../services/appearance/element-style';
 
 function openKingLmsUrl(url: string): void {
   const loginUrl = buildKingLmsSamlLoginUrl(url);
@@ -270,7 +273,8 @@ function attachCalendarTooltipAndContextMenu(
 }
 
 /**
- * @param calendarInteractionEpoch ルートやレイアウトが変わったときに変えると、DOM アンカー再マウント後にリスナーを張り直す
+ * @param calendarInteractionEpoch ルートやレイアウトが変わったときに変えると、DOM
+ * アンカー再マウント後にリスナーを張り直す
  */
 export function useCalendarInteractions(calendarInteractionEpoch: string | number): void {
   const { language, t } = useI18n();

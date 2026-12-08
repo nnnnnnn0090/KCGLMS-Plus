@@ -1,6 +1,6 @@
 /**
- * 講義（Kogi）カレンダー向けの、ツールチップ解析やリンク解決のヘルパーです。
- * シラバス URL と King LMS コース URL の対応付けを行います。
+ * 授業カレンダーの補助。ツールチップの中身の読み取りと、授業からシラバスと
+ * King LMS のコースへのリンクを引く処理。
  */
 
 import { PORTAL_ORIGIN } from '../../contract/origins';
@@ -17,6 +17,7 @@ const PERIOD_TIMES: Record<number, string> = {
 
 // ─── ツールチップ解析 ─────────────────────────────────────────────────────
 
+/** 授業のツールチップから時限と教室を読む */
 export function parseKogiMeta(tooltip: string): { period: string; room: string } {
   const t = String(tooltip ?? '');
   const periodM = t.match(/時限[：:]\s*(\d+)/);
@@ -24,6 +25,7 @@ export function parseKogiMeta(tooltip: string): { period: string; room: string }
   return { period: periodM ? periodM[1] : '', room: roomM ? roomM[1].trim() : '' };
 }
 
+/** 時限の時間帯（例: `9:00 ~ 10:30`）。知らない時限は空文字 */
 export function kogiPeriodTimeRange(periodStr: string): string {
   const n = parseInt(String(periodStr ?? '').trim(), 10);
   return PERIOD_TIMES[n] ?? '';
@@ -37,6 +39,7 @@ export function parseLeadingPeriodTitle(title: string): { firstNum: string; rest
   return { firstNum: '', rest: s };
 }
 
+/** 授業の時限（1〜5）。ツールチップか、件名の先頭の数字から読む。読めなければ null */
 export function kogiPeriodNum(ev: { tooltip?: string; title?: string }): number | null {
   const { period } = parseKogiMeta(ev.tooltip ?? '');
   const { firstNum } = parseLeadingPeriodTitle(ev.title ?? '');
@@ -67,6 +70,7 @@ export function kogiLectureCode(tooltip: string, tipPlain: string): string {
   return '';
 }
 
+/** 授業のシラバスの URL。講義コードが読めなければ空文字 */
 export function syllabusUrl(tooltip: string, tipPlain: string): string {
   const code = kogiLectureCode(tooltip, tipPlain);
   if (!code) return '';

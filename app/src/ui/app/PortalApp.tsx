@@ -4,30 +4,29 @@
  */
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
-import { useSettings } from '../../context/settings';
-import { usePortalDom } from '../../context/portalDom';
-import { useI18n } from '../../i18n';
-import { useToast, Toast, copyToClipboard } from '../components/ui/Toast';
-import { Header } from '../components/layout/Header';
-import { PortalPageEndChrome } from '../components/layout/PortalPageEndChrome';
-import {
-  SettingsPanel,
-  type SettingsPanelHandle,
-} from '../components/layout/settings/SettingsPanel';
+import { useSettings } from '../context/settings';
+import { usePortalDom } from '../context/portalDom';
+import { useI18n } from '../i18n';
+import { Toast } from '../shared/Toast';
+import { copyToClipboard } from '../../lib/clipboard';
+import { extensionUpdateToastDurationMs, syncToastDurationMs, useToast } from '../hooks/useToast';
+import { Header } from '../layout/Header';
+import { PortalPageEndChrome } from '../layout/PortalPageEndChrome';
+import { SettingsPanel, type SettingsPanelHandle } from '../settings/SettingsPanel';
 import { EXTENSION_PROMO_PAGE_URL, PORTAL_ORIGIN } from '../../contract/origins';
 import { PAGE, SK } from '../../contract/storage-keys';
-import storage from '../../lib/storage';
-import { consumeExtensionUpdateToastMessage } from '../../services/update-notice';
-import { extensionUpdateToastDurationMs, syncToastDurationMs } from '../../services/toast';
+import storage from '../../services/storage';
+import { consumeExtensionUpdateToastMessage } from '../../services/extension/update-notice';
 import type { PortalRoute } from '../../domain/portal/router';
 import type { PortalAppRoute, PortalSurface } from './types';
-import { isHome2MailRoute } from './types';
+import { isHome2MailRoute } from '../../domain/home2/router';
 import { PortalPageOutlet } from './routes';
 import { AppProviders } from './providers';
-import { GuidedTour } from '../components/ui/GuidedTour';
+import { GuidedTour } from '../guided-tour/GuidedTour';
 
 // ─── 型 ───────────────────────────────────────────────────────────────────
 
+/** {@link PortalApp} に渡すもの */
 export interface PortalAppProps {
   surface: PortalSurface;
   route: PortalAppRoute;
@@ -39,7 +38,7 @@ export interface PortalAppProps {
 
 // ─── エントリポイント（Provider ラッパー） ─────────────────────────────────
 
-/** `portal.content` / `home2.content` のエントリからマウントされるルートコンポーネントです。 */
+/** オーバーレイの一番外側。`portal.content` と `home2.content` から描く。 */
 export function PortalApp(props: PortalAppProps) {
   return (
     <AppProviders overlayRoot={props.overlayRoot}>

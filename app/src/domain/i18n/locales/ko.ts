@@ -1,6 +1,9 @@
+/** 韓国語の画面の文言。項目は日本語（`ja.ts`）と同じで、型で揃っているかを確かめる。 */
+
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+/** 韓国語の文言 */
 export const koMessages: typeof jaMessages = {
   common: {
     loading: '로딩 중…',
@@ -153,6 +156,11 @@ export const koMessages: typeof jaMessages = {
     showHomeCornerCharacter: '홈 화면 오른쪽 아래에 캐릭터 표시',
     hideProfileName: '헤더에서 이름 숨기기',
     hideAssignmentCalendar: '과제 캘린더 숨기기',
+    hideKingLmsMessages: 'King LMS 메시지 숨기기',
+    autoSyncKingLmsAssignments: '포털을 열면 과제를 자동으로 업데이트',
+    autoSyncKingLmsMessages: '포털을 열면 메시지를 자동으로 업데이트',
+    autoSyncKingLmsHint:
+      '백그라운드 탭에서 King LMS를 열어 데이터를 가져오고, 끝나면 탭을 자동으로 닫습니다. 마지막 업데이트 후 15분 이상 지났을 때만 실행됩니다.',
     calendarWeekStart: '캘린더 주 시작일',
     weekStartMonday: '월요일~일요일',
     weekStartSunday: '일요일~토요일',
@@ -282,6 +290,8 @@ export const koMessages: typeof jaMessages = {
   },
   developerNotice: {
     fallbackTitle: '개발자 공지',
+    collapse: '접기',
+    expand: '펼치기',
   },
   developerSurvey: {
     submit: '응답 보내기',
@@ -464,6 +474,8 @@ export const koMessages: typeof jaMessages = {
     code: '코드',
     assignmentRefresh: '업데이트',
     assignmentPreparing: '준비 중…',
+    assignmentAutoUpdating: '자동 업데이트 중…',
+    assignmentAutoUpdatingAria: 'King LMS에서 과제를 자동으로 가져오는 중',
     assignmentRefreshBusyAria: 'King LMS를 열어 과제 데이터를 가져올 준비 중',
     assignmentRefreshAria: 'King LMS에서 최신 과제 데이터 가져오기 (다른 페이지 열림)',
     assignmentRefreshLead: '확장 프로그램이 King LMS를 열어 최신 과제 데이터를 가져옵니다.',
@@ -697,6 +709,32 @@ export const koMessages: typeof jaMessages = {
       },
     },
   },
+  kingLmsMessages: {
+    title: 'King LMS 메시지',
+    refresh: '업데이트',
+    preparing: '준비 중…',
+    autoUpdating: '자동 업데이트 중…',
+    autoUpdatingAria: 'King LMS에서 메시지를 자동으로 가져오는 중',
+    refreshAria: 'King LMS에서 메시지 가져오기(다른 페이지로 이동)',
+    refreshBusyAria: 'King LMS를 열어 메시지를 가져올 준비 중',
+    refreshLead: '최신 메시지를 가져오기 위해 King LMS 화면으로 이동합니다.',
+    refreshHint: '잠시 기다려 주세요. 곧 페이지가 바뀝니다(몇 초 걸릴 수 있습니다).',
+    noData: '저장된 메시지가 아직 없습니다. "업데이트"를 눌러 King LMS에서 가져올 수 있습니다.',
+    empty: '메시지가 없습니다.',
+    cacheNote: (capturedAgo: string | null) =>
+      `${capturedAgo != null ? `${capturedAgo} ` : ''}King LMS에서 가져와 저장한 데이터입니다. 최신 상태가 아닐 수 있습니다.`,
+    unreadCount: (count: number) => `읽지 않음 ${count}건`,
+    unread: '읽지 않음',
+    unknownSender: '보낸 사람 알 수 없음',
+    noText: '(본문 없음)',
+    open: 'King LMS에서 열기',
+    showMore: '더 보기',
+    openAll: (count: number) => `King LMS에서 모두 보기(${count}건)`,
+    listAria: 'King LMS 메시지',
+    recent: '최근',
+    noUnread: '읽지 않은 메시지가 없습니다',
+    updated: (ago: string) => `업데이트: ${ago}`,
+  },
   sync: {
     courseGuideToast: '초기 설정이 완료되었습니다. King LMS를 열려면 해당 수업을 다시 클릭하세요.',
     courseTimeout: '코스 목록 가져오기 시간 초과',
@@ -712,6 +750,14 @@ export const koMessages: typeof jaMessages = {
     assignmentStepCalendar: '마감일을 가져오는 중…',
     assignmentStepStatus: (done: number, total: number) =>
       `제출 상태를 확인하는 중… (${done}/${total})`,
+    messagesDone: '메시지를 가져왔습니다',
+    messagesTimeout: '메시지 가져오기 시간 초과',
+    messagesError: '메시지를 읽을 수 없습니다(King LMS가 변경되었을 수 있습니다)',
+    messagesFetching: '메시지 가져오는 중…',
+    messagesStepCourses: '코스 목록을 확인하는 중…',
+    messagesStepThreads: (done: number, total: number) =>
+      `코스 메시지를 읽는 중…(${done}/${total})`,
+    loginAfterMessages: '로그인 후 메시지를 가져오고 포털로 돌아갑니다.',
     loginPlease: '로그인하세요',
     loginAfterAssignment: '로그인 후 과제를 가져오고 포털로 돌아갑니다.',
     loginAfterCourses: '로그인 후 코스 목록을 저장하고 포털로 돌아갑니다.',

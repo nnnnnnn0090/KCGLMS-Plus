@@ -1,9 +1,10 @@
 /**
- * メイン定義以外の追加カラーテーマ（従来のブラウザ拡張テーマ群と同じ配色セット）です。
+ * 主なテーマ以外の、追加のテーマ（以前の拡張にあったテーマと同じ配色）。
  */
 
 import type { ThemeTokens } from './theme-tokens';
 
+/** 追加のテーマ（キー → 色） */
 export const ADDITIONAL_THEMES: Record<string, ThemeTokens> = {
   indigo: {
     name: 'インディゴ',

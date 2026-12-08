@@ -1,10 +1,11 @@
 /** King LMS memberships API レスポンスのパース。 */
 
-export interface KingLmsCourseEntry {
+interface KingLmsCourseEntry {
   displayName: string | null;
   externalAccessUrl: string | null;
 }
 
+/** コース一覧の応答から、コース名と King LMS 上の URL を取り出す。形が違えば null */
 export function parseMembershipsResponse(json: unknown): KingLmsCourseEntry[] | null {
   const results = (json as Record<string, unknown>)?.results;
   if (!Array.isArray(results)) return null;

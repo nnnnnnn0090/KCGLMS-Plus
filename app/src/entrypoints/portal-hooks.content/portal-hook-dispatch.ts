@@ -1,5 +1,6 @@
 /**
- * フックで得た JSON を、定数 `MSG` の種別ごとにオーバーレイへ `postMessage` します。
+ * のぞいて得た API の結果を、種類（`MSG`）ごとにオーバーレイへ `postMessage` する。
+ * オーバーレイが後から用意できたときのために、送ったものを直近の分だけ取っておく。
  */
 
 import { FETCH_HOOK, MSG } from '../../contract/messages';
@@ -20,6 +21,7 @@ import {
   isUserHtmlLinkMe,
   toAbs,
 } from './portal-hook-paths';
+import { isRecord } from '../../lib/is-record';
 
 /** 長時間タブ放置時のメモリ肥大を防ぐ（リプレイは直近のキャプチャで十分なケースが多い） */
 const MAX_CAPTURED_MESSAGES = 400;
@@ -42,13 +44,9 @@ function postWithUrl(type: string, url: string, items: unknown[]): void {
   post(type, { items, requestUrl: toAbs(url) });
 }
 
-function isPlainObject(json: unknown): json is Record<string, unknown> {
-  return !!json && typeof json === 'object' && !Array.isArray(json);
-}
-
 /** 単体のオブジェクトを返す API。送ったら true */
 function dispatchObject(url: string, json: unknown): boolean {
-  if (!isPlainObject(json)) return false;
+  if (!isRecord(json)) return false;
   if (isKinoMessage(url)) {
     post(MSG.kinoMessage, { data: json });
     return true;
@@ -90,11 +88,13 @@ function dispatchArray(url: string, json: unknown[]): void {
   }
 }
 
+/** API の結果を種類に合わせて送る。対象外の URL や形の違う結果は送らない。 */
 export function dispatch(url: string, json: unknown): void {
   if (dispatchObject(url, json)) return;
   if (Array.isArray(json)) dispatchArray(url, json);
 }
 
+/** 取っておいた分を、送った順にもう一度送る */
 export function replayAllSentMessages(): void {
   for (const msg of sentMessages) window.postMessage(msg, '*');
 }

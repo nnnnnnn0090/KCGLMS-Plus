@@ -3,10 +3,10 @@
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { I18nProvider } from '../../../i18n';
+import { I18nProvider } from '../../i18n';
 import { CustomScheduleBand, type CustomBandSwipeSignal } from './CustomScheduleBand';
 
-vi.mock('../../../context/settings', () => ({
+vi.mock('../../context/settings', () => ({
   useSettings: () => ({ settings: { language: 'ja' } }),
 }));
 

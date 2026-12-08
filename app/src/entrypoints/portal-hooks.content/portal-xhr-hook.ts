@@ -1,5 +1,6 @@
 /**
- * `XMLHttpRequest` をラップし、フック対象のポータル API のレスポンス JSON を `dispatch` へ渡します。
+ * ページの `XMLHttpRequest` を包み、対象の API の結果（JSON）を `dispatch` へ渡す。
+ * 認証に使うヘッダーも、ここで控えておく。
  */
 
 import { devWarn } from '../../lib/debug';
@@ -7,6 +8,7 @@ import { dispatch } from './portal-hook-dispatch';
 import { shouldHook } from './portal-hook-paths';
 import { captureXhrHeader } from './portal-header-cache';
 
+/** `XMLHttpRequest` の open・setRequestHeader・send を包む */
 export function installXhrHook(): void {
   const origOpen = XMLHttpRequest.prototype.open;
   XMLHttpRequest.prototype.open = function (method: string, url: string | URL) {

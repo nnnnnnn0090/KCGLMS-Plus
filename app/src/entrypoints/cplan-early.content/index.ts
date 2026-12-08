@@ -1,11 +1,16 @@
+/**
+ * Web 授業計画（cplan）で `document_start` に読み込む。オーバーレイを使う設定なら、
+ * 本体を描くまでの間、元のページが一瞬見えないように覆いを出しておく。
+ */
+
 import { PORTAL_DOM } from '../../contract/dom';
 import { CPLAN_CONTENT_SCRIPT_MATCHES } from '../../contract/origins';
 import { isCplanTargetPage } from '../../domain/home2/router';
-import { syncCplanSurfaceRuntime } from '../../domain/themes';
+import { syncCplanSurfaceRuntime } from '../../services/appearance/theme';
 import {
   isExtensionBlocked,
   startExtensionOperationalWatch,
-} from '../../services/extension-runtime';
+} from '../../services/extension/runtime';
 import { storageRepo } from '../../platform/storage/repo';
 
 export default defineContentScript({

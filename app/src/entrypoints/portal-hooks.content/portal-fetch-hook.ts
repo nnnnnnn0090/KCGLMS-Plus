@@ -1,6 +1,6 @@
 /**
- * `window.fetch` をラップし、フック対象のポータル API レスポンス JSON を `dispatch` へ渡します。
- * 同一タブ向けのリプレイ用 `message` リスナーもここで登録します。
+ * ページの `window.fetch` を包み、対象の API の結果（JSON）を `dispatch` へ渡す。
+ * 送った結果をもう一度送り直してほしいという、オーバーレイからの頼みもここで受ける。
  */
 
 import { devWarn } from '../../lib/debug';
@@ -9,6 +9,7 @@ import { dispatch, replayAllSentMessages } from './portal-hook-dispatch';
 import { shouldHook } from './portal-hook-paths';
 import { captureHeaders } from './portal-header-cache';
 
+/** `window.fetch` を包み、送り直しの頼みを受け付ける */
 export function installFetchHook(): void {
   const origFetch = window.fetch;
 

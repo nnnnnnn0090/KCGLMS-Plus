@@ -1,0 +1,356 @@
+/*
+ * 開発者からのお知らせ（折りたたみ）とアンケート。
+ *
+ * `overlay.css` が番号順に読み込む。後のファイルほど優先されるので、順番を変えない。
+ */
+
+#portal-overlay .p-developer-notice-markdown {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--p-text);
+  word-break: break-word;
+}
+#portal-overlay .p-developer-notice-markdown > :first-child {
+  margin-top: 0;
+}
+#portal-overlay .p-developer-notice-markdown > :last-child {
+  margin-bottom: 0;
+}
+#portal-overlay .p-developer-notice-markdown p {
+  margin: 0.65rem 0;
+}
+#portal-overlay .p-developer-notice-markdown h1,
+#portal-overlay .p-developer-notice-markdown h2,
+#portal-overlay .p-developer-notice-markdown h3,
+#portal-overlay .p-developer-notice-markdown h4,
+#portal-overlay .p-developer-notice-markdown h5,
+#portal-overlay .p-developer-notice-markdown h6 {
+  margin: 0.9rem 0 0.45rem;
+  color: var(--p-text-bright);
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+#portal-overlay .p-developer-notice-markdown h1 {
+  font-size: 1.05rem;
+}
+#portal-overlay .p-developer-notice-markdown h2 {
+  font-size: 1rem;
+}
+#portal-overlay .p-developer-notice-markdown h3,
+#portal-overlay .p-developer-notice-markdown h4,
+#portal-overlay .p-developer-notice-markdown h5,
+#portal-overlay .p-developer-notice-markdown h6 {
+  font-size: 0.92rem;
+}
+#portal-overlay .p-developer-notice-markdown ul,
+#portal-overlay .p-developer-notice-markdown ol {
+  margin: 0.65rem 0;
+  padding-left: 1.25rem;
+}
+#portal-overlay .p-developer-notice-markdown li {
+  margin: 0.25rem 0;
+}
+#portal-overlay .p-developer-notice-markdown a {
+  color: var(--p-accent-light);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+#portal-overlay .p-developer-notice-markdown a:hover {
+  color: var(--p-accent);
+}
+#portal-overlay .p-developer-notice-markdown img {
+  display: block;
+  max-width: 100%;
+  max-height: min(22rem, 52vh);
+  width: auto;
+  height: auto;
+  margin: 0.75rem 0;
+  border-radius: 8px;
+  border: 1px solid var(--p-border-light);
+  object-fit: contain;
+  background: var(--p-bg3);
+}
+#portal-overlay .p-developer-notice-markdown blockquote {
+  margin: 0.75rem 0;
+  padding: 0.05rem 0 0.05rem 0.85rem;
+  border-left: 3px solid var(--p-border-hover);
+  color: var(--p-text-muted);
+}
+#portal-overlay .p-developer-notice-markdown code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  background: var(--p-bg3);
+  border: 1px solid var(--p-border-light);
+  border-radius: 4px;
+  padding: 0.08rem 0.28rem;
+}
+#portal-overlay .p-developer-notice-markdown pre {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  overflow: auto;
+  background: var(--p-bg3);
+  border: 1px solid var(--p-border-light);
+  border-radius: 8px;
+}
+#portal-overlay .p-developer-notice-markdown pre code {
+  display: block;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+#portal-overlay .p-developer-notice-markdown table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.8125rem;
+}
+#portal-overlay .p-developer-notice-markdown th,
+#portal-overlay .p-developer-notice-markdown td {
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--p-border-light);
+  text-align: left;
+  vertical-align: top;
+}
+#portal-overlay .p-developer-notice-markdown th {
+  color: var(--p-text-bright);
+  background: var(--p-bg3);
+  font-weight: 650;
+}
+#portal-overlay .p-panel-head.p-developer-notice-head {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+}
+#portal-overlay .p-developer-notice-head-title {
+  min-width: 0;
+  flex: 1 1 8rem;
+}
+#portal-overlay .p-developer-notice-toggle {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid var(--p-border-light);
+  font-family: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+#portal-overlay .p-developer-notice-toggle:hover {
+  background: var(--p-bg-hover);
+}
+#portal-overlay .p-developer-notice-toggle:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--p-accent) 50%, transparent);
+  outline-offset: -2px;
+}
+#portal-overlay .p-developer-notice.is-collapsed .p-developer-notice-toggle {
+  border-bottom-color: transparent;
+}
+#portal-overlay .p-developer-notice-toggle-hint {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.3rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  color: var(--p-text-dim);
+}
+#portal-overlay .p-developer-notice-toggle:hover .p-developer-notice-toggle-hint {
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-developer-notice-chevron {
+  display: inline-block;
+  font-size: 0.7rem;
+  line-height: 1;
+  opacity: 0.75;
+  transition: transform 0.22s var(--p-enter-ease);
+}
+#portal-overlay .p-developer-notice.is-collapsed .p-developer-notice-chevron {
+  transform: rotate(-90deg);
+}
+#portal-overlay #p-developer-notice[hidden] {
+  display: none;
+}
+#portal-overlay .p-developer-notice-lang-wrap {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+#portal-overlay .p-developer-notice-lang-select {
+  margin: 0;
+  padding: 0.28rem 0.5rem;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid var(--p-border-light);
+  border-radius: 8px;
+  background: var(--p-bg);
+  color: var(--p-text);
+  cursor: pointer;
+  max-width: min(12rem, 100%);
+}
+#portal-overlay .p-developer-notice-lang-select:focus {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 1px;
+}
+#portal-overlay .p-developer-survey-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+}
+#portal-overlay .p-developer-survey-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.45rem;
+  border-radius: 999px;
+  background: var(--p-accent-bg);
+  color: var(--p-accent-light);
+  border: 1px solid var(--p-accent-border);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+#portal-overlay .p-developer-survey-body {
+  padding-top: 0.85rem;
+  padding-bottom: 0.95rem;
+}
+#portal-overlay .p-developer-survey-description {
+  margin: 0 0 0.85rem;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--p-text-muted);
+}
+#portal-overlay .p-developer-survey-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin: 0 0 0.9rem;
+}
+#portal-overlay .p-developer-survey-question {
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--p-border-light);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--p-bg3) 72%, transparent);
+}
+#portal-overlay .p-developer-survey-question legend {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  padding: 0 0.2rem;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.45;
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-developer-survey-required {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: 0.08rem 0.32rem;
+  border-radius: 4px;
+  color: var(--p-danger);
+  background: color-mix(in srgb, var(--p-danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--p-danger) 22%, transparent);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+#portal-overlay .p-developer-survey-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin: 0.55rem 0 0;
+}
+#portal-overlay .p-developer-survey-option {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--p-text);
+  cursor: pointer;
+}
+#portal-overlay .p-developer-survey-option input {
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--p-accent);
+}
+#portal-overlay .p-developer-survey-text,
+#portal-overlay .p-developer-survey-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0.55rem 0 0;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--p-border);
+  border-radius: 8px;
+  background: var(--p-bg);
+  color: var(--p-text);
+  font: inherit;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+#portal-overlay .p-developer-survey-textarea {
+  resize: vertical;
+  min-height: 6rem;
+  max-height: 14rem;
+}
+#portal-overlay .p-developer-survey-text:focus,
+#portal-overlay .p-developer-survey-textarea:focus {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 1px;
+  border-color: var(--p-accent);
+}
+#portal-overlay .p-developer-survey-count {
+  margin: 0.35rem 0 0;
+  text-align: right;
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--p-text-dimmer);
+}
+#portal-overlay .p-developer-survey-error {
+  margin: 0.45rem 0 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--p-danger);
+}
+#portal-overlay .p-developer-survey-success {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--p-accent-light);
+}
+#portal-overlay .p-developer-survey-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.25rem;
+  min-width: 7.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--p-accent-border);
+  background: var(--p-accent-bg);
+  color: var(--p-accent-light);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+#portal-overlay .p-developer-survey-submit:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--p-accent) 22%, transparent);
+  border-color: var(--p-accent);
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-developer-survey-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

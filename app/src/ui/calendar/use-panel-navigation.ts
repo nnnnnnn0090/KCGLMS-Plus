@@ -1,6 +1,6 @@
 /**
- * `useCalendarPanel` のうち、取得の開始と週・月の移動、表示モードの切り替えを受け持つフックです。
- * 状態は親フックの ref と setter をそのまま使い、ここでは手順だけを持ちます。
+ * `useCalendarPanel` のうち、取得の開始、週・月の移動、表示の切り替えを受け持つフック。
+ * 状態は親のフックの ref と setter をそのまま使い、ここでは手順だけを持つ。
  */
 
 import { useCallback, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react';
@@ -13,9 +13,12 @@ import {
   toIsoLocal,
   type CalendarWeekStart,
   type MonthRef,
-} from '../../lib/date';
-import { pageFetch } from '../../lib/api';
-import { clearRuntimeElementCss, setRuntimeElementCss } from '../../lib/runtime-element-style';
+} from '../../domain/calendar/dates';
+import { pageFetch } from '../../services/portal/page-fetch';
+import {
+  clearRuntimeElementCss,
+  setRuntimeElementCss,
+} from '../../services/appearance/element-style';
 import type { I18nMessages } from '../../domain/i18n/messages';
 import { applyCalSwipe, clearCalBodyLoadingAttrs } from './anim';
 import { buildCalendarGridHtml } from './grid';
@@ -33,9 +36,10 @@ import {
   type CalendarViewPosition,
   type NavDir,
 } from './panel-state';
-import type { CalParams, ViewMeta } from './types';
+import type { CalParams } from '../../domain/calendar/types';
+import type { ViewMeta } from './types';
 
-export interface CalendarPanelNavigationDeps {
+interface CalendarPanelNavigationDeps {
   calRef: RefObject<CalendarPanelState>;
   propsRef: RefObject<{ calUrl: (p: CalParams) => string; hideWhenEmpty: boolean }>;
   weekParamsRef: RefObject<CalParams | null>;
@@ -74,6 +78,7 @@ function markBodyLoading(
   else if (h > 64) setRuntimeElementCss(body, 'min-height', `min-height:${h}px`);
 }
 
+/** 取得の開始・週と月の移動・表示の切り替えの手順を返す */
 export function useCalendarPanelNavigation({
   calRef,
   propsRef,

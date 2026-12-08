@@ -1,0 +1,190 @@
+/*
+ * 土台: 出現アニメーション、`#portal-overlay` の変数・文字・スクロール・リセット。
+ *
+ * `overlay.css` が番号順に読み込む。後のファイルほど優先されるので、順番を変えない。
+ */
+
+/* コンテンツの「ふわっと」出現（時間・イージングは #portal-overlay の --p-enter-* で統一） */
+@keyframes p-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes p-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes p-scale-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes p-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+@keyframes p-cal-mode-swap {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes p-toast-from-top {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes p-toast-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes p-toast-out-top {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+#portal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: hidden;
+  --p-enter-dur: 0.45s;
+  --p-enter-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --p-enter-delay-head: 0.08s;
+  --p-pop-dur: 0.2s;
+  font-family: var(
+    --p-font,
+    'Inter',
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif
+  );
+  color: var(--p-text, #d4d4d8);
+  background: var(--p-bg, #09090b);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  transition: color 0.3s ease;
+}
+#portal-overlay > .p-overlay-scroller {
+  height: 100%;
+  min-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* スクロールバー用トークン（テーマ変数に追随）— Firefox scrollbar-color / WebKit 共通 */
+#portal-overlay {
+  --p-scroll-track: color-mix(in srgb, var(--p-bg2, #18181b) 78%, var(--p-bg, #09090b));
+  --p-scroll-thumb: color-mix(
+    in srgb,
+    var(--p-accent, #6366f1) 38%,
+    var(--p-border-hover, #3f3f46)
+  );
+  --p-scroll-thumb-hover: color-mix(
+    in srgb,
+    var(--p-accent, #6366f1) 58%,
+    var(--p-border-hover, #3f3f46)
+  );
+  --p-scroll-thumb-active: color-mix(
+    in srgb,
+    var(--p-accent, #6366f1) 72%,
+    var(--p-border, #27272a)
+  );
+}
+#portal-overlay > .p-overlay-scroller {
+  scrollbar-width: thin;
+  scrollbar-color: var(--p-scroll-thumb) var(--p-scroll-track);
+}
+/* Firefox: オーバーレイ内のスクロール領域にも同じ配色（scrollbar-color は継承されない） */
+#portal-overlay * {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: var(--p-scroll-thumb) var(--p-scroll-track);
+}
+/* WebKit / Blink: 内側スクロール容器用 */
+#portal-overlay > .p-overlay-scroller::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+#portal-overlay > .p-overlay-scroller::-webkit-scrollbar-track {
+  background: var(--p-scroll-track);
+  border-radius: 999px;
+}
+#portal-overlay > .p-overlay-scroller::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  border: 3px solid var(--p-scroll-track);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--p-accent-light, #a5b4fc) 42%, var(--p-scroll-thumb)) 0%,
+    var(--p-scroll-thumb) 42%,
+    color-mix(in srgb, var(--p-accent, #6366f1) 28%, var(--p-border, #27272a)) 100%
+  );
+  background-clip: padding-box;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--p-text-bright, #fafafa) 12%, transparent);
+}
+#portal-overlay > .p-overlay-scroller::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--p-accent-light, #a5b4fc) 52%, var(--p-scroll-thumb-hover)) 0%,
+    var(--p-scroll-thumb-hover) 42%,
+    color-mix(in srgb, var(--p-accent, #6366f1) 40%, var(--p-border-hover, #3f3f46)) 100%
+  );
+  background-clip: padding-box;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--p-text-bright, #fafafa) 16%, transparent);
+}
+#portal-overlay > .p-overlay-scroller::-webkit-scrollbar-thumb:active {
+  background: var(--p-scroll-thumb-active);
+  background-clip: padding-box;
+  box-shadow: none;
+}
+#portal-overlay > .p-overlay-scroller::-webkit-scrollbar-corner {
+  background: var(--p-bg, #09090b);
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay {
+    --p-enter-dur: 0.01ms;
+    --p-pop-dur: 0.01ms;
+  }
+}

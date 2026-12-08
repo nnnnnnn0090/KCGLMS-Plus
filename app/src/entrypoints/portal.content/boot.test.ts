@@ -4,28 +4,32 @@
  * 空にする前に控えておかないと「みんなの活動」のボタンが出なくなる（実際に起きた不具合）。
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { DUMMY_GATE_PROOF, DUMMY_GATE_SCRIPT } from '../../services/portal-student-key.fixture';
+import { DUMMY_GATE_PROOF, DUMMY_GATE_SCRIPT } from '../../services/community/student-key.fixture';
 
 const render = vi.fn();
 
-vi.mock('../../services/extension-runtime', () => ({
+vi.mock('../../services/extension/runtime', () => ({
   startExtensionOperationalWatch: vi.fn(),
   isExtensionBlocked: () => false,
 }));
 vi.mock('../../domain/portal/router', () => ({ matchPortalRoute: () => ({ kind: 'home' }) }));
 vi.mock('../../domain/portal/portal-location-url', () => ({ ensureCanonicalPortalUrl: vi.fn() }));
-vi.mock('../../services/portal-settings-sync', () => ({
+vi.mock('../../services/sync/settings-sync', () => ({
   ensurePortalExtensionBootstrapped: async () => {},
 }));
-vi.mock('../../services/sync-hash', () => ({ resolveKingLmsMountToastMessage: async () => '' }));
+vi.mock('../../services/king-lms/sync-hash', () => ({
+  resolveKingLmsMountToastMessage: async () => '',
+}));
 vi.mock('../../platform/storage/repo', () => ({
   storageRepo: {
-    getTheme: async () => 'default',
-    getCustomThemes: async () => null,
+    getThemeChoice: async () => ({
+      theme: 'default',
+      customThemes: { schemaVersion: 1, themes: [] },
+    }),
     getFont: async () => '',
   },
 }));
-vi.mock('../../domain/themes', () => ({
+vi.mock('../../services/appearance/theme', () => ({
   appendPortalOverlayShell: () => {
     const overlay = document.createElement('div');
     const scroller = document.createElement('div');
@@ -33,12 +37,11 @@ vi.mock('../../domain/themes', () => ({
     document.body.appendChild(overlay);
     return { overlay, scroller };
   },
-  parseCustomThemeCollection: () => [],
   removePortalBackdrop: vi.fn(),
   retainPortalBackdropAfterFrames: vi.fn(),
   syncPortalTheme: vi.fn(),
 }));
-vi.mock('../../domain/ui-font', () => ({ syncPortalFont: vi.fn() }));
+vi.mock('../../services/appearance/font', () => ({ syncPortalFont: vi.fn() }));
 vi.mock('react-dom/client', () => ({ createRoot: () => ({ render }) }));
 vi.mock('../../ui/app/PortalApp', () => ({ PortalApp: () => null }));
 
@@ -59,7 +62,7 @@ describe('bootPortalContent', () => {
 
     expect(render).toHaveBeenCalledOnce();
     expect(document.head.querySelectorAll('script')).toHaveLength(0);
-    const { readPortalStudentKeyProof } = await import('../../services/portal-student-key');
+    const { readPortalStudentKeyProof } = await import('../../services/community/student-key');
     await expect(readPortalStudentKeyProof()).resolves.toBe(DUMMY_GATE_PROOF);
   });
 });

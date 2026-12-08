@@ -1,7 +1,8 @@
 /**
- * オーバーレイからの `pageFetch` メッセージに応じ、キャプチャしたヘッダー付きで `fetch` を実行します。
- * 401 のときは短い間隔で最大 10 回まで再試行します。
- * `X-CPAuthorize` は `PORTAL_CP_AUTHORIZE_READY` イベントと疎なポーリングの両方で待機解除します。
+ * オーバーレイから頼まれた API の呼び出しを、ページ側で控えたヘッダーを付けて代わりに行う。
+ * 認証が整う前で 401 になったときは、間を空けて決まった回数まで呼び直す。
+ * `X-CPAuthorize` を待つときは、`PORTAL_CP_AUTHORIZE_READY` を受けるか、
+ * ゆっくり見に行くかの早いほうで進む。
  */
 
 import { devWarn } from '../../lib/debug';
@@ -34,6 +35,7 @@ function postPortalApiResponse(id: string, ok: boolean, status: number, json: un
   );
 }
 
+/** オーバーレイからの呼び出しの頼み（`pageFetch` と API の呼び出し）を受け付ける */
 export function installFetchBridge(): void {
   const BASE_HEADERS: Record<string, string> = {
     Accept: 'application/json, text/javascript, */*; q=0.01',

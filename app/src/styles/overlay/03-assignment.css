@@ -1,0 +1,157 @@
+/*
+ * ホームの課題カレンダーのパネル（見出し・更新ボタン・取り込み中の表示）。
+ *
+ * `overlay.css` が番号順に読み込む。後のファイルほど優先されるので、順番を変えない。
+ */
+
+/* カレンダー（グリッド・ツールチップ・右クリックメニュー）— 見た目は講義/課題で共通。 */
+#portal-overlay .p-panel-cal {
+  margin: 0;
+}
+/* マスコットは .p-panel-cal-wrap 直下で section と兄弟にし、パネルは overflow:hidden のまま角のボーダーを保つ。
+   入場フェードはラップに付け、内側 .p-panel の二重アニメを避ける（05-home-panels.css で内側は animation:none） */
+#portal-overlay .p-panel-cal-wrap {
+  position: relative;
+  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease) both;
+}
+#portal-overlay .p-panel-cal-wrap .p-cal-kogi-sleep-mascot {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  width: 13%;
+  height: auto;
+  right: 15.5%;
+  left: auto;
+  top: 0;
+  transform: translateY(-80%);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 4px 12px var(--p-shadow-strong));
+  user-select: none;
+  -webkit-user-drag: none;
+}
+#portal-overlay .p-assignment-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  padding: 0.85rem 1.15rem;
+  border-bottom: 1px solid var(--p-border-light);
+  background: var(--p-bg3);
+}
+#portal-overlay .p-assignment-head-row .p-panel-head {
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+#portal-overlay #p-assignment-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: 9.5rem;
+}
+#portal-overlay #p-assignment-refresh-btn.is-busy {
+  cursor: wait;
+}
+#portal-overlay #p-assignment-refresh-btn .p-assignment-refresh-label {
+  white-space: nowrap;
+  font-weight: 600;
+}
+@keyframes p-assignment-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#portal-overlay #p-assignment-refresh-btn .p-assignment-refresh-spinner {
+  width: 1.05em;
+  height: 1.05em;
+  box-sizing: border-box;
+  border: 2.5px solid var(--p-border-light);
+  border-top-color: var(--p-accent);
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: p-assignment-refresh-spin 0.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay #p-assignment-refresh-btn .p-assignment-refresh-spinner {
+    animation: none;
+    border-color: var(--p-border-light);
+    border-top-color: var(--p-text-dimmer);
+    opacity: 0.75;
+  }
+}
+#portal-overlay .p-assignment-refresh-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin: 0;
+  padding: 0.65rem 1.15rem 0.75rem;
+  border-bottom: 1px solid var(--p-border-light);
+  background: color-mix(in srgb, var(--p-accent) 12%, var(--p-bg3));
+}
+#portal-overlay .p-assignment-refresh-status__spinner {
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: 0.12rem;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border: 3px solid var(--p-border-light);
+  border-top-color: var(--p-accent);
+  border-radius: 50%;
+  animation: p-assignment-refresh-spin 0.6s linear infinite;
+}
+#portal-overlay .p-assignment-refresh-status__copy {
+  min-width: 0;
+  flex: 1;
+}
+#portal-overlay .p-assignment-refresh-status__lead {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-assignment-refresh-status__hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--p-text-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-assignment-refresh-status__spinner {
+    animation: none;
+    border-color: var(--p-border-light);
+    border-top-color: var(--p-text-dimmer);
+  }
+}
+#portal-overlay .p-assignment-fetch-wrap {
+  text-align: center;
+}
+#portal-overlay .p-assignment-fetch-wrap .p-empty {
+  margin: 0;
+}
+#portal-overlay .p-assignment-cache-note {
+  margin: 0;
+  padding: 0.55rem 1.15rem 0.55rem 1rem;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--p-text-dim);
+  background: var(--p-bg3);
+  border-bottom: 1px solid var(--p-border-light);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+#portal-overlay .p-assignment-cache-note p {
+  margin: 0;
+}
+#portal-overlay .p-assignment-cache-note__beta {
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--p-text-dimmer);
+}
+#portal-overlay .p-assignment-cache-note[hidden] {
+  display: none;
+}

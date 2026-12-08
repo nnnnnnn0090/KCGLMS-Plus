@@ -32,10 +32,10 @@ export default defineConfig({
       ],
       // 画面（.tsx）も含めた実測値のすぐ下に置き、テストが減ったら気づけるようにする
       thresholds: {
-        lines: 36,
-        functions: 32,
-        statements: 34,
-        branches: 30,
+        lines: 48,
+        functions: 47,
+        statements: 46,
+        branches: 42,
       },
     },
   },

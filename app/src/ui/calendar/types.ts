@@ -1,12 +1,10 @@
 /**
- * カレンダー描画で使う型定義です。データ型（CalParams / CalEvent）は domain/calendar にあります。
+ * カレンダーを描くときに使う型。データの型（CalParams / CalEvent）は domain/calendar にある。
  */
 
-import type { CalendarWeekStart } from '../../lib/date';
-import type { AppLanguage } from '../../domain/i18n/messages';
-import type { CustomCalEvent } from '../../domain/custom-cal-events';
-
-export type { CalParams, CalEvent } from '../../domain/calendar';
+import type { CalendarWeekStart } from '../../domain/calendar/dates';
+import type { AppLanguage } from '../../domain/i18n/languages';
+import type { CustomCalEvent } from '../../domain/calendar/custom-events';
 
 /** グリッド描画時の表示オプション */
 export interface ViewMeta {

@@ -1,7 +1,12 @@
 /**
  * ポータルの「マイリンク」1 件の形と、その読み取り・組み立て。通信はしない。
+ *
+ * マイリンクは利用者のショートカットに使うほか、拡張の設定の同期にも使う（`services/sync`）。
  */
 
+import { isRecord } from '../../lib/is-record';
+
+/** マイリンク 1 件（ポータルの API の形のまま） */
 export interface PortalUserLink {
   id: string;
   version: number | string;
@@ -13,10 +18,7 @@ export interface PortalUserLink {
   delFlg: boolean;
 }
 
-function isRecord(x: unknown): x is Record<string, unknown> {
-  return x !== null && typeof x === 'object' && !Array.isArray(x);
-}
-
+/** API の 1 行をマイリンクとして読む。見出しか URL がない、番号が読めないものは null */
 export function parsePortalUserLink(x: unknown): PortalUserLink | null {
   if (!isRecord(x)) return null;
   if (typeof x.midashi !== 'string' || typeof x.url !== 'string') return null;
@@ -35,15 +37,18 @@ export function parsePortalUserLink(x: unknown): PortalUserLink | null {
   };
 }
 
+/** API の応答をマイリンクの一覧として読む（読めない行は除く） */
 export function parsePortalUserLinks(raw: unknown): PortalUserLink[] {
   if (!Array.isArray(raw)) return [];
   return raw.map(parsePortalUserLink).filter((x): x is PortalUserLink => x !== null);
 }
 
+/** 削除の印が付いていないもの */
 export function activePortalUserLinks(links: readonly PortalUserLink[]): PortalUserLink[] {
   return links.filter((link) => !link.delFlg);
 }
 
+/** 新しいマイリンクに付ける番号（いまの最大 + 1） */
 export function nextPortalLinkNo(links: readonly PortalUserLink[]): number {
   let max = 0;
   for (const link of links) {
@@ -57,6 +62,7 @@ export function buildPortalUserLinkSavePayload(links: readonly PortalUserLink[])
   return links.filter((link) => !(link.delFlg && !link.id));
 }
 
+/** 新しく追加するマイリンク（id と版は保存したときにポータルが付ける） */
 export function createPortalUserLinkDraft(
   links: readonly PortalUserLink[],
   midashi: string,

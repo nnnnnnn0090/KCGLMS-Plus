@@ -1,10 +1,9 @@
 /**
- * カレンダーイベント一覧のマージと重複除去です。
- * 年単位のバルク取得結果をつなぐときに使います。
+ * カレンダーの予定の一覧をつなぎ、重なりを除く。1 年分ずつ取得した結果をつなぐときに使う。
  */
 
-import { calEventDayIso } from '../../lib/date';
-import type { CalEvent } from './types';
+import { calEventDayIso } from '../../domain/calendar/dates';
+import type { CalEvent } from '../../domain/calendar/types';
 
 /** 年度範囲を識別するキー文字列 */
 export function rangeKey(start: string, end: string): string {
@@ -12,8 +11,8 @@ export function rangeKey(start: string, end: string): string {
 }
 
 /**
- * 2 つのイベント配列をマージし、重複を除きます。
- * 同一日・同一タイトル・tooltip 先頭 120 文字が一致すれば重複とみなします。
+ * 2 つの予定の一覧をつなぎ、重なりを除く。
+ * 日付・タイトル・ツールチップの先頭 120 文字が同じなら、同じ予定とみなす。
  */
 export function mergeCalItemLists(a: CalEvent[], b: CalEvent[]): CalEvent[] {
   const seen = new Set<string>();

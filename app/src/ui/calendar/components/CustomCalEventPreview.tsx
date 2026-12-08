@@ -9,13 +9,14 @@ import {
   formatCustomCalEventTimeLabel,
   formatCustomCalEventUrlLabel,
   type CustomCalEvent,
-} from '../../../domain/custom-cal-events';
+} from '../../../domain/calendar/custom-events';
 import { PORTAL_DOM } from '../../../contract/dom';
-import { type CalendarWeekStart } from '../../../lib/date';
-import { useI18n } from '../../../i18n';
-import { setRuntimeElementCss } from '../../../lib/runtime-element-style';
+import { type CalendarWeekStart } from '../../../domain/calendar/dates';
+import { useI18n } from '../../i18n';
+import { setRuntimeElementCss } from '../../../services/appearance/element-style';
 import { useAnimatedClose } from '../use-dialog-behavior';
 
+/** プレビューを寄せて出す位置（押した予定の画面上の四角） */
 export interface CustomCalEventPreviewAnchor {
   top: number;
   bottom: number;
@@ -45,10 +46,12 @@ function anchorFromRect(rect: DOMRect): CustomCalEventPreviewAnchor {
   };
 }
 
+/** 要素の画面上の位置をプレビューの位置にする */
 export function previewAnchorFromElement(el: Element): CustomCalEventPreviewAnchor {
   return anchorFromRect(el.getBoundingClientRect());
 }
 
+/** 追加予定を押したときに出す、内容の確認と編集・削除のポップアップ */
 export function CustomCalEventPreview({
   event,
   anchor,

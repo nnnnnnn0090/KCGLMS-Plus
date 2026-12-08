@@ -1,15 +1,15 @@
 /**
- * カラーテーマのトークン定義です。
- * 既定テーマおよび主要色はここに置き、追加パレットは `additional-themes.ts` に分離しています。
+ * テーマの色の定義。既定のテーマと主なテーマはここに置き、
+ * 追加のテーマは `additional-themes.ts` に分けてある。
  */
 
 import type { ThemeTokens } from './theme-tokens';
 import { ADDITIONAL_THEMES } from './additional-themes';
 
-export type { ThemeTokens } from './theme-tokens';
-
+/** 新しく入れたときのテーマ */
 export const DEFAULT_THEME = 'powder';
 
+/** 組み込みのテーマ（キー → 色） */
 export const THEMES: Record<string, ThemeTokens> = {
   dark: {
     name: 'ダーク',

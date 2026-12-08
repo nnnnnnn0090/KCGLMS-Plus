@@ -46,6 +46,7 @@ export type PortalSyncChoiceKind = 'join' | 'other-account';
 export type PortalSyncEventKind =
   'synced' | 'failed' | 'used-remote' | 'used-local' | 'rebuilt' | 'restored' | 'deleted';
 
+/** 「最近の同期」の 1 件 */
 export interface PortalSyncEvent {
   at: number;
   kind: PortalSyncEventKind;
@@ -61,6 +62,7 @@ export interface PortalSyncEvent {
 /** 残す出来事の数 */
 export const PORTAL_SYNC_HISTORY_LIMIT = 20;
 
+/** マイリンク同期の状態。設定画面の表示に使い、storage に保存して全タブで共有する */
 export interface PortalSyncStatus {
   version: 1;
   /** 同期中なら開始時刻（タブが閉じた場合に備え、古いものは無視する） */
@@ -80,6 +82,7 @@ export interface PortalSyncStatus {
   history: PortalSyncEvent[];
 }
 
+/** まだ一度も同期していないときの状態 */
 export const EMPTY_PORTAL_SYNC_STATUS: PortalSyncStatus = {
   version: 1,
   syncingSince: null,
@@ -174,6 +177,7 @@ function finiteOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
+/** storage から読んだ値を同期の状態として読む。壊れた値は空の状態として扱う */
 export function parsePortalSyncStatus(raw: unknown): PortalSyncStatus {
   if (!raw || typeof raw !== 'object' || (raw as { version?: unknown }).version !== 1) {
     return { ...EMPTY_PORTAL_SYNC_STATUS };
@@ -193,6 +197,7 @@ export function parsePortalSyncStatus(raw: unknown): PortalSyncStatus {
   };
 }
 
+/** いま同期中か。開始から {@link PORTAL_SYNC_STALE_MS} を過ぎたものは中断されたとみなす */
 export function isPortalSyncRunning(status: PortalSyncStatus, now = Date.now()): boolean {
   return status.syncingSince !== null && now - status.syncingSince < PORTAL_SYNC_STALE_MS;
 }
