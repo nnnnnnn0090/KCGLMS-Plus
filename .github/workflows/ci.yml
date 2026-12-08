@@ -76,7 +76,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium --with-deps
       - run: npm run build
-      - run: npx playwright test --project=e2e
+      # 拡張機能を読み込むため画面ありで Chromium を起動する。CI には画面がないので仮想の画面の中で動かす
+      - run: xvfb-run --auto-servernum npx playwright test --project=e2e
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -104,7 +105,8 @@ jobs:
       - run: npm ci
       - run: npx playwright install chromium --with-deps
       - run: npm run build
-      - run: npx playwright test --project=flows
+      # 拡張機能を読み込むため画面ありで Chromium を起動する。CI には画面がないので仮想の画面の中で動かす
+      - run: xvfb-run --auto-servernum npx playwright test --project=flows
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
