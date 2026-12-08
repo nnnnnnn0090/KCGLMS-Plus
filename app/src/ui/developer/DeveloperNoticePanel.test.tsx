@@ -59,6 +59,8 @@ async function render(): Promise<void> {
 
 const toggle = () => document.querySelector<HTMLButtonElement>('#out .p-developer-notice-toggle');
 const body = () => document.querySelector<HTMLElement>('#out #p-developer-notice')!;
+/** 本文が開いているか（閉じているときは inert で操作と読み上げから外れる） */
+const bodyOpen = () => body().classList.contains('is-open') && !body().hasAttribute('inert');
 
 beforeEach(() => {
   storedKey = undefined;
@@ -77,7 +79,7 @@ describe('DeveloperNoticePanel', () => {
     expect(toggle()?.getAttribute('aria-controls')).toBe('p-developer-notice');
     expect(toggle()?.textContent).toContain(NOTICE.title);
     expect(toggle()?.textContent).toContain(t.developerNotice.collapse);
-    expect(body().hidden).toBe(false);
+    expect(bodyOpen()).toBe(true);
     expect(body().textContent).toContain(NOTICE.message);
   });
 
@@ -86,11 +88,11 @@ describe('DeveloperNoticePanel', () => {
     act(() => toggle()!.click());
     expect(toggle()?.getAttribute('aria-expanded')).toBe('false');
     expect(toggle()?.textContent).toContain(t.developerNotice.expand);
-    expect(body().hidden).toBe(true);
+    expect(bodyOpen()).toBe(false);
     expect(setStorage).toHaveBeenLastCalledWith({ [SK.developerNoticeCollapsed]: KEY });
 
     act(() => toggle()!.click());
-    expect(body().hidden).toBe(false);
+    expect(bodyOpen()).toBe(true);
     expect(setStorage).toHaveBeenLastCalledWith({ [SK.developerNoticeCollapsed]: '' });
   });
 
@@ -98,7 +100,7 @@ describe('DeveloperNoticePanel', () => {
     storedKey = KEY;
     await render();
     expect(toggle()?.getAttribute('aria-expanded')).toBe('false');
-    expect(body().hidden).toBe(true);
+    expect(bodyOpen()).toBe(false);
   });
 
   it('opens again when the content changes', async () => {
@@ -106,16 +108,16 @@ describe('DeveloperNoticePanel', () => {
     noticeJson = { ...NOTICE, message: '別の機能も追加しました。' };
     await render();
     expect(toggle()?.getAttribute('aria-expanded')).toBe('true');
-    expect(body().hidden).toBe(false);
+    expect(bodyOpen()).toBe(true);
     expect(setStorage).not.toHaveBeenCalled();
   });
 
   it('follows a collapse made in another tab', async () => {
     await render();
     act(() => listeners.get(SK.developerNoticeCollapsed)?.(KEY));
-    expect(body().hidden).toBe(true);
+    expect(bodyOpen()).toBe(false);
     act(() => listeners.get(SK.developerNoticeCollapsed)?.(''));
-    expect(body().hidden).toBe(false);
+    expect(bodyOpen()).toBe(true);
   });
 
   it('has nothing to collapse when there is only a title', async () => {

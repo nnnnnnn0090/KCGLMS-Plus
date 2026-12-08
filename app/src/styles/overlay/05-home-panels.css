@@ -154,7 +154,7 @@
   max-height: none;
   overflow: visible;
 }
-#portal-overlay #p-developer-notice.p-panel-body {
+#portal-overlay #p-developer-notice .p-panel-body {
   padding-top: 0.75rem;
   padding-bottom: 0.75rem;
 }

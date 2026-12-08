@@ -1,6 +1,6 @@
 /**
  * King LMS メッセージの 1 件。閉じているときは本文の 1 行目を件名のように出し、
- * 押すと開いて、1 行目も含めた本文全体（枠で囲む）と「King LMS で開く」を出す。
+ * 押すと高さのアニメーションで開いて、1 行目も含めた本文全体（枠で囲む）と「King LMS で開く」を出す。
  * 開いているあいだは 1 行目が本文と重ならないよう、見出しはコース・送信者と日時にする。
  */
 
@@ -14,6 +14,7 @@ import {
 import { localeForLanguage, type I18nMessages } from '../../domain/i18n/messages';
 import { type AppLanguage } from '../../domain/i18n/languages';
 import { buildKingLmsSamlLoginUrl } from '../../domain/king-lms/navigation-urls';
+import { Collapsible } from '../shared/Collapsible';
 
 function startOfLocalDay(date: Date): number {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
@@ -75,6 +76,8 @@ export function KingLmsMessageRow({
 }) {
   const m = t.kingLmsMessages;
   const [open, setOpen] = useState(false);
+  // 一度でも押したら、見出しの入れ替わりをふわっと見せる（最初の表示では動かさない）
+  const [toggled, setToggled] = useState(false);
   const { title } = splitKingLmsMessageText(item.text);
   const body = item.text.trim();
   const fullDate = formatKingLmsMessageFullDate(item.postDate, language);
@@ -98,10 +101,16 @@ export function KingLmsMessageRow({
         type="button"
         className="p-lms-msg__toggle"
         aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setToggled(true);
+          setOpen((v) => !v);
+        }}
       >
         <span className="p-lms-msg__dot" aria-hidden />
-        <span className="p-lms-msg__main">
+        <span
+          key={open ? 'open' : 'closed'}
+          className={`p-lms-msg__main${toggled ? ' is-swapped' : ''}`}
+        >
           <span className="p-lms-msg__line">
             {open ? (
               <span className="p-lms-msg__from">
@@ -133,7 +142,7 @@ export function KingLmsMessageRow({
           />
         </svg>
       </button>
-      {open ? (
+      <Collapsible open={open}>
         <div className="p-lms-msg__detail">
           {body ? (
             <div className="p-lms-msg__body">
@@ -156,7 +165,7 @@ export function KingLmsMessageRow({
             </a>
           </div>
         </div>
-      ) : null}
+      </Collapsible>
     </li>
   );
 }

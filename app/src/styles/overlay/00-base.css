@@ -92,6 +92,8 @@
   --p-enter-ease: cubic-bezier(0.4, 0, 0.2, 1);
   --p-enter-delay-head: 0.08s;
   --p-pop-dur: 0.2s;
+  /* 折りたたみ・開閉の長さ（.p-collapsible など） */
+  --p-collapse-dur: 0.3s;
   font-family: var(
     --p-font,
     'Inter',
@@ -186,5 +188,6 @@
   #portal-overlay {
     --p-enter-dur: 0.01ms;
     --p-pop-dur: 0.01ms;
+    --p-collapse-dur: 0.01ms;
   }
 }

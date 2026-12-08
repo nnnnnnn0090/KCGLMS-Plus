@@ -86,6 +86,11 @@
   padding: 0;
   list-style: none;
 }
+#portal-overlay .p-lms-msg {
+  transition:
+    background-color var(--p-collapse-dur) var(--p-enter-ease),
+    box-shadow var(--p-collapse-dur) var(--p-enter-ease);
+}
 #portal-overlay .p-lms-msg + .p-lms-msg {
   border-top: 1px solid var(--p-border-light);
 }
@@ -133,6 +138,18 @@
   flex-direction: column;
   gap: 0.1rem;
   min-width: 0;
+}
+/* 押して見出し（件名 ⇔ コース・送信者）が入れ替わったときは、ふわっと出す */
+#portal-overlay .p-lms-msg__main.is-swapped {
+  animation: p-lms-msg-swap var(--p-collapse-dur) var(--p-enter-ease) both;
+}
+@keyframes p-lms-msg-swap {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 #portal-overlay .p-lms-msg__line {
   display: flex;
@@ -206,7 +223,9 @@
   width: 0.85rem;
   height: 0.85rem;
   color: var(--p-text-dim);
-  transition: transform 0.2s ease;
+  transition:
+    transform var(--p-collapse-dur) var(--p-enter-ease),
+    color var(--p-collapse-dur) var(--p-enter-ease);
 }
 #portal-overlay .p-lms-msg.is-open .p-lms-msg__chevron {
   transform: rotate(180deg);
@@ -297,8 +316,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #portal-overlay .p-lms-msg,
   #portal-overlay .p-lms-msg__chevron {
     transition: none;
+  }
+  #portal-overlay .p-lms-msg__main.is-swapped {
+    animation: none;
   }
   #portal-overlay .p-lms-msgs-refresh__spinner {
     animation: none;
