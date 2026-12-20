@@ -141,6 +141,30 @@
   scrollbar-width: thin;
   scrollbar-color: var(--p-scroll-thumb) var(--p-scroll-track);
 }
+/* 操作中に周りのラベルを選択しない。本文や表はコピーできるままにする。 */
+#portal-overlay
+  :where(
+    .p-header,
+    .p-main-head,
+    .p-panel-head,
+    .p-cal-toolbar,
+    .p-site-footer,
+    .p-nav-btn,
+    .p-shortcut,
+    .p-link-edit-item,
+    button,
+    summary,
+    [role='button'],
+    [role='tab'],
+    [role='toolbar']
+  ) {
+  user-select: none;
+}
+/* 見出し内のお知らせの件名や、設定・編集用の入力欄は選択できるようにする。 */
+#portal-overlay
+  :where(.p-news-detail-title, input, textarea, [contenteditable]:not([contenteditable='false'])) {
+  user-select: text;
+}
 /* WebKit / Blink: 内側スクロール容器用 */
 #portal-overlay > .p-overlay-scroller::-webkit-scrollbar {
   width: 12px;
