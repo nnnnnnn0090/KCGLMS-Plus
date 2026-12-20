@@ -204,4 +204,37 @@ describe('extension-runtime', () => {
     await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
     expect(fetchMock).toHaveBeenCalledOnce();
   });
+
+  describe('development builds: ignore the master switch', () => {
+    const DEV_KEY = 'kcgExtensionDevIgnoreMasterSwitch';
+    afterEach(() => {
+      localStorage.removeItem(DEV_KEY);
+      vi.unstubAllEnvs();
+    });
+
+    it('stays on and skips the server check when the switch is on', async () => {
+      localStorage.setItem(DEV_KEY, '1');
+      sessionStorage.setItem(REMOTE_KILL_SWITCH_SESSION_KEY, '1');
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+      await expect(isExtensionOperationallyEnabled()).resolves.toBe(true);
+      expect(isExtensionBlockedByRemoteKillSwitch()).toBe(false);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('is ignored in distribution builds', async () => {
+      // 配布用かはビルドの時点で決まるので、配布用として読み込み直す
+      vi.stubEnv('VITE_PORTAL_DISTRIBUTION_BUILD', '1');
+      vi.resetModules();
+      const dist = await import('./runtime');
+      localStorage.setItem(DEV_KEY, '1');
+      sessionStorage.setItem(REMOTE_KILL_SWITCH_SESSION_KEY, '1');
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue({ ok: true, json: async () => ({ enabled: false }) }),
+      );
+      await expect(dist.isExtensionOperationallyEnabled()).resolves.toBe(false);
+      expect(dist.isExtensionBlockedByRemoteKillSwitch()).toBe(true);
+    });
+  });
 });

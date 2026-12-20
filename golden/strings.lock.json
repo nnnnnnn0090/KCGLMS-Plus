@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-20T15:43:14.043Z",
+  "generatedAt": "2026-12-20T15:43:15.527Z",
   "files": {
     "src/contract/api-paths.ts": "57beb3ebc3946083dd783089f173dddcb94b2fb918da81814c57ff153e90fa13",
-    "src/contract/distribution-build.ts": "06b4e2888c54cbdd27d6057119961d977237607e9ff6261df7e9f4ca2707ffa5",
+    "src/contract/distribution-build.ts": "02613bd34f745effde1c31b56c81644e03faa136f3779e37819670f592beac1f",
     "src/contract/dom.ts": "91a05601a95f7522ead158d7cc7919677fb4933988b0d7322ec9fd9a999854d6",
     "src/contract/messages.ts": "82cd3699f1fb34ed87f32f1c396ff476af4909072ef4efe8778845e975526a2c",
     "src/contract/origins.ts": "c6c293f66ceb38e4820cec974876ee01802d5c870f541153081d04b0e8d19967",
@@ -11,7 +11,7 @@
     "src/contract/portal-sync-status.ts": "190b8756ba23bf0d70e4958f29b0476315c8f0efbfd0e79a6ca87a42e9154c83",
     "src/contract/portal-synced-storage.test.ts": "e51f9905339a21ef1e9e807f8ed3f99a0162db6cb2853dc4483f952d48686668",
     "src/contract/portal-synced-storage.ts": "00a925db1a58a1b4a9e7b6bbec77a857e1b12df8e7b1cb020d42d8b09529e78e",
-    "src/contract/storage-keys.ts": "2bd0dbe09229729d669f8b61477bb5a05d6330aa10676a14234086667ba7837e",
+    "src/contract/storage-keys.ts": "653b04e1c45755b65092a44b278007902def6f077ab7ee2eec1181b5b348cf3c",
     "src/contract/sync.ts": "bd901723ea3fb45dfae95d615c2b7274f4c695b847bc64b2d4d159fe311684d0",
     "src/contract/telemetry-auth.test.ts": "8a0194f93e8143d6b7e46866904e6888042a10986d772e8c6776c6fabdb00c25",
     "src/contract/telemetry-auth.ts": "767c4e51e6071350e374a3ab3347217520fa88990a282958761aa87dd47112cf",
@@ -35,7 +35,7 @@
     "src/domain/themes/theme-tokens.ts": "8f02a11b14f3ba37934c04ce493e7331e9218f5e22476158e389a4013805b5ab"
   },
   "groups": {
-    "contract": "2bfb4a8e50890df48f1c62dc18aa5dfdafa36c5bbd6410f3ecc714cf802ed7ac",
+    "contract": "015ec0ff84d988acbed4658f1e992dce8b05b53df4547a26b232be4966c1c292",
     "i18n": "4036b80da94cdf4a7d46c12511709900662fb1acdd4d9b660f061a5127eafa04",
     "themeSources": "a092ae9ddeb8d8a78ab4115e1c049da687ba58310ec6e98f127cd82bd7f12d16"
   },

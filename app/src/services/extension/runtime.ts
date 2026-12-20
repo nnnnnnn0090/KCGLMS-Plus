@@ -4,9 +4,11 @@
  * どちらの状態も、ページを読み直すまで同じタブの中で覚えておく。
  */
 
+import { PORTAL_DEV_BUILD } from '../../contract/distribution-build';
 import { EXTENSION_ENABLED_URL, KING_LMS_ORIGIN } from '../../contract/origins';
 import { SK } from '../../contract/storage-keys';
 import { storageClient } from '../../platform/storage/client';
+import { DEV_FLAGS, readDevFlag, syncDevFlag, type DevFlag } from './dev-modes';
 import { hideExtensionDisabledNotice, showExtensionDisabledNotice } from './disabled-notice';
 
 type ExtensionEnabledResponse = { enabled?: unknown };
@@ -18,7 +20,9 @@ const OPERATIONAL_WATCH_DATASET_KEY = 'kcgExtRuntimeWatch';
 const USER_DISABLED_LOCAL_KEY = 'kcgExtensionUserDisabled';
 const USER_WATCH_DATASET_KEY = 'kcgExtUserWatch';
 
+/** サーバー側の停止を、このタブで覚えているか（「従わない」がオンなら覚えていても無視する） */
 function readRemoteKillSwitchFlag(): boolean {
+  if (readDevFlag(DEV_FLAGS.ignoreMasterSwitch)) return false;
   try {
     return sessionStorage.getItem(REMOTE_KILL_SWITCH_SESSION_KEY) === '1';
   } catch {
@@ -69,6 +73,20 @@ function applyUserDisabled(disabled: boolean): void {
   if (writeUserDisabledFlag(disabled)) location.reload();
 }
 
+/** 配布用ビルドでは空（開発用の切り替えを読まず、写しも作らない） */
+const DEV_FLAG_LIST: readonly DevFlag[] = PORTAL_DEV_BUILD ? Object.values(DEV_FLAGS) : [];
+
+/** 開発用の切り替えを storage の値に合わせ、変わったものがあれば読み込み直す */
+function applyDevFlags(read: (storageKey: string) => unknown): void {
+  let changed = false;
+  for (const flag of DEV_FLAG_LIST) {
+    const value = read(flag.storageKey);
+    if (value === undefined) continue;
+    if (syncDevFlag(flag, value === true)) changed = true;
+  }
+  if (changed) location.reload();
+}
+
 /**
  * 拡張の storage（オン／オフの正）とページ側の写しを突き合わせ、ずれていたら直して再読み込みする。
  * 開いているあいだに切り替えられたときも追従する。storage が無い MAIN ワールドでは何もしない。
@@ -79,17 +97,23 @@ function startUserToggleWatch(): void {
     (typeof chrome !== 'undefined' && Boolean(chrome.storage?.local));
   if (!hasStorage || document.documentElement.dataset[USER_WATCH_DATASET_KEY]) return;
   document.documentElement.dataset[USER_WATCH_DATASET_KEY] = '1';
-  void storageClient
-    .get(SK.extensionUserDisabled)
-    .then((data) => applyUserDisabled(data[SK.extensionUserDisabled] === true));
+  const devKeys = DEV_FLAG_LIST.map((f) => f.storageKey);
+  void storageClient.get([SK.extensionUserDisabled, ...devKeys]).then((data) => {
+    applyDevFlags((key) => data[key] ?? false);
+    applyUserDisabled(data[SK.extensionUserDisabled] === true);
+  });
   storageClient.onChanged((changes, area) => {
-    if (area !== 'local' || !(SK.extensionUserDisabled in changes)) return;
-    applyUserDisabled(changes[SK.extensionUserDisabled]?.newValue === true);
+    if (area !== 'local') return;
+    applyDevFlags((key) => (key in changes ? changes[key]?.newValue === true : undefined));
+    if (SK.extensionUserDisabled in changes) {
+      applyUserDisabled(changes[SK.extensionUserDisabled]?.newValue === true);
+    }
   });
 }
 
 /** 取得失敗時は直前の状態を維持する。未停止のタブでは従来どおり動作する。 */
 export async function isExtensionOperationallyEnabled(): Promise<boolean> {
+  if (readDevFlag(DEV_FLAGS.ignoreMasterSwitch)) return true;
   try {
     const response = await fetch(EXTENSION_ENABLED_URL, { cache: 'no-store' });
     if (!response.ok) return !readRemoteKillSwitchFlag();

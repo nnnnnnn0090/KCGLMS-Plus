@@ -91,6 +91,17 @@ export const SK = {
    * 各ページは `localStorage` の写しで同期的に判定し、ここが変わったら写しを直して再読み込みする。
    */
   extensionUserDisabled: 'portalThemeExtensionUserDisabled',
+  /**
+   * 開発用ビルドだけ: ツールバーのメニューで「マスタースイッチに従わない」をオンにしたら true。
+   * サーバー側の停止（`/extension-enabled`）を無視して動く。配布用ビルドでは読まない。
+   * 各ページは `localStorage` の写しで同期的に判定し、ここが変わったら写しを直して再読み込みする。
+   */
+  devIgnoreMasterSwitch: 'portalThemeDevIgnoreMasterSwitch',
+  /**
+   * 開発用ビルドだけ: ツールバーのメニューで「デモデータを使う」をオンにしたら true。
+   * ポータルの API の代わりに架空のデータを返す（見せる用・E2E 用）。配布用ビルドでは読まない。
+   */
+  devPortalDemoData: 'portalThemeDevPortalDemoData',
 } as const;
 
 /** background: 初回インストール後のポータル自動オープン待ち */
