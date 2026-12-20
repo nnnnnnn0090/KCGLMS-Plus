@@ -5,6 +5,9 @@ export const MSG = {
   kogiCalendar: 'portalThemeKogiCalendarCaptured',
   hoshuCalendar: 'portalThemeHoshuCalendarCaptured',
   campusCalendar: 'portalThemeCampusCalendarCaptured',
+  teikishikenCalendar: 'portalThemeTeikishikenCalendarCaptured',
+  holidayCalendar: 'portalThemeHolidayCalendarCaptured',
+  sonotaCalendar: 'portalThemeSonotaCalendarCaptured',
   kyukoInfo: 'portalThemeKyukoInfoCaptured',
   hokoInfo: 'portalThemeHokoInfoCaptured',
   kyoshitsuChange: 'portalThemeKyoshitsuChangeInfoCaptured',
@@ -13,6 +16,10 @@ export const MSG = {
   deliveredNews: 'portalThemeDeliveredNewsCaptured',
   newTopics: 'portalThemeNewTopicsCaptured',
   kogiNews: 'portalThemeKogiNewsCaptured',
+  newsImportantHome: 'portalThemeNewsImportantHomeCaptured',
+  newsTopCountHome: 'portalThemeNewsTopCountHomeCaptured',
+  newsHomeReplies: 'portalThemeNewsHomeRepliesCaptured',
+  newsTopCountReplyable: 'portalThemeNewsTopCountReplyableCaptured',
   userHtmlLink: 'portalThemeUserHtmlLinkCaptured',
   userHtmlLinkMe: 'portalThemeUserHtmlLinkMeCaptured',
 } as const;
@@ -30,6 +37,8 @@ export const FETCH_HOOK = {
   pageFetch: 'portalThemePageFetchRequest',
   /** 認証付き API 呼び出し（GET/POST） */
   portalApiRequest: 'portalThemePortalApiRequest',
+  /** 認証付き API 呼び出し（multipart/form-data。返信の送信に使う） */
+  portalApiMultipartRequest: 'portalThemePortalApiMultipartRequest',
   /** portalApiRequest の応答 */
   portalApiResponse: 'portalThemePortalApiResponse',
   /** 学ポータル本体 `li.logoff` のログアウト（MAIN ワールドで実行） */

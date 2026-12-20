@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-20T15:42:51.869Z",
+  "generatedAt": "2026-12-20T15:43:14.043Z",
   "files": {
-    "src/contract/api-paths.ts": "aaaf9ad2757f0ec6a156c5617712091696cae4f9dca754a3a39aa2f4dab71f4a",
+    "src/contract/api-paths.ts": "57beb3ebc3946083dd783089f173dddcb94b2fb918da81814c57ff153e90fa13",
     "src/contract/distribution-build.ts": "06b4e2888c54cbdd27d6057119961d977237607e9ff6261df7e9f4ca2707ffa5",
     "src/contract/dom.ts": "91a05601a95f7522ead158d7cc7919677fb4933988b0d7322ec9fd9a999854d6",
-    "src/contract/messages.ts": "472d2e706c719d612424104ce8d5d6b88d58a54534a70ef6a73e2750cb089861",
+    "src/contract/messages.ts": "82cd3699f1fb34ed87f32f1c396ff476af4909072ef4efe8778845e975526a2c",
     "src/contract/origins.ts": "c6c293f66ceb38e4820cec974876ee01802d5c870f541153081d04b0e8d19967",
     "src/contract/portal-student-key.ts": "dba9d8d2bd60bf8a9edb81b1d8d1908d69027a849808fd31b15f36935fbfcc9a",
     "src/contract/portal-sync-secret.ts": "87eba096ed20d257e287cfa443feea89338e53c9a647a5fb5d07210563524509",
@@ -35,7 +35,7 @@
     "src/domain/themes/theme-tokens.ts": "8f02a11b14f3ba37934c04ce493e7331e9218f5e22476158e389a4013805b5ab"
   },
   "groups": {
-    "contract": "b830e135744418e8128b0a9fbf00e07666f48f2fcec9722e951a6e0f2871ba23",
+    "contract": "2bfb4a8e50890df48f1c62dc18aa5dfdafa36c5bbd6410f3ecc714cf802ed7ac",
     "i18n": "4036b80da94cdf4a7d46c12511709900662fb1acdd4d9b660f061a5127eafa04",
     "themeSources": "a092ae9ddeb8d8a78ab4115e1c049da687ba58310ec6e98f127cd82bd7f12d16"
   },
