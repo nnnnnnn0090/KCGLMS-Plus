@@ -178,15 +178,26 @@ export async function migrateLocalCustomLinks(
   custom: ReadonlyArray<{ midashi: string; url: string }>,
 ): Promise<void> {
   if (custom.length === 0) return;
-  await mutatePortalUserLinks((latest) => {
-    let links = latest;
-    for (const item of custom) {
-      const midashi = item.midashi.trim();
-      const url = item.url.trim();
-      if (!midashi || !url) continue;
-      links = [...links, createPortalUserLinkDraft(links, midashi, url)];
+  await withPortalUserLinksLock(async () => {
+    const links = await fetchPortalUserLinks();
+    const wanted = custom
+      .map(({ midashi, url }) => ({ midashi: midashi.trim(), url: url.trim() }))
+      .filter((item) => item.midashi && item.url);
+    const contains = (rows: PortalUserLink[], item: { midashi: string; url: string }) =>
+      rows.some((row) => !row.delFlg && row.midashi === item.midashi && row.url === item.url);
+
+    // 別タブでの移行や、保存直後に中断した移行を繰り返しても同じリンクを増やさない。
+    const count = links.length;
+    for (const item of wanted) {
+      if (!contains(links, item))
+        links.push(createPortalUserLinkDraft(links, item.midashi, item.url));
     }
-    return links;
+    if (links.length === count) return;
+    await savePortalUserLinks(links);
+    const saved = await fetchPortalUserLinks();
+    if (!wanted.every((item) => contains(saved, item))) {
+      throw new PortalUserLinksError('migration: links missing after save', 'rejected');
+    }
   });
   refreshPortalUserLinks();
 }

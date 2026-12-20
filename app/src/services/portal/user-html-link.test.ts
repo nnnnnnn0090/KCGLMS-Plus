@@ -9,6 +9,10 @@ vi.mock('./api-client', () => ({ portalApiRequest }));
 vi.mock('./page-fetch', () => ({ pageFetch }));
 vi.mock('./inbox', () => ({ pushHomePortalMessage }));
 
+const local = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }));
+vi.mock('../storage', () => ({ default: local }));
+import { SK } from '../../contract/storage-keys';
+import { migrateShortcutLayout, saveShortcutLayout } from './shortcut-layout';
 import { MSG } from '../../contract/messages';
 import {
   addPortalUserLink,
@@ -43,6 +47,7 @@ function serve(links: unknown[]) {
   portalApiRequest.mockImplementation(async (method: string, _url: string, body?: unknown) => {
     if (method === 'POST') {
       saved.push(body);
+      links = body as unknown[];
       return { ok: true, status: 200, json: {} };
     }
     return { ok: true, status: 200, json: links };
@@ -140,5 +145,35 @@ describe('changing the links', () => {
       { midashi: ' ', url: 'https://b.example/' },
     ]);
     expect(saved).toHaveLength(1);
+  });
+});
+
+describe('旧ショートカットの移行', () => {
+  const item = { midashi: 'Link x', url: 'https://example.com/x' };
+  const raw = { order: [], hidden: [], custom: [item] };
+  beforeEach(() => {
+    local.get.mockReset().mockResolvedValue({ [SK.shortcutConfig]: raw });
+    local.set.mockReset();
+  });
+  it('通信失敗や保存後の欠落時に端末のリンクを消さない', async () => {
+    portalApiRequest.mockResolvedValueOnce({ ok: false, status: 503 });
+    await expect(migrateShortcutLayout(raw)).rejects.toThrow();
+    portalApiRequest.mockResolvedValue({ ok: true, status: 200, json: [] });
+    await expect(migrateShortcutLayout(raw)).rejects.toThrow();
+    expect(local.set).not.toHaveBeenCalled();
+    await saveShortcutLayout({ order: ['b'], hidden: [] });
+    expect(local.set).toHaveBeenCalledWith({ [SK.shortcutConfig]: { ...raw, order: ['b'] } });
+  });
+  it('複数タブと再試行で転送を重複させず、転送中の編集を残す', async () => {
+    const saved = serve([]);
+    const newer = { midashi: 'new', url: 'https://example.com/y' };
+    local.get.mockResolvedValue({
+      [SK.shortcutConfig]: { ...raw, order: ['b'], custom: [item, newer] },
+    });
+    await Promise.all([migrateShortcutLayout(raw), migrateShortcutLayout(raw)]);
+    expect(saved).toHaveLength(1);
+    expect(local.set).toHaveBeenCalledWith({
+      [SK.shortcutConfig]: { ...raw, order: ['b'], custom: [newer] },
+    });
   });
 });
