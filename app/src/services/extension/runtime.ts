@@ -4,7 +4,7 @@
  * どちらの状態も、ページを読み直すまで同じタブの中で覚えておく。
  */
 
-import { EXTENSION_ENABLED_URL } from '../../contract/origins';
+import { EXTENSION_ENABLED_URL, KING_LMS_ORIGIN } from '../../contract/origins';
 import { SK } from '../../contract/storage-keys';
 import { storageClient } from '../../platform/storage/client';
 import { hideExtensionDisabledNotice, showExtensionDisabledNotice } from './disabled-notice';
@@ -101,6 +101,8 @@ export async function isExtensionOperationallyEnabled(): Promise<boolean> {
 }
 
 function syncDisabledNotice(): void {
+  // King LMS では連携の停止・再開だけを反映し、授業画面に案内を重ねない。
+  if (location.origin === KING_LMS_ORIGIN) return;
   if (readRemoteKillSwitchFlag()) showExtensionDisabledNotice();
   else hideExtensionDisabledNotice();
 }

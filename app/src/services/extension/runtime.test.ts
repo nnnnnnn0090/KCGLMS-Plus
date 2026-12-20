@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EXTENSION_ENABLED_URL } from '../../contract/origins';
+import { EXTENSION_ENABLED_URL, KING_LMS_ORIGIN, PORTAL_ORIGIN } from '../../contract/origins';
 import {
   isExtensionBlockedByRemoteKillSwitch,
   isExtensionOperationallyEnabled,
@@ -57,7 +57,7 @@ describe('extension-runtime', () => {
 
   it('marks session and reloads when kill switch turns off asynchronously', async () => {
     const reload = vi.fn();
-    vi.stubGlobal('location', { ...location, reload });
+    vi.stubGlobal('location', { ...location, origin: PORTAL_ORIGIN, reload });
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -73,6 +73,39 @@ describe('extension-runtime', () => {
     expect(document.getElementById(NOTICE_ID)?.shadowRoot?.textContent).toContain(
       'KCGLMS+ はメンテナンス中です',
     );
+  });
+
+  it('King LMS で停止を検知しても、停止状態だけを反映して案内は出さない', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...location, origin: KING_LMS_ORIGIN, reload });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ enabled: false }) }),
+    );
+
+    startExtensionOperationalWatch();
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    expect(isExtensionBlockedByRemoteKillSwitch()).toBe(true);
+    expect(document.getElementById(NOTICE_ID)).toBeNull();
+  });
+
+  it('停止後に King LMS を再読込しても、DOM 構築時と両スクリプトの起動時に案内を出さない', () => {
+    sessionStorage.setItem(REMOTE_KILL_SWITCH_SESSION_KEY, '1');
+    vi.stubGlobal('location', { ...location, origin: KING_LMS_ORIGIN });
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
+    const body = document.body;
+    body.remove();
+    try {
+      startExtensionOperationalWatch();
+    } finally {
+      document.documentElement.append(body);
+    }
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    expect(document.getElementById(NOTICE_ID)).toBeNull();
+    startExtensionOperationalWatch();
+    expect(document.getElementById(NOTICE_ID)).toBeNull();
+    expect(isExtensionBlockedByRemoteKillSwitch()).toBe(true);
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it('clears session and reloads when kill switch turns back on while blocked', async () => {
