@@ -4,9 +4,12 @@
 
 import { FETCH_HOOK } from '../../contract/messages';
 import { PORTAL_API_RESPONSE_DEADLINE_MS } from '../../contract/timing';
-import { postPortalApiRequest } from '../../platform/messaging/page-bus';
+import {
+  postPortalApiMultipartRequest,
+  postPortalApiRequest,
+} from '../../platform/messaging/page-bus';
 
-interface PortalApiResponse<T = unknown> {
+export interface PortalApiResponse<T = unknown> {
   ok: boolean;
   status: number;
   json: T;
@@ -19,13 +22,8 @@ function randomRequestId(): string {
   return `portal-api-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-/** ログイン中の権限でポータルの API を呼ぶ（ページのフックに頼み、応答を待つ）。決まった時間内に応答がなければ失敗にする */
-export function portalApiRequest<T = unknown>(
-  method: 'GET' | 'POST',
-  url: string,
-  body?: unknown,
-): Promise<PortalApiResponse<T>> {
-  const id = randomRequestId();
+/** 依頼の id に対応する応答を待つ。決まった時間内に応答がなければ失敗にする */
+function awaitPortalApiResponse<T>(id: string, send: () => void): Promise<PortalApiResponse<T>> {
   return new Promise((resolve, reject) => {
     const timeout = window.setTimeout(() => {
       window.removeEventListener('message', onMessage);
@@ -47,11 +45,32 @@ export function portalApiRequest<T = unknown>(
     };
 
     window.addEventListener('message', onMessage);
+    send();
+  });
+}
+
+/** ログイン中の権限でポータルの API を呼ぶ（ページのフックに頼み、応答を待つ）。決まった時間内に応答がなければ失敗にする */
+export function portalApiRequest<T = unknown>(
+  method: 'GET' | 'POST',
+  url: string,
+  body?: unknown,
+): Promise<PortalApiResponse<T>> {
+  const id = randomRequestId();
+  return awaitPortalApiResponse<T>(id, () =>
     postPortalApiRequest({
       id,
       method,
       url,
       body: body === undefined ? undefined : JSON.stringify(body),
-    });
-  });
+    }),
+  );
+}
+
+/** ログイン中の権限で、multipart/form-data の POST を送る（返信と添付ファイル） */
+export function portalApiMultipart<T = unknown>(
+  url: string,
+  fields: ReadonlyArray<readonly [string, string | File]>,
+): Promise<PortalApiResponse<T>> {
+  const id = randomRequestId();
+  return awaitPortalApiResponse<T>(id, () => postPortalApiMultipartRequest({ id, url, fields }));
 }

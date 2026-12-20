@@ -5,6 +5,7 @@
 import type { CalendarWeekStart } from '../../domain/calendar/dates';
 import type { AppLanguage } from '../../domain/i18n/languages';
 import type { CustomCalEvent } from '../../domain/calendar/custom-events';
+import type { HolidayMap } from '../../domain/calendar/holidays';
 
 /** グリッド描画時の表示オプション */
 export interface ViewMeta {
@@ -17,9 +18,9 @@ export interface ViewMeta {
   weekStart: CalendarWeekStart;
   /** グリッド内固定文言の表示言語 */
   language?: AppLanguage;
-  /** プロモーションデモ等で「今日」の表示日を差し替える */
+  /** 「今日」として印を付ける日（省略時は端末の今日。テストで日付を固定するのに使う） */
   todayIso?: string;
-  /** 課題ステータス判定に使う現在時刻 */
+  /** 課題の状態（期限切れなど）の判定に使う現在時刻（省略時は今。テストで固定するのに使う） */
   nowMs?: number;
   /**
    * 授業カレンダー月表示の日セルへ差し込む追加予定。
@@ -28,4 +29,6 @@ export interface ViewMeta {
   customEvents?: readonly CustomCalEvent[];
   /** 授業カレンダーの「講義キー + 日付 → 第 n 回」（`buildKogiSessionIndex` の結果） */
   kogiSessionIndex?: ReadonlyMap<string, number>;
+  /** 日付 → 休日名（ポータルの休日カレンダー）。該当する日のセルに印を付ける */
+  holidays?: HolidayMap;
 }

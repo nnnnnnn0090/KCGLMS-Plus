@@ -38,7 +38,7 @@ export interface Settings {
   autoSyncKingLmsMessages: boolean;
   /** Web メール（home2）を拡張機能の画面で開く */
   home2WebMailOverlay: boolean;
-  /** キャリアプラン（cplan）を拡張機能の画面で開く */
+  /** キャンパスプラン（cplan）を拡張機能の画面で開く */
   cplanOverlay: boolean;
   /** カレンダーの週の始まり */
   calendarWeekStart: CalendarWeekStart;

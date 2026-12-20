@@ -19,7 +19,7 @@ export interface PortalUserLink {
 }
 
 /** API の 1 行をマイリンクとして読む。見出しか URL がない、番号が読めないものは null */
-export function parsePortalUserLink(x: unknown): PortalUserLink | null {
+function parsePortalUserLink(x: unknown): PortalUserLink | null {
   if (!isRecord(x)) return null;
   if (typeof x.midashi !== 'string' || typeof x.url !== 'string') return null;
   const linkNo = typeof x.linkNo === 'number' ? x.linkNo : Number(x.linkNo);

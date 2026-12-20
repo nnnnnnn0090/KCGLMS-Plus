@@ -1,148 +1,193 @@
-/** お知らせの一覧ページ。年度を切り替えられ、配信元・カテゴリ・キーワードで絞り込める。 */
+/**
+ * お知らせの一覧ページ（2026 年 12 月のポータル更新後の形）。
+ *
+ * - 期間: 最新 6 か月・最新 12 か月・日付指定
+ * - 種類: 全て・重要・期限付き・通知以外・通知のみ・スター付き（返信を使える人は返信も）
+ * - 全てを検索（キーワードでサーバーを検索）、全て既読にする、スターの付け外し
+ * - 手元の絞り込み: 配信元・カテゴリ・重要度・未読のみ・キーワード、拾得物のタブ
+ */
 
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { urls, portalLastLoginRaw } from '../../services/portal/api';
-import { pageFetch } from '../../services/portal/page-fetch';
-import { currentNendo } from '../../domain/calendar/dates';
-import type { PortalCapturedMessage } from '../../domain/portal/types';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { portalCanAccessNewsReply } from '../../services/portal/api';
+import { fetchNewsList, markAllNewsRead, setNewsFavourite } from '../../services/portal/news';
+import type { KinoMessagePayload } from '../../domain/portal/messages-home';
+import { kinoFromPortalMessage } from '../../domain/portal/messages-pages';
+import type { NewsListItem, PortalCapturedMessage } from '../../domain/portal/types';
+import {
+  DEFAULT_NEWS_MONTH_DURATION,
+  filterNewsList,
+  isNewsMonthDuration,
+  sameNewsListQuery,
+  withNewsFavourite,
+  type NewsListQuery,
+} from '../../domain/portal/news';
 import { usePortalMessage } from '../hooks/usePortalMessage';
-import type { NewsListItem } from '../../domain/portal/types';
-import {
-  reduceNewsListPortalMessage,
-  type NewsListPortalState,
-} from '../../domain/portal/messages-pages';
-import {
-  parsePortalNewsListFilters,
-  type ParsedNewsListFilters,
-} from '../../domain/portal/news-list-filters';
 import { PageShell } from '../layout/PageShell';
 import { KinoPanel } from '../home/KinoPanel';
-import { NewsList } from '../home/NewsList';
-import { NewsTabs, type NewsTab } from '../home/NewsTabs';
+import { NewsList, type NewsListFavouriteControl } from '../home/NewsList';
+import { NewsTabs } from '../home/NewsTabs';
+import { NewsFilterAside, useNewsLocalFilters } from '../news/NewsFilterAside';
+import {
+  NewsDateSearchForm,
+  NewsKindNav,
+  NewsToolbar,
+  newsStatusMessage,
+  type DurationChoice,
+  type KindTab,
+} from '../news/NewsListControls';
 import { useI18n } from '../i18n';
-import { isLostPropertyNews } from '../../domain/portal/news-classification';
 
-type NewsItem = NewsListItem;
+type DateRange = { from: string; to: string };
+
+/** 一覧の取り方を決める。キーワード検索が最優先、スターは期間を使わない */
+function queryFor(
+  searchKeyword: string | null,
+  kind: KindTab,
+  duration: DurationChoice,
+  dateRange: DateRange | null,
+): NewsListQuery | null {
+  if (searchKeyword !== null) return { kind: 'keyword', keyword: searchKeyword };
+  if (kind === 'star') return { kind: 'favourites' };
+  if (duration === 'search') {
+    return dateRange ? { kind: 'date', from: dateRange.from, to: dateRange.to, key: kind } : null;
+  }
+  return { kind: 'month', months: duration, key: kind };
+}
+
+/** 一覧を取る。古い条件の応答は捨てる。reload を呼ぶと同じ条件で取り直す */
+function useNewsListFetch(query: NewsListQuery | null) {
+  const [items, setItems] = useState<NewsListItem[] | null>(null);
+  /** 取れなかったときのポータルの文言（null は失敗していない。空文字は文言なし） */
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState(0);
+  const latestQuery = useRef<NewsListQuery | null>(query);
+  latestQuery.current = query;
+
+  useEffect(() => {
+    setLoadError(null);
+    if (!query) {
+      setItems([]);
+      return;
+    }
+    let cancelled = false;
+    setItems(null);
+    void fetchNewsList(query).then((res) => {
+      const current = latestQuery.current;
+      if (cancelled || !current || !sameNewsListQuery(current, query)) return;
+      setItems(res.ok ? res.items : []);
+      if (!res.ok) setLoadError(res.message);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [query, reloadTick]);
+
+  const reload = useCallback(() => setReloadTick((n) => n + 1), []);
+  return { items, setItems, loadError, reload };
+}
+
+/** スターの付け外し。先に画面を変え、失敗したら戻す */
+function useFavouriteToggle(
+  setItems: (update: (prev: NewsListItem[] | null) => NewsListItem[] | null) => void,
+  onFailed: (message: string) => void,
+  favouritesOnly: boolean,
+): NewsListFavouriteControl {
+  const inFavourites = useRef(favouritesOnly);
+  inFavourites.current = favouritesOnly;
+  const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
+  const onToggle = useCallback(
+    (id: string, next: boolean) => {
+      setPendingIds((prev) => new Set(prev).add(id));
+      setItems((prev) => (prev ? withNewsFavourite(prev, id, next) : prev));
+      void setNewsFavourite(id, next).then((res) => {
+        setPendingIds((prev) => {
+          const rest = new Set(prev);
+          rest.delete(id);
+          return rest;
+        });
+        if (res.ok) {
+          if (!next && inFavourites.current) {
+            setItems((prev) => prev?.filter((item) => String(item.id) !== id) ?? null);
+          }
+          return;
+        }
+        setItems((prev) => (prev ? withNewsFavourite(prev, id, !next) : prev));
+        onFailed(res.message);
+      });
+    },
+    [setItems, onFailed],
+  );
+  return useMemo(() => ({ onToggle, pendingIds }), [onToggle, pendingIds]);
+}
 
 // ─── コンポーネント ────────────────────────────────────────────────────────
 
 /** お知らせの一覧 */
 export function NewsPage() {
   const { t } = useI18n();
-  const y0 = new Date().getFullYear();
-  const initialNendo = String(currentNendo());
+  const canReply = useMemo(() => portalCanAccessNewsReply(), []);
 
-  const [nendo, setNendo] = useState(initialNendo);
-  const [portalInbox, setPortalInbox] = useState<NewsListPortalState>({
-    kinoData: null,
-    raw: null,
-  });
-  const { kinoData, raw } = portalInbox;
-  const [checkedSenders, setCheckedSenders] = useState<Set<string>>(new Set());
-  const [checkedCats, setCheckedCats] = useState<Set<string>>(new Set());
-  const [keyword, setKeyword] = useState('');
-  const [newsTab, setNewsTab] = useState<NewsTab>('general');
-  const [filterOptions, setFilterOptions] = useState<ParsedNewsListFilters>(() =>
-    parsePortalNewsListFilters(),
-  );
-
-  // 応答が古い年度のものでないかを確認するために保持する
-  const pendingNendo = useRef<string | null>(initialNendo);
-
-  // 素ページの「絞り込み条件」DOM が後から出る場合に数回まで再読み取りする
-  useEffect(() => {
-    let cancelled = false;
-    let timeoutId = 0;
-    let tries = 0;
-    function schedule() {
-      if (cancelled) return;
-      const parsed = parsePortalNewsListFilters();
-      setFilterOptions(parsed);
-      tries++;
-      const done = (parsed.senders.length > 0 && parsed.categories.length > 0) || tries >= 50;
-      if (!done) timeoutId = window.setTimeout(schedule, 100);
-    }
-    schedule();
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timeoutId);
-    };
-  }, []);
-
-  // 初回フェッチ
-  useEffect(() => {
-    pageFetch(urls.deliveredNendo(initialNendo, portalLastLoginRaw()));
-  }, [initialNendo]);
-
-  // 年度切替フェッチ
-  function requestNendo(n: string) {
-    setNendo(n);
-    setPortalInbox((p) => ({ ...p, raw: null }));
-    pendingNendo.current = n;
-    pageFetch(urls.deliveredNendo(n, portalLastLoginRaw()));
-  }
+  const [kinoData, setKinoData] = useState<KinoMessagePayload | null>(null);
+  const [kind, setKind] = useState<KindTab>('all');
+  const [duration, setDuration] = useState<DurationChoice>(DEFAULT_NEWS_MONTH_DURATION);
+  const [dateRange, setDateRange] = useState<DateRange | null>(null);
+  const [searchKeyword, setSearchKeyword] = useState<string | null>(null);
+  const [notice, setNotice] = useState('');
+  const [markingAllRead, setMarkingAllRead] = useState(false);
+  const local = useNewsLocalFilters();
 
   const handleMessage = useCallback((msg: PortalCapturedMessage) => {
-    setPortalInbox((prev) => reduceNewsListPortalMessage(prev, msg, pendingNendo));
+    const kino = kinoFromPortalMessage(msg);
+    if (kino) setKinoData(kino);
   }, []);
-
   usePortalMessage(handleMessage);
 
-  // ── フィルタ処理 ─────────────────────────────────────────────────────────
+  const query = useMemo(
+    () => queryFor(searchKeyword, kind, duration, dateRange),
+    [searchKeyword, kind, duration, dateRange],
+  );
+  const { items, setItems, loadError, reload } = useNewsListFetch(query);
+  const onStarFailed = useCallback(
+    (message: string) => setNotice(message || t.newsPage.starFailed),
+    [t],
+  );
+  const favourites = useFavouriteToggle(setItems, onStarFailed, query?.kind === 'favourites');
 
-  function filteredList(): NewsItem[] {
-    if (!Array.isArray(raw)) return [];
-    let list = raw.filter((item) =>
-      newsTab === 'lostProperty' ? isLostPropertyNews(item) : !isLostPropertyNews(item),
-    );
-    if (checkedSenders.size > 0) {
-      list = list.filter((i) => checkedSenders.has(String(i.sender ?? '')));
-    }
-    if (checkedCats.size > 0) {
-      list = list.filter((i) => checkedCats.has(String(i.categoryCd ?? '')));
-    }
-    const kw = keyword.trim().toLowerCase();
-    if (kw) {
-      list = list.filter((i) =>
-        `${i.title ?? ''} ${i.sender ?? ''} ${i.category ?? ''} ${i.newsDate ?? ''}`
-          .toLowerCase()
-          .includes(kw),
-      );
-    }
-    return list;
+  async function handleMarkAllRead() {
+    if (markingAllRead || !window.confirm(t.newsPage.markAllReadConfirm)) return;
+    setMarkingAllRead(true);
+    const res = await markAllNewsRead();
+    setMarkingAllRead(false);
+    setNotice(res.ok ? t.newsPage.markAllReadDone : res.message || t.newsPage.markAllReadFailed);
+    if (res.ok) reload();
   }
 
-  function toggleSender(v: string) {
-    setCheckedSenders((prev) => {
-      const next = new Set(prev);
-      if (next.has(v)) next.delete(v);
-      else next.add(v);
-      return next;
-    });
+  function chooseKind(next: KindTab) {
+    setSearchKeyword(null);
+    setKind(next);
   }
 
-  function toggleCat(v: string) {
-    setCheckedCats((prev) => {
-      const next = new Set(prev);
-      if (next.has(v)) next.delete(v);
-      else next.add(v);
-      return next;
-    });
+  function chooseDuration(raw: string) {
+    setSearchKeyword(null);
+    const n = Number(raw);
+    if (raw === 'search') {
+      setDuration('search');
+      setDateRange(null);
+    } else if (isNewsMonthDuration(n)) setDuration(n);
   }
 
-  function clearFilters() {
-    setCheckedSenders(new Set());
-    setCheckedCats(new Set());
-    setKeyword('');
-  }
+  const list = useMemo(
+    () => (items ? filterNewsList(items, local.filters) : []),
+    [items, local.filters],
+  );
 
-  const list = filteredList();
-  const nendoMsg =
-    raw && raw.length > 0
-      ? t.newsPage.nendoShowing(nendo)
-      : raw !== null
-        ? t.newsPage.nendoEmpty(nendo)
-        : t.common.loading;
+  const byPeriod = kind !== 'star' && searchKeyword === null;
+  const statusMsg = newsStatusMessage(t, {
+    count: items?.length ?? null,
+    loadError,
+    searchKeyword,
+    waitingForDates: byPeriod && duration === 'search' && !dateRange,
+  });
 
   return (
     <PageShell variant="news" title={t.newsPage.title}>
@@ -150,100 +195,72 @@ export function NewsPage() {
 
       <div className="p-news-page">
         <div className="p-news-primary">
-          {/* 年度選択 */}
-          <nav className="p-news-nendo-nav" aria-label={t.newsPage.nendoAria}>
-            {Array.from({ length: 5 }, (_, k) => {
-              const n = String(y0 - k);
-              return (
-                <button
-                  key={n}
-                  type="button"
-                  className={`p-news-nendo-btn${n === nendo ? ' is-active' : ''}`}
-                  onClick={() => requestNendo(n)}
-                >
-                  {t.newsPage.nendoButton(n)}
-                </button>
-              );
-            })}
-          </nav>
+          <NewsKindNav
+            kind={kind}
+            active={searchKeyword === null}
+            canReply={canReply}
+            onChoose={chooseKind}
+          />
 
-          <p className="p-news-nendo-msg">{nendoMsg}</p>
+          <NewsToolbar
+            duration={duration}
+            showDuration={byPeriod}
+            onDuration={chooseDuration}
+            markingAllRead={markingAllRead}
+            onMarkAllRead={() => void handleMarkAllRead()}
+          />
+
+          {byPeriod && duration === 'search' ? (
+            <NewsDateSearchForm
+              initialRange={dateRange}
+              onSearch={(range) => {
+                setNotice('');
+                setDateRange(range);
+              }}
+              onMissing={() => setNotice(t.newsPage.dateRequired)}
+            />
+          ) : null}
+
+          {notice ? (
+            <p className="p-news-notice" role="status">
+              {notice}
+            </p>
+          ) : null}
+          <p className="p-news-status-msg">{statusMsg}</p>
 
           <section className="p-panel">
             <span className="p-panel-head">{t.newsPage.title}</span>
             <NewsTabs
-              activeTab={newsTab}
+              activeTab={local.filters.tab}
               generalLabel={t.newsPage.generalTab}
               lostPropertyLabel={t.newsPage.lostPropertyTab}
-              onChange={setNewsTab}
+              onChange={local.setTab}
             />
             <div className="p-panel-body" id="p-news-page-list">
-              {raw === null ? (
+              {items === null ? (
                 <p className="p-empty">{t.common.loading}</p>
+              ) : loadError !== null || !query ? (
+                <p className="p-empty">{statusMsg}</p>
               ) : (
-                <NewsList items={list} emptyMsg={t.newsPage.emptyFiltered} />
+                <NewsList
+                  items={list}
+                  emptyMsg={items.length ? t.newsPage.emptyFiltered : statusMsg}
+                  favourites={favourites}
+                />
               )}
             </div>
           </section>
         </div>
 
-        {/* 絞り込みサイドバー */}
-        <aside className="p-news-aside" aria-label={t.newsPage.filterAria}>
-          <h2 className="p-news-filter-page-title">{t.newsPage.filterTitle}</h2>
-
-          <div className="p-news-mat">
-            <h3>{t.newsPage.senderFilter}</h3>
-            <ul className="p-news-checklist">
-              {filterOptions.senders.map((s, i) => (
-                <li key={`${s.value}\t${i}`}>
-                  <input
-                    type="checkbox"
-                    id={`p-nfs-${i}`}
-                    checked={checkedSenders.has(s.value)}
-                    onChange={() => toggleSender(s.value)}
-                  />
-                  <label htmlFor={`p-nfs-${i}`}>{s.label}</label>
-                </li>
-              ))}
-            </ul>
-            <p className="p-news-mat-hint">{t.newsPage.senderHint}</p>
-          </div>
-
-          <div className="p-news-mat">
-            <h3>{t.newsPage.categoryFilter}</h3>
-            <ul className="p-news-checklist">
-              {filterOptions.categories.map((c) => (
-                <li key={c.value}>
-                  <input
-                    type="checkbox"
-                    id={`p-nfc-${c.value}`}
-                    checked={checkedCats.has(c.value)}
-                    onChange={() => toggleCat(c.value)}
-                  />
-                  <label htmlFor={`p-nfc-${c.value}`}>{c.label}</label>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="p-news-mat">
-            <h3>{t.newsPage.keyword}</h3>
-            <input
-              type="search"
-              className="p-news-kw"
-              placeholder={t.newsPage.keywordPlaceholder}
-              autoComplete="off"
-              value={keyword}
-              onChange={(e) => setKeyword(e.target.value)}
-            />
-          </div>
-
-          <div className="p-news-clear">
-            <button type="button" className="p-news-clear-btn" onClick={clearFilters}>
-              {t.newsPage.clear}
-            </button>
-          </div>
-        </aside>
+        <NewsFilterAside
+          local={local}
+          searchActive={searchKeyword !== null}
+          onSearch={(kw) => {
+            setNotice('');
+            setSearchKeyword(kw);
+          }}
+          onSearchBack={() => setSearchKeyword(null)}
+        />
       </div>
     </PageShell>
   );

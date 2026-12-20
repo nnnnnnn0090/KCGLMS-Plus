@@ -37,7 +37,9 @@ import {
 import { assignmentViewMeta, dueItemsToCalEvents, formatKingLmsCapturedAgo } from '../assignment';
 import { weekRangeContaining } from '../../../domain/calendar/dates';
 import { type DuePayload } from '../../../domain/calendar/types';
+import type { HolidayMap } from '../../../domain/calendar/holidays';
 import { CalendarShell } from './CalendarShell';
+import { KingLmsRefreshStatus } from '../../king-lms/KingLmsRefreshStatus';
 import type { I18nMessages } from '../../../domain/i18n/messages';
 import { useI18n } from '../../i18n';
 import { useKingLmsAutoSyncStep } from '../../hooks/useKingLmsAutoSync';
@@ -47,15 +49,15 @@ import { useKingLmsAutoSyncStep } from '../../hooks/useKingLmsAutoSync';
 interface AssignmentCalendarProps {
   payload: DuePayload | null;
   titles: { week: string; month: string };
-  demoTodayIso?: string;
+  /** 日付 → 休日名（ポータルの休日カレンダー） */
+  holidays?: HolidayMap;
 }
 
 interface AssignmentGridOptions {
   viewMode: 'week' | 'month';
   weekStart: CalendarWeekStart;
   language: AppLanguage;
-  demoTodayIso?: string;
-  demoNowMs?: number;
+  holidays?: HolidayMap;
 }
 
 /** 表示中の週（または月の 6 週）の範囲だけを取り出して、グリッドの HTML を作る */
@@ -75,8 +77,7 @@ function assignmentGridHtml(
     ...assignmentViewMeta,
     weekStart: o.weekStart,
     language: o.language,
-    todayIso: o.demoTodayIso,
-    nowMs: o.demoNowMs,
+    holidays: o.holidays,
   });
 }
 
@@ -127,29 +128,11 @@ function AssignmentRefreshButton({
   );
 }
 
-function AssignmentRefreshStatus({ t }: { t: I18nMessages }) {
-  const [before, after = ''] = t.calendar.assignmentRefreshLead.split('King LMS');
-  return (
-    <div className="p-assignment-refresh-status" role="status" aria-live="polite">
-      <span className="p-assignment-refresh-status__spinner" aria-hidden />
-      <div className="p-assignment-refresh-status__copy">
-        <p className="p-assignment-refresh-status__lead">
-          {before}
-          <strong>King LMS</strong>
-          {after}
-        </p>
-        <p className="p-assignment-refresh-status__hint">{t.calendar.assignmentRefreshHint}</p>
-      </div>
-    </div>
-  );
-}
-
 // ─── コンポーネント ────────────────────────────────────────────────────────
 
 /** King LMS の課題の締切を、週・月のカレンダーで表示する */
-export function AssignmentCalendar({ payload, titles, demoTodayIso }: AssignmentCalendarProps) {
-  const todayIso = demoTodayIso ?? toIsoLocal(new Date());
-  const demoNowMs = demoTodayIso ? Date.parse(`${demoTodayIso}T12:00:00+09:00`) : undefined;
+export function AssignmentCalendar({ payload, titles, holidays }: AssignmentCalendarProps) {
+  const todayIso = toIsoLocal(new Date());
   const { settings, settingsReady } = useSettings();
   const { language, t } = useI18n();
   const weekStart = settings.calendarWeekStart;
@@ -207,20 +190,9 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
       viewMode,
       weekStart,
       language,
-      demoTodayIso,
-      demoNowMs,
+      holidays,
     });
-  }, [
-    hasData,
-    events,
-    viewMode,
-    monthRef,
-    weekParams,
-    weekStart,
-    language,
-    demoTodayIso,
-    demoNowMs,
-  ]);
+  }, [hasData, events, viewMode, monthRef, weekParams, weekStart, language, holidays]);
 
   // ── グリッド HTML を DOM に反映（スワイプ中は skip） ──────────────────
   useLayoutEffect(() => {
@@ -264,7 +236,7 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
       const el = calBodyRef.current;
       if (!el) return;
 
-      const gridOpts = { viewMode, weekStart, language, demoTodayIso, demoNowMs };
+      const gridOpts = { viewMode, weekStart, language, holidays };
       // 現在の HTML（スワイプアウト用）
       const oldHtml = assignmentGridHtml(events, weekParams, monthRef, gridOpts);
 
@@ -306,8 +278,7 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
       events,
       weekStart,
       language,
-      demoTodayIso,
-      demoNowMs,
+      holidays,
     ],
   );
 
@@ -356,7 +327,12 @@ export function AssignmentCalendar({ payload, titles, demoTodayIso }: Assignment
         />
       </div>
 
-      {refreshNavigating ? <AssignmentRefreshStatus t={t} /> : null}
+      {refreshNavigating ? (
+        <KingLmsRefreshStatus
+          lead={t.calendar.assignmentRefreshLead}
+          hint={t.calendar.assignmentRefreshHint}
+        />
+      ) : null}
 
       {/* データ未取得メッセージ */}
       <div className="p-panel-body p-assignment-fetch-wrap" hidden={hasData}>

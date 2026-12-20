@@ -4,23 +4,27 @@
  */
 
 import { PORTAL_HOSTNAME } from '../../contract/origins';
+import { PORTAL_PAGE_PATHS } from '../../contract/api-paths';
+
+/** ポータルのホームの、末尾の `/` を除いた形（`/portal`） */
+const PORTAL_ROOT = PORTAL_PAGE_PATHS.home.replace(/\/+$/, '');
 
 /** ルート判定用: 末尾スラッシュを除き、空は `/portal` とみなす */
 export function normalizePortalPathname(pathname: string): string {
-  return pathname.replace(/\/+$/, '') || '/portal';
+  return pathname.replace(/\/+$/, '') || PORTAL_ROOT;
 }
 
 /** アドレスバー用: ポータルホームは常に `/portal/` を使う */
 export function canonicalPortalPathname(pathname: string): string {
   const normalized = normalizePortalPathname(pathname);
-  if (normalized === '/portal' || normalized === '/') return '/portal/';
+  if (normalized === PORTAL_ROOT || normalized === '/') return PORTAL_PAGE_PATHS.home;
   return pathname;
 }
 
 /** 現在の URL がポータルホーム相当か（`/portal` またはサイトルート `/`） */
 export function isPortalHomePathname(pathname = location.pathname): boolean {
   const normalized = normalizePortalPathname(pathname);
-  return normalized === '/portal' || normalized === '/';
+  return normalized === PORTAL_ROOT || normalized === '/';
 }
 
 const LEGACY_CONTACT_FORM_CATEGORIES = new Set(['bug', 'feature', 'account', 'community', 'other']);

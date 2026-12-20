@@ -41,6 +41,23 @@ export function postPortalApiRequest(req: {
   });
 }
 
+/**
+ * ページのフックに、multipart/form-data でポータルの API を呼ぶよう頼む（返信の送信）。
+ * fields は [名前, 値] の並び。File は postMessage でそのまま渡せる。
+ */
+export function postPortalApiMultipartRequest(req: {
+  id: string;
+  url: string;
+  fields: ReadonlyArray<readonly [string, string | File]>;
+}): void {
+  postPageMessage({
+    type: FETCH_HOOK.portalApiMultipartRequest,
+    id: req.id,
+    url: req.url,
+    fields: req.fields.map(([name, value]) => [name, value] as const),
+  });
+}
+
 /** ページのフックに、ポータル本体のログアウトを実行するよう頼む */
 export function postLogoffTrigger(): void {
   postPageMessage({ type: FETCH_HOOK.logoffTrigger });

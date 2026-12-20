@@ -1,70 +1,59 @@
 /**
- * ポータル素 HTML の「絞り込み条件」ブロックから配信元・カテゴリ一覧を抽出する。
- * （拡張オーバーレイ外の section / div.mat / ul.checkList 構造を参照）
+ * ポータルのお知らせ一覧の「絞り込み条件」から、配信元・カテゴリ・重要度の選択肢を読む。
+ *
+ * 2026 年 12 月の更新で、条件は `section.c-accordion` の中の `<details>`（見出しは `<summary>`）に
+ * 移った。見出しの文言や入れ物の形に頼らず、チェックボックスの `name`
+ * （`sender` / `category` / `importance`）で探す。拡張のオーバーレイの中のものは読まない。
  */
 
 import { PORTAL_DOM } from '../../contract/dom';
 
-interface NewsListFilterOption {
+/** 絞り込みの選択肢 1 つ */
+export interface NewsListFilterOption {
   readonly value: string;
   readonly label: string;
 }
 
-/** お知らせ一覧の絞り込みに使える配信元とカテゴリ */
+/** お知らせ一覧の絞り込みに使える配信元・カテゴリ・重要度 */
 export interface ParsedNewsListFilters {
   readonly senders: NewsListFilterOption[];
   readonly categories: NewsListFilterOption[];
+  readonly importances: NewsListFilterOption[];
 }
 
-function isOutsideOverlay(el: Element | null): boolean {
-  if (!el) return false;
+type FilterInputName = 'sender' | 'category' | 'importance';
+
+function isOutsideOverlay(el: Element): boolean {
   return !el.closest(`#${PORTAL_DOM.overlayRoot}`);
 }
 
-/** 素ページ側の「絞り込み条件」セクションを返す。 */
-function findPortalNewsFilterSection(root: Document | Element = document): HTMLElement | null {
-  for (const sec of root.querySelectorAll('section')) {
-    if (!isOutsideOverlay(sec)) continue;
-    const h2 = sec.querySelector(':scope > h2.title') ?? sec.querySelector(':scope > h2');
-    const t = h2?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
-    if (t === '絞り込み条件') return sec as HTMLElement;
-  }
-  return null;
+function labelFor(input: HTMLInputElement, doc: Document): string {
+  const byFor = input.id ? doc.querySelector(`label[for="${CSS.escape(input.id)}"]`) : null;
+  const li = input.closest('li');
+  const raw = byFor?.textContent ?? li?.querySelector('label')?.textContent ?? '';
+  return raw.replace(/\s+/g, ' ').trim();
 }
 
-function parseMatCheckboxes(
-  section: HTMLElement,
-  headingIncludes: string,
-  inputName: 'sender' | 'category',
-): NewsListFilterOption[] {
-  const mats = section.querySelectorAll('div.mat');
-  for (const mat of mats) {
-    const h3 = mat.querySelector('h3');
-    if (!h3?.textContent?.includes(headingIncludes)) continue;
-    const out: NewsListFilterOption[] = [];
-    for (const input of mat.querySelectorAll<HTMLInputElement>(
-      `input[type="checkbox"][name="${inputName}"]`,
-    )) {
-      const value = String(input.value ?? '').trim();
-      if (!value) continue;
-      const li = input.closest('li');
-      const label =
-        (li?.querySelector('label')?.textContent ?? '').replace(/\s+/g, ' ').trim() || value;
-      out.push({ value, label });
-    }
-    return out;
+function readOptions(doc: Document, name: FilterInputName): NewsListFilterOption[] {
+  const out: NewsListFilterOption[] = [];
+  const seen = new Set<string>();
+  for (const input of doc.querySelectorAll<HTMLInputElement>(
+    `input[type="checkbox"][name="${name}"]`,
+  )) {
+    if (!isOutsideOverlay(input)) continue;
+    const value = String(input.value ?? '').trim();
+    if (!value || seen.has(value)) continue;
+    seen.add(value);
+    out.push({ value, label: labelFor(input, doc) || value });
   }
-  return [];
+  return out;
 }
 
-/** ポータル DOM から絞り込み用オプションを読む。見つからないときは空配列。 */
+/** ポータルのページから絞り込みの選択肢を読む。見つからないものは空の配列 */
 export function parsePortalNewsListFilters(doc: Document = document): ParsedNewsListFilters {
-  const section = findPortalNewsFilterSection(doc);
-  if (!section) {
-    return { senders: [], categories: [] };
-  }
   return {
-    senders: parseMatCheckboxes(section, '配信元', 'sender'),
-    categories: parseMatCheckboxes(section, 'カテゴリ', 'category'),
+    senders: readOptions(doc, 'sender'),
+    categories: readOptions(doc, 'category'),
+    importances: readOptions(doc, 'importance'),
   };
 }

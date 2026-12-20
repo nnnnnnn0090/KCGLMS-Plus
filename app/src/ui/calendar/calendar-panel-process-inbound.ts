@@ -17,6 +17,7 @@
 import type { Dispatch, RefObject, SetStateAction } from 'react';
 import {
   addDaysIso,
+  calEventDayIso,
   weekRangeContaining,
   isoToMonthRef,
   type CalendarWeekStart,
@@ -109,7 +110,12 @@ function mergeBulkItems(m: CalendarPanelCalMutable, parsed: CalParams, items: Ca
     return;
   }
   // 年バルクが空なら、直前に描いた分を捨てない
-  m.bulkItems = items.length || !m.lastItems.length ? items : [...m.lastItems];
+  // 年をまたぐ週では、年間応答の対象外だった日付の予定も引き続き表示する。
+  const outside = m.lastItems.filter((event) => {
+    const day = calEventDayIso(event);
+    return day < parsed.start || day >= parsed.end;
+  });
+  m.bulkItems = items.length ? [...items, ...outside] : [...m.lastItems];
   m.bulkParsed = parsed;
   m.clientDataMode = true;
 }

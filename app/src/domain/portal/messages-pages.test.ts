@@ -4,11 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { MSG } from '../../contract/messages';
 import {
   initialKyukoPortalState,
+  isKyoshitsuChangeAllFollowing,
+  kyukoNote,
+  kinoFromPortalMessage,
   pick,
   pickUnderscore,
   reduceKyukoPortalMessage,
   reduceNewsDetailPortalMessage,
-  reduceNewsListPortalMessage,
   reduceSurveyPortalMessage,
 } from './messages-pages';
 
@@ -22,48 +24,20 @@ describe('pick', () => {
   });
 });
 
-describe('reduceNewsListPortalMessage', () => {
-  const start = { kinoData: null, raw: null };
-  const url = (nendo: string) => `https://example.com/portal/api/DeliveredNews/Nendo/${nendo}`;
-
-  it('takes the answer for the year that was asked for, then forgets the request', () => {
-    const pending = { current: '2025' };
-    const next = reduceNewsListPortalMessage(
-      start,
-      { type: MSG.deliveredNews, items: [{ id: 1 }, 2], requestUrl: url('2025') },
-      pending,
-    );
-    expect(next.raw).toEqual([{ id: 1 }]);
-    expect(pending.current).toBeNull();
-  });
-
-  it('ignores an answer for a different year', () => {
-    const pending = { current: '2025' };
-    const next = reduceNewsListPortalMessage(
-      start,
-      { type: MSG.deliveredNews, items: [{ id: 1 }], requestUrl: url('2024') },
-      pending,
-    );
-    expect(next).toBe(start);
-    expect(pending.current).toBe('2025');
-  });
-
-  it('accepts an answer whose year cannot be read, and stores the kino message', () => {
-    const pending = { current: null };
-    expect(
-      reduceNewsListPortalMessage(start, { type: MSG.deliveredNews, items: [] }, pending).raw,
-    ).toEqual([]);
-    expect(
-      reduceNewsListPortalMessage(start, { type: MSG.kinoMessage, data: { title: 'T' } }, pending)
-        .kinoData,
-    ).toEqual({ title: 'T' });
+describe('kinoFromPortalMessage', () => {
+  it('returns the kino message only when it has the right shape', () => {
+    expect(kinoFromPortalMessage({ type: MSG.kinoMessage, data: { title: 'T' } })).toEqual({
+      title: 'T',
+    });
+    expect(kinoFromPortalMessage({ type: MSG.kinoMessage, data: 3 })).toBeNull();
+    expect(kinoFromPortalMessage({ type: MSG.kyukoInfo, items: [] })).toBeNull();
   });
 });
 
 describe('reduceNewsDetailPortalMessage', () => {
   it('keeps only the detail of the open item', () => {
     const msg = { type: MSG.deliveredNewsDetail, data: { id: 5, title: 'T' } };
-    expect(reduceNewsDetailPortalMessage(null, msg, '5')).toEqual({ id: 5, title: 'T' });
+    expect(reduceNewsDetailPortalMessage(null, msg, '5')).toMatchObject({ id: '5', title: 'T' });
     expect(reduceNewsDetailPortalMessage(null, msg, '6')).toBeNull();
     expect(reduceNewsDetailPortalMessage(null, { type: MSG.deliveredNewsDetail }, '5')).toBeNull();
   });
@@ -94,5 +68,20 @@ describe('reduceKyukoPortalMessage', () => {
     });
     expect(state.kcRaw).toEqual([{ userId: 'u2' }]);
     expect(state.rishuToken).toBe('u1_isRishu');
+  });
+});
+
+describe('休講・教室変更の行', () => {
+  it('連絡事項はポータルの画面と同じ gakuseiRenrakuJikou を読み、無ければ biko を読む', () => {
+    expect(kyukoNote({ gakuseiRenrakuJikou: '学会出張', biko: '古い' })).toBe('学会出張');
+    expect(kyukoNote({ biko: '古い名前' })).toBe('古い名前');
+    expect(kyukoNote({})).toBe('');
+  });
+
+  it('kyoshitsuHenkoFlg が 2 なら、その日から後のすべて', () => {
+    expect(isKyoshitsuChangeAllFollowing({ kyoshitsuHenkoFlg: 2 })).toBe(true);
+    expect(isKyoshitsuChangeAllFollowing({ kyoshitsuHenkoFlg: '2' })).toBe(true);
+    expect(isKyoshitsuChangeAllFollowing({ kyoshitsuHenkoFlg: 1 })).toBe(false);
+    expect(isKyoshitsuChangeAllFollowing({})).toBe(false);
   });
 });

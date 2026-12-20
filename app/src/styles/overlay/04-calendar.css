@@ -240,6 +240,25 @@
   border-bottom: 1px solid var(--p-border-light);
   flex-shrink: 0;
 }
+/* ポータルの休日カレンダーに載っている日（ポータルは日付を赤くする） */
+#portal-overlay .p-cal-cell.is-holiday .p-cal-day-num {
+  color: var(--p-danger);
+}
+#portal-overlay .p-cal-holiday-name {
+  display: block;
+  min-width: 0;
+  margin-top: 0.1rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: var(--p-danger);
+}
+#portal-overlay .p-cal-grid.is-month .p-cal-holiday-name {
+  flex: 1 1 auto;
+  margin-top: 0;
+}
 #portal-overlay .p-cal-grid.is-week .p-cal-cell {
   min-height: 12rem;
 }
@@ -334,18 +353,6 @@
   display: block;
   color: var(--p-text);
   font-weight: 500;
-}
-#portal-overlay .p-cal-ev-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.25rem;
-  min-width: 0;
-  width: 100%;
-}
-#portal-overlay .p-cal-ev-head .p-cal-ev-title {
-  display: block;
-  flex: 1;
-  min-width: 0;
 }
 #portal-overlay .p-cal-ev.is-assignment-pending,
 #portal-overlay .p-cal-ev.is-assignment-overdue,
@@ -451,9 +458,6 @@
 #portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-overdue .p-cal-ev-meta,
 #portal-overlay .p-cal-grid.is-week .p-cal-ev.is-assignment-submitted .p-cal-ev-meta {
   margin-top: 0.08rem;
-}
-#portal-overlay .p-cal-grid.is-week .p-cal-ev-head .p-cal-ev-title {
-  flex: 1 1 auto;
 }
 #portal-overlay .p-cal-grid.is-week .p-cal-ev-meta {
   margin-top: 0.15rem;
@@ -858,10 +862,10 @@
   background: rgba(8, 10, 18, 0.45);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
-  animation: p-changelog-modal-root-in var(--p-enter-dur) var(--p-enter-ease) both;
+  animation: p-settings-modal-root-in var(--p-enter-dur) var(--p-enter-ease) both;
 }
 #portal-overlay .p-custom-cal-modal-root.is-closing {
-  animation: p-changelog-modal-root-out var(--p-pop-dur) var(--p-enter-ease) forwards;
+  animation: p-settings-modal-root-out var(--p-pop-dur) var(--p-enter-ease) forwards;
 }
 #portal-overlay .p-custom-cal-modal {
   width: min(22rem, calc(100vw - 1.5rem));
@@ -875,7 +879,7 @@
   flex-direction: column;
   gap: 0.75rem;
   overflow: auto;
-  animation: p-changelog-modal-panel-in var(--p-enter-dur) var(--p-enter-ease) 0.06s both;
+  animation: p-settings-modal-panel-in var(--p-enter-dur) var(--p-enter-ease) 0.06s both;
 }
 #portal-overlay .p-custom-cal-modal-root.is-closing .p-custom-cal-modal {
   animation: none;
@@ -1072,7 +1076,7 @@
   animation: p-cal-hover-pop-in 0.14s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 #portal-overlay .p-cal-custom-preview.is-closing {
-  animation: p-changelog-modal-root-out 0.16s var(--p-enter-ease) forwards;
+  animation: p-settings-modal-root-out 0.16s var(--p-enter-ease) forwards;
 }
 #portal-overlay .p-cal-custom-preview-head {
   display: flex;
@@ -1272,15 +1276,6 @@
 #portal-overlay .p-cal-pop-rail-status.is-submitted {
   color: var(--p-text-muted);
 }
-#portal-overlay .p-cal-pop-rail-pending {
-  grid-column: 1/-1;
-  margin: 0;
-  padding: 0;
-  font-size: 0.74rem;
-  font-weight: 800;
-  letter-spacing: 0.07em;
-  color: var(--p-accent-light);
-}
 #portal-overlay .p-cal-pop-rail-kv {
   display: contents;
   line-height: 1.45;
@@ -1329,17 +1324,6 @@
 }
 #portal-overlay .p-cal-pop-rail-v--due > .p-cal-pop-remain {
   margin: 0;
-}
-#portal-overlay .p-cal-pop-detail {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.75rem;
-  color: var(--p-text-muted);
-  margin: 0;
-  border-top: 1px solid color-mix(in srgb, var(--p-border-hover) 55%, var(--p-text-dim));
-  padding-top: 0.45rem;
-  margin-top: 0.35rem;
 }
 
 /* 講義セル右クリックメニュー（カレンダー専用・utilities から集約） */

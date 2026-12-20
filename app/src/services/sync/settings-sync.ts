@@ -189,7 +189,7 @@ async function runOnce(mode: PortalSyncMode): Promise<PortalSyncStatus> {
   }
 
   // 開発者ツールのコンソールから原因を追えるようにする。
-  console.warn('[KCGLMS+] My Links sync failed:', result.issue, result.detail ?? '');
+  reportFailure('sync', `my links sync (${result.issue})`, result.detail ?? '');
   const failuresBefore = retryCount;
   const nextRetryAt = scheduleRetry(result.issue);
   // ページを開いた直後などの一時的な失敗では、エラー表示を出さずに再試行する。
@@ -400,7 +400,7 @@ export async function deletePortalSyncData(): Promise<{
     return { ok: true };
   }
   await patchStatus({ syncingSince: null });
-  console.warn('[KCGLMS+] My Links sync delete failed:', result.issue, result.detail ?? '');
+  reportFailure('sync', `my links sync delete (${result.issue})`, result.detail ?? '');
   return { ok: false, issue: result.issue, detail: result.detail };
 }
 

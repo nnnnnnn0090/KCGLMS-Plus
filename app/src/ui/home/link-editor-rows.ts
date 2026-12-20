@@ -13,6 +13,8 @@ export interface ApiLink {
   url: string;
   biko?: string;
   kubun?: number;
+  /** ポータルの指定リンクが別ウィンドウで開くときの `window.open` の features */
+  deco?: string;
 }
 
 /** ショートカットの一覧の 1 行 */
@@ -23,6 +25,20 @@ export interface LinkEditorRow {
   biko: string;
   isCustom: boolean;
   portalId?: string;
+  /** 別ウィンドウで開くときの `window.open` の features（ポータルの指定リンクのみ） */
+  deco?: string;
+}
+
+/**
+ * ポータルの `deco` を、`window.open` に渡してよい features にする。
+ * 大きさと位置などの `名前=数値` と、`yes|no` の切り替えだけを通す。
+ */
+export function sanitizeWindowFeatures(deco: string | undefined): string | undefined {
+  const parts = String(deco ?? '')
+    .split(',')
+    .map((p) => p.trim())
+    .filter((p) => /^[a-z]+=(?:\d{1,5}|yes|no|0|1)$/i.test(p));
+  return parts.length > 0 ? parts.join(',') : undefined;
 }
 
 /** 並び順や非表示の記録に使うキー（URL の末尾の `/` は無視する） */
@@ -105,6 +121,7 @@ export function buildLinkEditorRows(
         biko: r.biko ?? '',
         isCustom: custom,
         portalId: custom ? portalIdForItem(r, userLinks) : undefined,
+        deco: sanitizeWindowFeatures(r.deco),
       };
     }),
   ];

@@ -1,6 +1,7 @@
 /** カレンダーのダイアログ（追加予定の編集・プレビュー）に共通の振る舞い。閉じるアニメーションと、フォーカスをダイアログの中に留めること。 */
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
+import { cycleTabFocus } from '../../lib/focus-trap';
 import { prefersReducedMotion } from './anim';
 
 /**
@@ -68,18 +69,7 @@ export function useDialogFocusTrap(
         return;
       }
       if (event.key !== 'Tab') return;
-      const nodes = focusables();
-      if (nodes.length === 0) return;
-      const first = nodes[0];
-      const last = nodes[nodes.length - 1];
-      const active = document.activeElement;
-      if (event.shiftKey && (active === first || !rootRef.current?.contains(active))) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && (active === last || !rootRef.current?.contains(active))) {
-        event.preventDefault();
-        first.focus();
-      }
+      cycleTabFocus(event, focusables(), rootRef.current);
     };
 
     document.addEventListener('keydown', onKey);

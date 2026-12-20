@@ -10,7 +10,10 @@ import {
   initialKyukoPortalState,
   reduceKyukoPortalMessage,
   pickUnderscore,
+  kyukoNote,
+  isKyoshitsuChangeAllFollowing,
 } from '../../domain/portal/messages-pages';
+import { portalDateDisplay } from '../../domain/portal/date-display';
 import {
   PORTAL_HOKO_RISHU_KEYS,
   PORTAL_KYOSHITSU_CHANGE_RISHU_KEYS,
@@ -48,12 +51,12 @@ function filterByRishuToken(
 function KyukoRow({ row }: { row: Row }) {
   return (
     <tr>
-      <td>{pickUnderscore(row, 'kyukoDate')}</td>
+      <td>{portalDateDisplay(pickUnderscore(row, 'kyukoDate'))}</td>
       <td>{pickUnderscore(row, 'yobi')}</td>
       <td>{pickUnderscore(row, 'jigen')}</td>
       <td>{pickUnderscore(row, 'kogiNm')}</td>
       <td className="p-kyuko-hide-narrow">{pickUnderscore(row, 'kyoinNms')}</td>
-      <td className="p-kyuko-hide-narrow">{pickUnderscore(row, 'biko')}</td>
+      <td className="p-kyuko-hide-narrow">{kyukoNote(row)}</td>
       <td>{pickUnderscore(row, 'kyoinCds')}</td>
       <td>{pickUnderscore(row, 'gakuseiRishuFlgKyuko')}</td>
     </tr>
@@ -63,7 +66,7 @@ function KyukoRow({ row }: { row: Row }) {
 function HokoRow({ row }: { row: Row }) {
   return (
     <tr>
-      <td>{pickUnderscore(row, 'hokoDate')}</td>
+      <td>{portalDateDisplay(pickUnderscore(row, 'hokoDate'))}</td>
       <td>{pickUnderscore(row, 'hokoYobi')}</td>
       <td>{pickUnderscore(row, 'hokoJigen')}</td>
       <td>{pickUnderscore(row, 'hokoKogiNm')}</td>
@@ -77,9 +80,15 @@ function HokoRow({ row }: { row: Row }) {
 }
 
 function KcRow({ row }: { row: Row }) {
+  const { t } = useI18n();
   return (
     <tr>
-      <td>{pickUnderscore(row, 'kcDate')}</td>
+      <td>
+        {portalDateDisplay(pickUnderscore(row, 'kcDate'))}
+        {isKyoshitsuChangeAllFollowing(row) ? (
+          <span className="p-kyuko-all-following">{t.kyukoPage.allFollowing}</span>
+        ) : null}
+      </td>
       <td>{pickUnderscore(row, 'kcYobi')}</td>
       <td>{pickUnderscore(row, 'kcJigen')}</td>
       <td>{pickUnderscore(row, 'kcKogiNm')}</td>
@@ -132,6 +141,55 @@ function TableBody({
 }
 
 // ─── コンポーネント ────────────────────────────────────────────────────────
+
+/** 表の見出しの 1 列。狭い画面で隠す列には narrowHidden を付ける */
+interface KyukoColumn {
+  label: string;
+  narrowHidden?: boolean;
+}
+
+/** 休講・補講・教室変更の表 1 つ（見出しの列の数だけ、空のときの行を広げる） */
+function KyukoTableSection({
+  id,
+  title,
+  columns,
+  rows,
+  emptyMsg,
+  RowComp,
+}: {
+  id: string;
+  title: string;
+  columns: readonly KyukoColumn[];
+  rows: Row[] | null;
+  emptyMsg: string;
+  RowComp: React.ComponentType<{ row: Row }>;
+}) {
+  return (
+    <section className="p-panel p-news-table-wrap" id={id}>
+      <span className="p-panel-head">{title}</span>
+      <div className="p-news-table-scroll">
+        <table className="p-news-table p-kyuko-table" aria-label={title}>
+          <thead>
+            <tr>
+              {columns.map((c) => (
+                <th
+                  key={c.label}
+                  scope="col"
+                  className={c.narrowHidden ? 'p-kyuko-hide-narrow' : undefined}
+                >
+                  {c.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <TableBody rows={rows} emptyMsg={emptyMsg} colSpan={columns.length} RowComp={RowComp} />
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
 
 /** 休講・補講・教室変更の一覧 */
 export function KyukoPage() {
@@ -197,113 +255,60 @@ export function KyukoPage() {
             </a>
           </nav>
 
-          <section className="p-panel p-news-table-wrap" id="p-kyuko-section">
-            <span className="p-panel-head">{t.kyukoPage.kyukoList}</span>
-            <div className="p-news-table-scroll">
-              <table className="p-news-table p-kyuko-table" aria-label={t.kyukoPage.kyukoList}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t.kyukoPage.date}</th>
-                    <th scope="col">{t.kyukoPage.weekday}</th>
-                    <th scope="col">{t.kyukoPage.period}</th>
-                    <th scope="col">{t.kyukoPage.lecture}</th>
-                    <th scope="col" className="p-kyuko-hide-narrow">
-                      {t.kyukoPage.teacher}
-                    </th>
-                    <th scope="col" className="p-kyuko-hide-narrow">
-                      {t.kyukoPage.note}
-                    </th>
-                    <th scope="col">{t.kyukoPage.teacherCode}</th>
-                    <th scope="col">{t.kyukoPage.rishuFlag}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <TableBody
-                    rows={kkRaw === null ? null : kkFiltered}
-                    emptyMsg={t.kyukoPage.emptyKyuko}
-                    colSpan={8}
-                    RowComp={KyukoRow}
-                  />
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section className="p-panel p-news-table-wrap" id="p-hoko-section">
-            <span className="p-panel-head">{t.kyukoPage.hokoList}</span>
-            <div className="p-news-table-scroll">
-              <table className="p-news-table p-kyuko-table" aria-label={t.kyukoPage.hokoList}>
-                <thead>
-                  <tr>
-                    <th scope="col">{t.kyukoPage.date}</th>
-                    <th scope="col">{t.kyukoPage.weekday}</th>
-                    <th scope="col">{t.kyukoPage.period}</th>
-                    <th scope="col">{t.kyukoPage.lecture}</th>
-                    <th scope="col" className="p-kyuko-hide-narrow">
-                      {t.kyukoPage.teacher}
-                    </th>
-                    <th scope="col" className="p-kyuko-hide-narrow">
-                      {t.kyukoPage.classroom}
-                    </th>
-                    <th scope="col" className="p-kyuko-hide-narrow">
-                      {t.kyukoPage.note}
-                    </th>
-                    <th scope="col">{t.kyukoPage.teacherCode}</th>
-                    <th scope="col">{t.kyukoPage.rishuFlag}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <TableBody
-                    rows={hkRaw === null ? null : hkFiltered}
-                    emptyMsg={t.kyukoPage.emptyHoko}
-                    colSpan={9}
-                    RowComp={HokoRow}
-                  />
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section className="p-panel p-news-table-wrap" id="p-kc-section">
-            <span className="p-panel-head">{t.kyukoPage.classroomChangeList}</span>
-            <div className="p-news-table-scroll">
-              <table
-                className="p-news-table p-kyuko-table"
-                aria-label={t.kyukoPage.classroomChangeList}
-              >
-                <thead>
-                  <tr>
-                    <th scope="col">{t.kyukoPage.date}</th>
-                    <th scope="col">{t.kyukoPage.weekday}</th>
-                    <th scope="col">{t.kyukoPage.period}</th>
-                    <th scope="col">{t.kyukoPage.lecture}</th>
-                    <th scope="col" className="p-kyuko-hide-narrow">
-                      {t.kyukoPage.teacher}
-                    </th>
-                    <th scope="col" className="p-kyuko-hide-narrow">
-                      {t.kyukoPage.before}
-                    </th>
-                    <th scope="col" className="p-kyuko-hide-narrow">
-                      {t.kyukoPage.after}
-                    </th>
-                    <th scope="col" className="p-kyuko-hide-narrow">
-                      {t.kyukoPage.note}
-                    </th>
-                    <th scope="col">{t.kyukoPage.teacherCode}</th>
-                    <th scope="col">{t.kyukoPage.rishuFlag}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <TableBody
-                    rows={kcRaw === null ? null : kcFiltered}
-                    emptyMsg={t.kyukoPage.emptyClassroomChange}
-                    colSpan={10}
-                    RowComp={KcRow}
-                  />
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <KyukoTableSection
+            id="p-kyuko-section"
+            title={t.kyukoPage.kyukoList}
+            columns={[
+              { label: t.kyukoPage.date },
+              { label: t.kyukoPage.weekday },
+              { label: t.kyukoPage.period },
+              { label: t.kyukoPage.lecture },
+              { label: t.kyukoPage.teacher, narrowHidden: true },
+              { label: t.kyukoPage.note, narrowHidden: true },
+              { label: t.kyukoPage.teacherCode },
+              { label: t.kyukoPage.rishuFlag },
+            ]}
+            rows={kkRaw === null ? null : kkFiltered}
+            emptyMsg={t.kyukoPage.emptyKyuko}
+            RowComp={KyukoRow}
+          />
+          <KyukoTableSection
+            id="p-hoko-section"
+            title={t.kyukoPage.hokoList}
+            columns={[
+              { label: t.kyukoPage.date },
+              { label: t.kyukoPage.weekday },
+              { label: t.kyukoPage.period },
+              { label: t.kyukoPage.lecture },
+              { label: t.kyukoPage.teacher, narrowHidden: true },
+              { label: t.kyukoPage.classroom, narrowHidden: true },
+              { label: t.kyukoPage.note, narrowHidden: true },
+              { label: t.kyukoPage.teacherCode },
+              { label: t.kyukoPage.rishuFlag },
+            ]}
+            rows={hkRaw === null ? null : hkFiltered}
+            emptyMsg={t.kyukoPage.emptyHoko}
+            RowComp={HokoRow}
+          />
+          <KyukoTableSection
+            id="p-kc-section"
+            title={t.kyukoPage.classroomChangeList}
+            columns={[
+              { label: t.kyukoPage.date },
+              { label: t.kyukoPage.weekday },
+              { label: t.kyukoPage.period },
+              { label: t.kyukoPage.lecture },
+              { label: t.kyukoPage.teacher, narrowHidden: true },
+              { label: t.kyukoPage.before, narrowHidden: true },
+              { label: t.kyukoPage.after, narrowHidden: true },
+              { label: t.kyukoPage.note, narrowHidden: true },
+              { label: t.kyukoPage.teacherCode },
+              { label: t.kyukoPage.rishuFlag },
+            ]}
+            rows={kcRaw === null ? null : kcFiltered}
+            emptyMsg={t.kyukoPage.emptyClassroomChange}
+            RowComp={KcRow}
+          />
         </div>
 
         {/* 絞り込みサイドバー */}

@@ -12,6 +12,8 @@ export interface CalParams {
 
 /** カレンダーイベント（KogiCalendar / HoshuCalendar など） */
 export interface CalEvent {
+  /** ポータルが予定を一意に識別する ID を返す場合に使用する。 */
+  id?: string | number;
   title?: string;
   tooltip?: string;
   href?: string;
@@ -23,6 +25,14 @@ export interface CalEvent {
   assignmentSubmitted?: boolean;
   /** 追加予定（月表示の日セル用）。設定時は data-cal-kind=custom で描画 */
   customEventId?: string;
+  /** ポータルが付けるリンク先（定期試験・その他の予定など） */
+  url?: string | null;
+  /** 終わりの日時（終日の予定は翌日の 0 時） */
+  end?: string | null;
+  /** ポータルの並び順（同じ開始時刻の中での順。小さいほど先） */
+  propOrder?: number | string | null;
+  /** 予定の出どころ（`holiday` など） */
+  sourceType?: string | null;
 }
 
 /** King LMS の課題 1 件の締切 */

@@ -3,9 +3,10 @@
  */
 
 import { MSG } from '../../contract/messages';
-import type { NewsListItem, PortalCapturedMessage } from './types';
+import type { PortalCapturedMessage } from './types';
 import { isRecord } from '../../lib/is-record';
-import { isKinoMessagePayload, isNewsListItem, type KinoMessagePayload } from './messages-home';
+import { isKinoMessagePayload, type KinoMessagePayload } from './messages-home';
+import { parseNewsDetail, type NewsDetail } from './news';
 
 // ─── 共通ユーティリティ ───────────────────────────────────────────────────────
 
@@ -23,68 +24,37 @@ export function pickUnderscore(obj: Record<string, unknown> | null, key: string)
   return pick(obj, [key, `_${key}`]);
 }
 
-/** お知らせ一覧の画面の内容 */
-export interface NewsListPortalState {
-  kinoData: KinoMessagePayload | null;
-  raw: NewsListItem[] | null;
+/**
+ * 休講の連絡事項。ポータルの画面は `gakuseiRenrakuJikou` を出す。
+ * 無いときは、以前の名前の `biko` を読む。
+ */
+export function kyukoNote(row: Record<string, unknown>): string {
+  return pickUnderscore(row, 'gakuseiRenrakuJikou') || pickUnderscore(row, 'biko');
 }
 
-function nendoFromDeliveredNewsUrl(href: string): string {
-  try {
-    const m = new URL(href, location.origin).pathname.match(/\/DeliveredNews\/Nendo\/([^/]+)/);
-    return m ? m[1]! : '';
-  } catch {
-    return '';
-  }
+/** 教室変更が、その日から後の授業すべてに当たるか（ポータルの画面と同じく `kyoshitsuHenkoFlg` が 2） */
+export function isKyoshitsuChangeAllFollowing(row: Record<string, unknown>): boolean {
+  return pickUnderscore(row, 'kyoshitsuHenkoFlg') === '2';
 }
 
-/** お知らせ一覧: `pendingNendo` で年度リクエストとレスポンスを突き合わせる */
-export function reduceNewsListPortalMessage(
-  prev: NewsListPortalState,
-  msg: PortalCapturedMessage,
-  pendingNendo: { current: string | null },
-): NewsListPortalState {
-  if (msg.type === MSG.kinoMessage && msg.data !== undefined && isKinoMessagePayload(msg.data)) {
-    return { ...prev, kinoData: msg.data };
-  }
-  if (msg.type === MSG.deliveredNews) {
-    const reqUrl = String(msg.requestUrl ?? '');
-    const respNendo = nendoFromDeliveredNewsUrl(reqUrl);
-    if (respNendo && respNendo !== pendingNendo.current) return prev;
-    pendingNendo.current = null;
-    return {
-      ...prev,
-      raw: Array.isArray(msg.items) ? msg.items.filter(isNewsListItem) : [],
-    };
-  }
-  return prev;
+/** 届いたものが機能メッセージ（画面上部のお知らせ）なら、その中身を返す */
+export function kinoFromPortalMessage(msg: PortalCapturedMessage): KinoMessagePayload | null {
+  if (msg.type !== MSG.kinoMessage || msg.data === undefined) return null;
+  return isKinoMessagePayload(msg.data) ? msg.data : null;
 }
 
 // ─── お知らせ詳細 ─────────────────────────────────────────────────────────
 
-/** お知らせ 1 件の詳細 */
-export interface NewsDetailPayload {
-  id?: unknown;
-  title?: string;
-  newsDate?: string;
-  sender?: string;
-  category?: string;
-  importanceCd?: string;
-  naiyo?: string;
-  attachmentFiles?: unknown[];
-}
-
 /** お知らせの詳細を受け取る。開いているお知らせ以外のものは無視する */
 export function reduceNewsDetailPortalMessage(
-  prev: NewsDetailPayload | null,
+  prev: NewsDetail | null,
   msg: PortalCapturedMessage,
   newsDetailId: string,
-): NewsDetailPayload | null {
+): NewsDetail | null {
   if (msg.type !== MSG.deliveredNewsDetail) return prev;
-  const d = msg.data;
-  if (!isRecord(d)) return prev;
-  if (String(d.id ?? '') !== String(newsDetailId)) return prev;
-  return d as NewsDetailPayload;
+  const detail = parseNewsDetail(msg.data);
+  if (!detail || detail.id !== String(newsDetailId)) return prev;
+  return detail;
 }
 
 // ─── アンケート一覧 ─────────────────────────────────────────────────────────

@@ -5,6 +5,7 @@
 
 import { useState, useCallback, useMemo, useEffect, type ComponentProps } from 'react';
 import { MSG } from '../../contract/messages';
+import { PORTAL_PAGE_PATHS } from '../../contract/api-paths';
 import { SK } from '../../contract/storage-keys';
 import storage from '../../services/storage';
 import { urls } from '../../services/portal/api';
@@ -23,6 +24,7 @@ import { KinoPanel } from '../home/KinoPanel';
 import { NewsList } from '../home/NewsList';
 import { NewsTabs, type NewsTab } from '../home/NewsTabs';
 import { isLostPropertyNews } from '../../domain/portal/news-classification';
+import { homeReplyNews } from '../../domain/portal/messages-home';
 import type { NewsListItem } from '../../domain/portal/types';
 import { DeveloperNoticePanel } from '../developer/DeveloperNoticePanel';
 import { DeveloperSurveyPanel } from '../developer/DeveloperSurveyPanel';
@@ -31,15 +33,9 @@ import { KingLmsMessagesPanel } from '../king-lms/KingLmsMessagesPanel';
 import { LinkEditor } from '../home/LinkEditor';
 import { CalendarPanel } from '../calendar/components/CalendarPanel';
 import { AssignmentCalendar } from '../calendar/components/AssignmentCalendar';
+import { useHolidays } from '../calendar/use-holidays';
 import { type DuePayload } from '../../domain/calendar/types';
 import { useI18n } from '../i18n';
-import {
-  PROMOTION_DEMO_MODE,
-  PROMOTION_DEMO_NEWS,
-  createPromotionDemoAssignments,
-  createPromotionDemoKogiCalendar,
-  promotionDemoTodayIso,
-} from '../../domain/extension/promotion-demo';
 
 // ─── 型 ───────────────────────────────────────────────────────────────────
 
@@ -116,23 +112,8 @@ function useScrollToPanelOnce(overlayRoot: HTMLElement, flagKey: string, panelId
   }, [overlayRoot, flagKey, panelId]);
 }
 
-/** 宣伝用デモ表示のときだけ、カレンダーとお知らせにデモデータを使う */
-function usePromotionDemo(newTopicsItems: NewsListItem[]) {
-  const demoKogiCalendar = useMemo(
-    () => (PROMOTION_DEMO_MODE ? createPromotionDemoKogiCalendar() : undefined),
-    [],
-  );
-  const demoAssignmentPayload = useMemo(
-    () => (PROMOTION_DEMO_MODE ? createPromotionDemoAssignments() : null),
-    [],
-  );
-  return {
-    demoKogiCalendar,
-    demoAssignmentPayload,
-    demoTodayIso: PROMOTION_DEMO_MODE ? promotionDemoTodayIso() : undefined,
-    displayedNews: PROMOTION_DEMO_MODE ? PROMOTION_DEMO_NEWS : newTopicsItems,
-  };
-}
+/** ポータルのホームの「最新の30件」と同じ上限 */
+const HOME_LATEST_NEWS_LIMIT = 30;
 
 function HomeNewsPanel({ items }: { items: NewsListItem[] }) {
   const { t } = useI18n();
@@ -142,7 +123,12 @@ function HomeNewsPanel({ items }: { items: NewsListItem[] }) {
   );
   return (
     <section className="p-panel">
-      <span className="p-panel-head">{t.home.news}</span>
+      <span className="p-panel-head">
+        <span>{t.home.news}</span>
+        <a className="p-panel-head-link" href={PORTAL_PAGE_PATHS.newsList}>
+          {t.home.newsListLink}
+        </a>
+      </span>
       <div className="p-panel-body" id="p-news">
         <NewsTabs
           activeTab={newsTab}
@@ -151,6 +137,39 @@ function HomeNewsPanel({ items }: { items: NewsListItem[] }) {
           onChange={setNewsTab}
         />
         <NewsList items={tabbedNews} />
+        {items.length >= HOME_LATEST_NEWS_LIMIT ? (
+          <p className="p-news-more">
+            {t.home.newsLimitNote(HOME_LATEST_NEWS_LIMIT)}{' '}
+            <a href={PORTAL_PAGE_PATHS.newsList}>{t.home.newsListLink}</a>
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+/** 未読の重要なお知らせ（ポータルのホームの先頭の表） */
+function HomeImportantNewsPanel({ items }: { items: NewsListItem[] }) {
+  const { t } = useI18n();
+  return (
+    <section className="p-panel">
+      <span className="p-panel-head">{t.home.importantNews}</span>
+      <div className="p-panel-body" id="p-important-news">
+        <NewsList items={items} emptyMsg={t.home.importantNewsEmpty} />
+      </div>
+    </section>
+  );
+}
+
+/** 返信のあるお知らせ・返信できるお知らせ（返信を使える利用者で、1 件以上あるときだけ） */
+function HomeReplyNewsPanel({ items }: { items: NewsListItem[] }) {
+  const { t } = useI18n();
+  if (items.length === 0) return null;
+  return (
+    <section className="p-panel">
+      <span className="p-panel-head">{t.home.replyNews}</span>
+      <div className="p-panel-body" id="p-reply-news">
+        <NewsList items={items} />
       </div>
     </section>
   );
@@ -191,16 +210,16 @@ export function HomePage({ settings }: HomePageProps) {
   const { courses } = useCourses();
   const { overlayRoot } = usePortalDom();
 
-  const { kinoData, kogiNews, newTopicsItems, linkItems, userLinkRecords } = useHomePortalInbox();
-  const { demoKogiCalendar, demoAssignmentPayload, demoTodayIso, displayedNews } =
-    usePromotionDemo(newTopicsItems);
+  const inbox = useHomePortalInbox();
+  const { kinoData, importantNews, linkItems, userLinkRecords } = inbox;
+  const replyNews = useMemo(() => homeReplyNews(inbox), [inbox]);
 
   const [assignmentPayload, setAssignmentPayload] = useState<DuePayload | null>(null);
 
   useHomeStorageBootstrap({ settingsReady, setAssignmentPayload });
   useKingLmsAutoSyncOnOpen(settingsReady, {
-    assignments: !PROMOTION_DEMO_MODE && settings.autoSyncKingLmsAssignments,
-    messages: !PROMOTION_DEMO_MODE && settings.autoSyncKingLmsMessages,
+    assignments: settings.autoSyncKingLmsAssignments,
+    messages: settings.autoSyncKingLmsMessages,
   });
   useScrollToPanelOnce(overlayRoot, SK.portalScrollToAssignmentOnce, 'p-assignment-calendar-panel');
   useScrollToPanelOnce(overlayRoot, SK.portalScrollToMessagesOnce, 'p-lms-messages-panel');
@@ -214,6 +233,7 @@ export function HomePage({ settings }: HomePageProps) {
   );
   const getKingLmsCourses = useCallback(() => courses, [courses]);
   const lastLogin = useLastLogin();
+  const holidays = useHolidays();
   const {
     notice: developerNotice,
     lang: noticeLang,
@@ -258,24 +278,34 @@ export function HomePage({ settings }: HomePageProps) {
           titles={{ week: t.home.kogiWeek, month: t.home.kogiMonth }}
           modeGroupLabel={t.calendar.modeGroup(t.home.kogiCalendar)}
           msgType={MSG.kogiCalendar}
+          holidays={holidays}
           getKingLmsCourses={getKingLmsCourses}
           kogiDisplayDeps={kogiDisplayDeps}
           sleepMascotSlot
-          demoItems={demoKogiCalendar}
-          demoTodayIso={demoTodayIso}
         />
 
         {/* 課題カレンダー */}
         {!settings.hideAssignmentCalendar ? (
           <AssignmentCalendar
-            payload={demoAssignmentPayload ?? assignmentPayload}
+            payload={assignmentPayload}
             titles={{ week: t.home.assignmentWeek, month: t.home.assignmentMonth }}
-            demoTodayIso={demoTodayIso}
+            holidays={holidays}
           />
         ) : null}
 
-        {/* King LMS メッセージ（宣伝用のデモ表示では、本物のメッセージを出さない） */}
-        {!PROMOTION_DEMO_MODE && !settings.hideKingLmsMessages ? <KingLmsMessagesPanel /> : null}
+        {/* King LMS メッセージ */}
+        {!settings.hideKingLmsMessages ? <KingLmsMessagesPanel /> : null}
+
+        {/* 定期試験カレンダー（2026 年 12 月のポータル更新で追加） */}
+        <CalendarPanel
+          calUrl={urls.teikishikenCalendar}
+          calKind="teikishiken"
+          titles={{ week: t.home.teikishikenWeek, month: t.home.teikishikenMonth }}
+          modeGroupLabel={t.calendar.modeGroup(t.home.teikishikenCalendar)}
+          msgType={MSG.teikishikenCalendar}
+          holidays={holidays}
+          hideWhenEmpty
+        />
 
         {/* 補修カレンダー */}
         <CalendarPanel
@@ -284,6 +314,7 @@ export function HomePage({ settings }: HomePageProps) {
           titles={{ week: t.home.hoshuWeek, month: t.home.hoshuMonth }}
           modeGroupLabel={t.calendar.modeGroup(t.home.hoshuCalendar)}
           msgType={MSG.hoshuCalendar}
+          holidays={holidays}
           hideWhenEmpty
         />
 
@@ -294,20 +325,30 @@ export function HomePage({ settings }: HomePageProps) {
           titles={{ week: t.home.campusWeek, month: t.home.campusMonth }}
           modeGroupLabel={t.calendar.modeGroup(t.home.campusCalendar)}
           msgType={MSG.campusCalendar}
+          holidays={holidays}
           hideWhenEmpty
         />
 
-        {/* 授業に関するお知らせ */}
-        <section className="p-panel">
-          <span className="p-panel-head">{t.home.kogiNews}</span>
-          <div className="p-panel-body" id="p-kogi-news">
-            <NewsList items={kogiNews} />
-          </div>
-        </section>
+        {/* その他の予定（2026 年 12 月のポータル更新で追加） */}
+        <CalendarPanel
+          calUrl={urls.sonotaCalendar}
+          calKind="sonota"
+          titles={{ week: t.home.sonotaWeek, month: t.home.sonotaMonth }}
+          modeGroupLabel={t.calendar.modeGroup(t.home.sonotaCalendar)}
+          msgType={MSG.sonotaCalendar}
+          holidays={holidays}
+          hideWhenEmpty
+        />
+
+        {/* 未読の重要なお知らせ */}
+        <HomeImportantNewsPanel items={importantNews} />
+
+        {/* お知らせへの返信 */}
+        <HomeReplyNewsPanel items={replyNews} />
 
         {/* お知らせ & ショートカット */}
         <div className="p-grid">
-          <HomeNewsPanel items={displayedNews} />
+          <HomeNewsPanel items={inbox.latestNews} />
           <HomeShortcutsPanel items={linkItems} userLinks={userLinkRecords} />
         </div>
       </div>

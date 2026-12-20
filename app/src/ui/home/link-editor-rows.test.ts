@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { buildLinkEditorRows, LINK_EDITOR_EXTRAS } from './link-editor-rows';
+import {
+  buildLinkEditorRows,
+  LINK_EDITOR_EXTRAS,
+  sanitizeWindowFeatures,
+} from './link-editor-rows';
 
 describe('buildLinkEditorRows', () => {
   it('includes official links from UserHtmlLink and fixed extras', () => {
@@ -80,5 +84,16 @@ describe('buildLinkEditorRows', () => {
       ],
     );
     expect(rows.some((r) => r.midashi.startsWith('__KCGLMS::'))).toBe(false);
+  });
+});
+
+describe('sanitizeWindowFeatures', () => {
+  it('keeps only simple size and toggle features', () => {
+    expect(sanitizeWindowFeatures('width=800, height=600,scrollbars=yes')).toBe(
+      'width=800,height=600,scrollbars=yes',
+    );
+    expect(sanitizeWindowFeatures('width=800,opener=javascript:x')).toBe('width=800');
+    expect(sanitizeWindowFeatures(undefined)).toBeUndefined();
+    expect(sanitizeWindowFeatures('foo')).toBeUndefined();
   });
 });

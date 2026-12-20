@@ -8,6 +8,7 @@
  * ここで見られるのは先頭の 10 件まで（最初は 5 件、「もっと見る」で 10 件）。その先は King LMS で見る。
  */
 
+import { KingLmsRefreshStatus } from './KingLmsRefreshStatus';
 import { useEffect, useMemo, useState } from 'react';
 import { SK } from '../../contract/storage-keys';
 import { KING_LMS_MESSAGES_SYNC_URL } from '../../contract/sync';
@@ -113,24 +114,6 @@ function RefreshButton({
         {busy ? m.preparing : autoUpdating ? m.autoUpdating : m.refresh}
       </span>
     </button>
-  );
-}
-
-function RefreshStatus({ t }: { t: I18nMessages }) {
-  const m = t.kingLmsMessages;
-  const [before, after = ''] = m.refreshLead.split('King LMS');
-  return (
-    <div className="p-assignment-refresh-status" role="status" aria-live="polite">
-      <span className="p-assignment-refresh-status__spinner" aria-hidden />
-      <div className="p-assignment-refresh-status__copy">
-        <p className="p-assignment-refresh-status__lead">
-          {before}
-          <strong>King LMS</strong>
-          {after}
-        </p>
-        <p className="p-assignment-refresh-status__hint">{m.refreshHint}</p>
-      </div>
-    </div>
   );
 }
 
@@ -250,7 +233,12 @@ export function KingLmsMessagesPanel() {
         onRefresh={() => void handleRefresh()}
       />
 
-      {refreshing ? <RefreshStatus t={t} /> : null}
+      {refreshing ? (
+        <KingLmsRefreshStatus
+          lead={t.kingLmsMessages.refreshLead}
+          hint={t.kingLmsMessages.refreshHint}
+        />
+      ) : null}
 
       {!hasData ? (
         <div className="p-panel-body p-assignment-fetch-wrap">

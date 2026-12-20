@@ -4,6 +4,7 @@
 
 import type { AppLanguage } from '../i18n/languages';
 import type { I18nMessages } from '../i18n/messages';
+import { portalScreenOfPath, type PortalScreenKey } from './router';
 
 type PortalNavHostKey =
   'home' | 'newsList' | 'kyukoHoko' | 'questionnaire' | 'cabinet' | 'campusPlan' | 'profile';
@@ -20,23 +21,30 @@ const HOST_LABEL_KEYS: Record<string, PortalNavHostKey> = {
   プロフィール: 'profile',
 };
 
+/** ナビに出るポータルの画面 → 翻訳キー */
+const NAV_SCREEN_KEYS: Partial<Record<PortalScreenKey, PortalNavHostKey>> = {
+  home: 'home',
+  newsList: 'newsList',
+  kyukoHoko: 'kyukoHoko',
+  questionnaire: 'questionnaire',
+  cabinet: 'cabinet',
+  profile: 'profile',
+};
+
 function normalizeHostLabel(raw: string): string {
   return raw.replace(/\s+/g, ' ').trim();
 }
 
+/** ナビのリンク先から、翻訳キーを決める（ホスト側の文言が知らないものだったときの予備） */
 function portalPathKey(href: string): PortalNavHostKey | null {
+  let pathname: string;
   try {
-    const path = new URL(href, location.origin).pathname.replace(/\/+$/, '') || '/portal';
-    if (path === '/portal' || path === '/portal/Home') return 'home';
-    if (path === '/portal/News') return 'newsList';
-    if (path === '/portal/KyukoHokoEtc') return 'kyukoHoko';
-    if (path === '/portal/Questionnaire') return 'questionnaire';
-    if (path === '/portal/Cabinet' || path.startsWith('/portal/Cabinet/')) return 'cabinet';
-    if (path === '/portal/Profile') return 'profile';
+    pathname = new URL(href, location.origin).pathname;
   } catch {
-    /* ignore */
+    return null;
   }
-  return null;
+  const key = portalScreenOfPath(pathname)?.key;
+  return key ? (NAV_SCREEN_KEYS[key] ?? null) : null;
 }
 
 function portalHostLabel(t: I18nMessages, key: PortalNavHostKey): string {

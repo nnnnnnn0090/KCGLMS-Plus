@@ -16,6 +16,7 @@
 import { KING_LMS_HOOK } from '../../contract/messages';
 import { KING_LMS_HOSTNAME, KING_LMS_ORIGIN } from '../../contract/origins';
 import { TIMING } from '../../contract/timing';
+import { fetchInputUrl } from '../../lib/request-url';
 import type { DueItem } from '../../domain/calendar/types';
 import {
   isKingLmsCalendarItemsUrl,
@@ -326,14 +327,7 @@ export function installKingLmsHook(): void {
   pageFetch = origFetch;
 
   window.fetch = function (input, init) {
-    const url =
-      typeof input === 'string'
-        ? input
-        : input instanceof URL
-          ? String(input)
-          : input instanceof Request
-            ? input.url
-            : '';
+    const url = fetchInputUrl(input);
 
     const p = origFetch.apply(this, [input, init] as Parameters<typeof fetch>);
     hookFetchResponse(url, p);

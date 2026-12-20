@@ -64,19 +64,15 @@
   flex: 1;
 }
 #portal-overlay .p-sync-status-title {
-  font-size: 0.875rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--p-text-bright);
 }
-#portal-overlay .p-sync-status-detail,
-#portal-overlay .p-sync-status-meta {
+#portal-overlay .p-sync-status-detail {
   margin: 0.25rem 0 0;
   font-size: 0.78rem;
   line-height: 1.5;
   color: var(--p-text-muted);
-}
-#portal-overlay .p-sync-status-meta {
-  color: var(--p-text-dim);
 }
 #portal-overlay .p-sync-status-actions {
   display: flex;
@@ -219,22 +215,10 @@
   overflow-wrap: anywhere;
   user-select: text;
 }
-#portal-overlay .p-sync-status-code {
-  margin: 0.35rem 0 0;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.7rem;
-  line-height: 1.45;
-  color: var(--p-text-dim);
-  overflow-wrap: anywhere;
-  user-select: text;
-}
 /* ── 設定の同期: わかりやすい表示 ── */
 #portal-overlay .p-settings-section--my-links-sync .p-sync-toggle-hint {
   margin: -0.15rem 0 0.6rem;
   padding: 0 0.55rem;
-}
-#portal-overlay .p-sync-status-title {
-  font-size: 0.95rem;
 }
 #portal-overlay .p-sync-tech {
   margin-top: 0.5rem;

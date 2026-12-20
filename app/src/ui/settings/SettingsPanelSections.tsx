@@ -72,21 +72,18 @@ export function SettingsThemeSection({
 }: SettingsThemeSectionProps) {
   const { language, t } = useI18n();
   const { customThemes, saveCustomTheme, deleteCustomTheme } = useSettings();
-  const ja = language === 'ja';
 
   const removeTheme = (theme: CustomTheme) => {
-    if (!window.confirm(ja ? `「${theme.name}」を削除しますか？` : `Delete “${theme.name}”?`))
-      return;
+    if (!window.confirm(t.settings.customThemeDeleteConfirm(theme.name))) return;
     if (settings.theme === customThemeRef(theme.id)) onThemeChange(theme.baseTheme);
     deleteCustomTheme(theme.id);
   };
 
   const duplicateTheme = (theme: CustomTheme) => {
-    const copy = createCustomTheme(
-      ja ? `${theme.name} のコピー` : `${theme.name} copy`,
-      theme.baseTheme,
-      { name: theme.name, ...theme.tokens },
-    );
+    const copy = createCustomTheme(t.settings.customThemeCopyName(theme.name), theme.baseTheme, {
+      name: theme.name,
+      ...theme.tokens,
+    });
     saveCustomTheme(copy);
   };
 
@@ -95,7 +92,7 @@ export function SettingsThemeSection({
       <div className="p-settings-section-title p-theme-section-title">
         <span>{t.settings.colorTheme}</span>
         <button type="button" onClick={() => onEditorOpen('new')}>
-          ＋ {ja ? '独自テーマ' : 'Custom'}
+          ＋ {t.settings.customThemeAdd}
         </button>
       </div>
       <div className="p-theme-picker" id="p-theme-picker">
@@ -135,16 +132,16 @@ export function SettingsThemeSection({
               </button>
               <div className="p-theme-custom-actions">
                 <button type="button" onClick={() => onEditorOpen(theme)}>
-                  {ja ? '編集' : 'Edit'}
+                  {t.settings.customThemeEdit}
                 </button>
                 <button type="button" onClick={() => duplicateTheme(theme)}>
-                  {ja ? '複製' : 'Copy'}
+                  {t.settings.customThemeCopy}
                 </button>
                 <button type="button" onClick={() => downloadTheme(theme)}>
-                  {ja ? '書出' : 'Export'}
+                  {t.settings.customThemeExport}
                 </button>
                 <button type="button" onClick={() => removeTheme(theme)}>
-                  {ja ? '削除' : 'Delete'}
+                  {t.settings.customThemeDelete}
                 </button>
               </div>
             </div>

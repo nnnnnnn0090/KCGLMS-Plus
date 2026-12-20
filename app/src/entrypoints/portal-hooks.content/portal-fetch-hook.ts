@@ -3,6 +3,7 @@
  * 送った結果をもう一度送り直してほしいという、オーバーレイからの頼みもここで受ける。
  */
 
+import { fetchInputUrl } from '../../lib/request-url';
 import { devWarn } from '../../lib/debug';
 import { FETCH_HOOK } from '../../contract/messages';
 import { dispatch, replayAllSentMessages } from './portal-hook-dispatch';
@@ -14,14 +15,7 @@ export function installFetchHook(): void {
   const origFetch = window.fetch;
 
   window.fetch = function (input, init) {
-    const url =
-      typeof input === 'string'
-        ? input
-        : input instanceof URL
-          ? String(input)
-          : input instanceof Request
-            ? input.url
-            : '';
+    const url = fetchInputUrl(input);
 
     captureHeaders(url, init?.headers ?? (input instanceof Request ? input.headers : undefined));
 

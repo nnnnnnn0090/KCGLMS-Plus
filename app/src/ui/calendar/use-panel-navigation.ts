@@ -240,10 +240,6 @@ export function useCalendarPanelNavigation({
       m.lastParsed = vp1;
       updateTitle(vp1);
 
-      if (propsRef.current.hideWhenEmpty && newItems.length === 0) {
-        setPanelVisible(false);
-        return;
-      }
       setPanelVisible(true);
 
       skipDomSyncRef.current = true;
@@ -265,7 +261,6 @@ export function useCalendarPanelNavigation({
       weekParamsRef,
       monthRefRef,
       updateTitle,
-      propsRef,
       setPanelVisible,
       skipDomSyncRef,
       setGridHtml,

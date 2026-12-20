@@ -3,9 +3,9 @@
  * 「ライブラリ」「フォント」タブで区分する。
  */
 
-import { createPortal } from 'react-dom';
-import { useState, type RefObject } from 'react';
+import { useState } from 'react';
 import { useI18n } from '../i18n';
+import { SettingsModalShell, type SettingsModalState } from './SettingsModalShell';
 
 interface ThirdPartyLicense {
   name: string;
@@ -27,25 +27,25 @@ const LIBRARY_LICENSES: ThirdPartyLicense[] = [
     name: 'DOMPurify',
     license: 'MPL-2.0 OR Apache-2.0',
     copyright: 'Copyright 2015 Mario Heiderich',
-    url: 'https://github.com/cure53/DOMPurify/blob/3.4.11/LICENSE',
+    url: 'https://github.com/cure53/DOMPurify/blob/3.5.1/LICENSE',
   },
   {
     name: 'marked',
     license: 'MIT',
     copyright: 'Copyright (c) 2018+, MarkedJS; Copyright (c) 2011-2018, Christopher Jeffrey',
-    url: 'https://github.com/markedjs/marked/blob/v18.0.5/LICENSE.md',
+    url: 'https://github.com/markedjs/marked/blob/v18.1.2/LICENSE.md',
   },
   {
     name: 'React',
     license: 'MIT',
     copyright: 'Copyright (c) Meta Platforms, Inc. and affiliates.',
-    url: 'https://github.com/facebook/react/blob/v19.2.5/LICENSE',
+    url: 'https://github.com/facebook/react/blob/v19.3.1/LICENSE',
   },
   {
     name: 'React DOM',
     license: 'MIT',
     copyright: 'Copyright (c) Meta Platforms, Inc. and affiliates.',
-    url: 'https://github.com/facebook/react/blob/v19.2.5/LICENSE',
+    url: 'https://github.com/facebook/react/blob/v19.3.1/LICENSE',
   },
   {
     name: 'Lucide',
@@ -96,14 +96,7 @@ const FONT_LICENSES: ThirdPartyLicense[] = [
 ];
 
 /** `SettingsLicensesModal` に渡すもの。開閉の状態は `useLicensesModal` が持つ。 */
-export interface SettingsLicensesModalProps {
-  overlayEl: HTMLElement | null;
-  mounted: boolean;
-  closing: boolean;
-  modalRootRef: RefObject<HTMLDivElement | null>;
-  closeButtonRef: RefObject<HTMLButtonElement | null>;
-  onRequestClose: () => void;
-}
+export type SettingsLicensesModalProps = SettingsModalState;
 
 function LicenseList({
   items,
@@ -140,18 +133,9 @@ function LicenseList({
 }
 
 /** 使っているライブラリとフォントのライセンスの一覧 */
-export function SettingsLicensesModal({
-  overlayEl,
-  mounted,
-  closing,
-  modalRootRef,
-  closeButtonRef,
-  onRequestClose,
-}: SettingsLicensesModalProps) {
+export function SettingsLicensesModal(state: SettingsLicensesModalProps) {
   const { t } = useI18n();
   const [tab, setTab] = useState<LicensesTab>('libraries');
-  if (!mounted || !overlayEl) return null;
-
   const intro =
     tab === 'libraries' ? t.settings.licensesIntroLibraries : t.settings.licensesIntroFonts;
   const items = tab === 'libraries' ? LIBRARY_LICENSES : FONT_LICENSES;
@@ -162,90 +146,55 @@ export function SettingsLicensesModal({
     });
   };
 
-  return createPortal(
-    <div
-      ref={modalRootRef}
-      id="p-licenses-modal-root"
-      className={`p-changelog-modal-root${closing ? ' is-closing' : ''}`}
-      role="presentation"
-    >
-      <button
-        type="button"
-        className="p-changelog-modal-backdrop"
-        aria-label={t.common.close}
-        onClick={onRequestClose}
-      />
+  return (
+    <SettingsModalShell name="licenses" title={t.settings.licensesTitle} state={state}>
       <div
-        className="p-changelog-modal-panel"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="p-licenses-modal-title"
+        className="p-licenses-tabs"
+        role="tablist"
+        aria-label={t.settings.licensesTitle}
+        onKeyDown={(event) => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          selectTab(tab === 'libraries' ? 'fonts' : 'libraries');
+        }}
       >
-        <div className="p-changelog-modal-head">
-          <h2 id="p-licenses-modal-title">{t.settings.licensesTitle}</h2>
-          <button
-            ref={closeButtonRef}
-            type="button"
-            className="p-changelog-modal-close"
-            aria-label={t.common.close}
-            onClick={onRequestClose}
-          >
-            ×
-          </button>
-        </div>
-        <div className="p-changelog-modal-body">
-          <div
-            className="p-licenses-tabs"
-            role="tablist"
-            aria-label={t.settings.licensesTitle}
-            onKeyDown={(event) => {
-              if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
-              event.preventDefault();
-              selectTab(tab === 'libraries' ? 'fonts' : 'libraries');
-            }}
-          >
-            <button
-              type="button"
-              role="tab"
-              id="p-licenses-tab-libraries"
-              aria-selected={tab === 'libraries'}
-              aria-controls="p-licenses-panel"
-              tabIndex={tab === 'libraries' ? 0 : -1}
-              className={tab === 'libraries' ? 'is-active' : undefined}
-              onClick={() => setTab('libraries')}
-            >
-              {t.settings.licensesTabLibraries}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="p-licenses-tab-fonts"
-              aria-selected={tab === 'fonts'}
-              aria-controls="p-licenses-panel"
-              tabIndex={tab === 'fonts' ? 0 : -1}
-              className={tab === 'fonts' ? 'is-active' : undefined}
-              onClick={() => setTab('fonts')}
-            >
-              {t.settings.licensesTabFonts}
-            </button>
-          </div>
-          <div
-            id="p-licenses-panel"
-            role="tabpanel"
-            aria-labelledby={
-              tab === 'libraries' ? 'p-licenses-tab-libraries' : 'p-licenses-tab-fonts'
-            }
-          >
-            <p className="p-licenses-intro">{intro}</p>
-            <LicenseList
-              items={items}
-              licenseTypeLabel={t.settings.licenseType}
-              copyrightLabel={t.settings.licenseCopyright}
-            />
-          </div>
-        </div>
+        <button
+          type="button"
+          role="tab"
+          id="p-licenses-tab-libraries"
+          aria-selected={tab === 'libraries'}
+          aria-controls="p-licenses-panel"
+          tabIndex={tab === 'libraries' ? 0 : -1}
+          className={tab === 'libraries' ? 'is-active' : undefined}
+          onClick={() => setTab('libraries')}
+        >
+          {t.settings.licensesTabLibraries}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          id="p-licenses-tab-fonts"
+          aria-selected={tab === 'fonts'}
+          aria-controls="p-licenses-panel"
+          tabIndex={tab === 'fonts' ? 0 : -1}
+          className={tab === 'fonts' ? 'is-active' : undefined}
+          onClick={() => setTab('fonts')}
+        >
+          {t.settings.licensesTabFonts}
+        </button>
       </div>
-    </div>,
-    overlayEl,
+      <div
+        id="p-licenses-panel"
+        role="tabpanel"
+        aria-labelledby={tab === 'libraries' ? 'p-licenses-tab-libraries' : 'p-licenses-tab-fonts'}
+      >
+        <p className="p-licenses-intro">{intro}</p>
+        <LicenseList
+          items={items}
+          licenseTypeLabel={t.settings.licenseType}
+          copyrightLabel={t.settings.licenseCopyright}
+        />
+      </div>
+    </SettingsModalShell>
   );
 }

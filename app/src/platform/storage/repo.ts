@@ -85,7 +85,7 @@ export const storageRepo = {
   /** Web メール（home2）を拡張機能の画面で開くか */
   getHome2WebMailOverlay: () => readSetting('home2WebMailOverlay'),
 
-  /** キャリアプラン（cplan）を拡張機能の画面で開くか */
+  /** キャンパスプラン（cplan）を拡張機能の画面で開くか */
   getCplanOverlay: () => readSetting('cplanOverlay'),
 
   /** 「みんなの活動」の注意書きに同意したか */

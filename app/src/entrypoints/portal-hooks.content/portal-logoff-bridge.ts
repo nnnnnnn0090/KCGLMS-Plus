@@ -5,6 +5,7 @@
 
 import { devWarn } from '../../lib/debug';
 import { FETCH_HOOK } from '../../contract/messages';
+import { PORTAL_PAGE_PATHS } from '../../contract/api-paths';
 import { findHostLogoffAnchor, triggerHostLogoffAnchor } from '../../services/portal/logoff';
 
 /** オーバーレイからのログアウトの頼みを受け付ける。元のページのログアウトのリンクがなければ、ログイン画面へ移る。 */
@@ -15,7 +16,7 @@ export function installLogoffBridge(): void {
 
     const anchor = findHostLogoffAnchor();
     if (!anchor) {
-      window.location.assign('/portal/Login');
+      window.location.assign(PORTAL_PAGE_PATHS.login);
       return;
     }
 

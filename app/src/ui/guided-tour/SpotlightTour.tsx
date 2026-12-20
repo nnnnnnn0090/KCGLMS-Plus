@@ -21,6 +21,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type WheelEvent as ReactWheelEvent,
 } from 'react';
+import { cycleTabFocus } from '../../lib/focus-trap';
 import type { I18nMessages } from '../../domain/i18n/messages';
 import {
   blockersAround,
@@ -300,18 +301,9 @@ export function SpotlightTour({ overlayRoot, t, onBack, onComplete, onClose }: S
 
   /** Tab でカードの外へ出ないようにする */
   const trapFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== 'Tab') return;
-    const focusable = cardRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])');
-    if (!focusable || focusable.length === 0) return;
-    const first = focusable[0];
-    const last = focusable[focusable.length - 1];
-    if (event.shiftKey && document.activeElement === first) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && document.activeElement === last) {
-      event.preventDefault();
-      first.focus();
-    }
+    const card = cardRef.current;
+    if (!card) return;
+    cycleTabFocus(event, [...card.querySelectorAll<HTMLElement>('button:not([disabled])')], card);
   };
 
   /** 暗い部分の上でもページをスクロールできるようにする */

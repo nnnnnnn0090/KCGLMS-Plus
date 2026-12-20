@@ -3,8 +3,8 @@
  * それぞれの候補を、そのフォント自体で見本表示する。選ぶとすぐ画面全体に反映する。
  */
 
-import { useEffect, type ReactNode, type RefObject } from 'react';
-import type { I18nMessages } from '../../domain/i18n/messages';
+import { useEffect } from 'react';
+import type { TourStepCardProps } from './types';
 import {
   DEFAULT_UI_FONT,
   UI_FONT_OPTIONS,
@@ -22,16 +22,9 @@ const ORDERED_OPTIONS = [
 /** 英数字の見え方の見本（どの言語でも同じ） */
 const LATIN_SAMPLE = 'Aa Bb 123';
 
-interface TourFontStepProps {
-  stepId: string;
-  t: I18nMessages;
+interface TourFontStepProps extends TourStepCardProps {
   font: UiFont;
   onSelect: (font: UiFont) => void;
-  cardRef: RefObject<HTMLDivElement | null>;
-  dockExiting: boolean;
-  previewGuard: ReactNode;
-  progress: ReactNode;
-  actions: ReactNode;
 }
 
 /** 初期設定のフォントの手順（選ぶと画面全体にすぐ反映する） */

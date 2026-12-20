@@ -9,6 +9,7 @@
  *   url:     https://home.kcg.ac.jp/portal/_kcglms/{index}/{rev}/{total}
  */
 
+import { PORTAL_HOME_URL } from '../../contract/api-paths';
 import {
   mergePortalSyncDocs,
   maxPortalSyncStampTime,
@@ -29,7 +30,8 @@ const PORTAL_SETTINGS_CHUNK_MAX = 190;
 /** マイリンクの同期用レコードを増やしすぎないための上限 */
 export const PORTAL_SETTINGS_MARKER_MAX = 64;
 
-const PORTAL_SETTINGS_URL_PREFIX = 'https://home.kcg.ac.jp/portal/_kcglms/';
+/** 同期用のレコードの URL の先頭（保存済みのデータと合うよう、値は変えない） */
+const PORTAL_SETTINGS_URL_PREFIX = `${PORTAL_HOME_URL}_kcglms/`;
 
 const MARKER_URL_RE = /^(\d+)(?:\/([a-z0-9]+)\/(\d+))?$/;
 

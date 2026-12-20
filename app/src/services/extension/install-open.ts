@@ -5,9 +5,9 @@
  */
 
 import { PORTAL_ORIGIN } from '../../contract/origins';
+import { PORTAL_HOME_URL } from '../../contract/api-paths';
+import { reportFailure } from '../../lib/report-failure';
 import { storageRepo } from '../../platform/storage/repo';
-
-const PORTAL_HOME_URL = `${PORTAL_ORIGIN}/portal/`;
 
 let openingPortal = false;
 
@@ -47,7 +47,8 @@ async function completePendingPortalOpen(): Promise<void> {
     await openOrReloadPortal();
     await storageRepo.clearInstallOpenPending();
   } catch (error) {
-    console.warn('Failed to open the portal after installation; retrying on startup.', error);
+    // 次にブラウザを起動したときにもう一度開く
+    reportFailure('install', 'open portal after install', error);
   } finally {
     openingPortal = false;
   }

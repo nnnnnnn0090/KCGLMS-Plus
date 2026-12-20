@@ -35,13 +35,25 @@
   justify-content: flex-start;
   margin: 0;
   padding: 0;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  /* ドロップダウンのパネルを切り取らないよう、はみ出しは隠さない（収まらないときは 2 段目へ回す） */
+  overflow: visible;
 }
-#portal-overlay .p-site-nav::-webkit-scrollbar {
-  display: none;
+/* メニューが 1 行に収まらないとき（useHeaderNavFit）: ロゴとボタンを 1 段目、メニューを 2 段目に並べて折り返す */
+#portal-overlay .p-header.is-nav-stacked .p-header-inner {
+  flex-wrap: wrap;
+  row-gap: 0.45rem;
+}
+#portal-overlay .p-header.is-nav-stacked .p-site-nav {
+  order: 1;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  row-gap: 0.2rem;
+  column-gap: 0.15rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--p-border);
+}
+#portal-overlay .p-header.is-nav-stacked .p-nav-btn {
+  padding: 0.35rem 0.6rem;
 }
 #portal-overlay .p-site-nav:empty {
   display: none;
@@ -71,6 +83,27 @@
 }
 #portal-overlay .p-nav-dd-sum {
   list-style: none;
+  gap: 0.3rem;
+}
+/* 中に項目がある（押すと開く）ことが分かるよう、下向きの印を付ける */
+#portal-overlay .p-nav-dd-sum::after {
+  content: '';
+  width: 0.38em;
+  height: 0.38em;
+  margin-top: -0.2em;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  opacity: 0.7;
+  transition: transform 0.2s ease;
+}
+#portal-overlay .p-nav-dd[open] .p-nav-dd-sum {
+  background: var(--p-bg-hover);
+  color: var(--p-text-bright);
+}
+#portal-overlay .p-nav-dd[open] .p-nav-dd-sum::after {
+  margin-top: 0.15em;
+  transform: rotate(-135deg);
 }
 #portal-overlay .p-nav-dd-sum::-webkit-details-marker {
   display: none;
@@ -93,6 +126,11 @@
   gap: 0.15rem;
   min-width: 12rem;
   backdrop-filter: blur(8px);
+}
+/* 画面の右からはみ出すときは右端にそろえる（HeaderNav が付ける） */
+#portal-overlay .p-nav-dd.is-align-end .p-nav-dd-panel {
+  left: auto;
+  right: 0;
 }
 #portal-overlay .p-nav-dd-panel a {
   display: block;

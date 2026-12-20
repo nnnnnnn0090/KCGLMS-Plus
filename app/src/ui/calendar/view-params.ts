@@ -34,7 +34,7 @@ export function formatMonthTitle(ref: MonthRef, language: AppLanguage = 'ja'): s
 // ─── 表示パラメータの確定 ─────────────────────────────────────────────────
 
 /**
- * 受信したカレンダーレスポンスから週/月パラメータを確定する（旧 storeFromParsed）。
+ * 受信したカレンダーレスポンスから週/月パラメータを確定する。
  * 月ビュー用レスポンスと週ビュー用レスポンスで処理が異なる。
  */
 export function storeFromParsed(

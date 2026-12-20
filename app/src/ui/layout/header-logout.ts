@@ -3,6 +3,7 @@
  */
 
 import { PORTAL_DOM } from '../../contract/dom';
+import { PORTAL_PAGE_PATHS } from '../../contract/api-paths';
 import { findHostLogoffAnchor, requestHostPortalLogoff } from '../../services/portal/logoff';
 import type { HeaderNavSource } from './header-nav';
 
@@ -57,5 +58,5 @@ export function logoutFromHost(navSource: HeaderNavSource): void {
     requestHostPortalLogoff();
     return;
   }
-  if (navSource === 'portal') window.location.href = '/portal/Login';
+  if (navSource === 'portal') window.location.href = PORTAL_PAGE_PATHS.login;
 }

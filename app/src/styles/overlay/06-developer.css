@@ -179,28 +179,6 @@
     transition: none;
   }
 }
-#portal-overlay .p-developer-notice-lang-wrap {
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-}
-#portal-overlay .p-developer-notice-lang-select {
-  margin: 0;
-  padding: 0.28rem 0.5rem;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  border: 1px solid var(--p-border-light);
-  border-radius: 8px;
-  background: var(--p-bg);
-  color: var(--p-text);
-  cursor: pointer;
-  max-width: min(12rem, 100%);
-}
-#portal-overlay .p-developer-notice-lang-select:focus {
-  outline: 2px solid var(--p-accent);
-  outline-offset: 1px;
-}
 #portal-overlay .p-developer-survey-head {
   justify-content: space-between;
   flex-wrap: wrap;

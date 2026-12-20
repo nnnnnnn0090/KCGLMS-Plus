@@ -13,7 +13,8 @@ import { extensionUpdateToastDurationMs, syncToastDurationMs, useToast } from '.
 import { Header } from '../layout/Header';
 import { PortalPageEndChrome } from '../layout/PortalPageEndChrome';
 import { SettingsPanel, type SettingsPanelHandle } from '../settings/SettingsPanel';
-import { EXTENSION_PROMO_PAGE_URL, PORTAL_ORIGIN } from '../../contract/origins';
+import { EXTENSION_PROMO_PAGE_URL } from '../../contract/origins';
+import { PORTAL_HOME_URL } from '../../contract/api-paths';
 import { PAGE, SK } from '../../contract/storage-keys';
 import storage from '../../services/storage';
 import { consumeExtensionUpdateToastMessage } from '../../services/extension/update-notice';
@@ -94,7 +95,7 @@ function PortalAppShell({ surface, route, syncToastMsg }: PortalAppProps) {
     overlayRoot.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     void storage.set({ [SK.portalGuidedTourDone]: false }).then(() => {
       if (portalRoute.page !== PAGE.HOME) {
-        window.location.assign(`${PORTAL_ORIGIN}/portal/`);
+        window.location.assign(PORTAL_HOME_URL);
         return;
       }
       requestAnimationFrame(() => {

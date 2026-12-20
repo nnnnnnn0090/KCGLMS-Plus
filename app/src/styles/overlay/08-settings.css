@@ -879,7 +879,7 @@
 #portal-overlay .p-settings-section--help {
   display: block;
 }
-@keyframes p-changelog-modal-root-in {
+@keyframes p-settings-modal-root-in {
   from {
     opacity: 0;
   }
@@ -887,7 +887,7 @@
     opacity: 1;
   }
 }
-@keyframes p-changelog-modal-root-out {
+@keyframes p-settings-modal-root-out {
   from {
     opacity: 1;
   }
@@ -895,7 +895,7 @@
     opacity: 0;
   }
 }
-#portal-overlay .p-changelog-modal-root {
+#portal-overlay .p-settings-modal-root {
   position: fixed;
   inset: 0;
   z-index: 95;
@@ -906,12 +906,12 @@
     max(0.75rem, env(safe-area-inset-bottom)) max(0.75rem, env(safe-area-inset-left));
   box-sizing: border-box;
   pointer-events: auto;
-  animation: p-changelog-modal-root-in var(--p-enter-dur) var(--p-enter-ease) both;
+  animation: p-settings-modal-root-in var(--p-enter-dur) var(--p-enter-ease) both;
 }
-#portal-overlay .p-changelog-modal-root.is-closing {
-  animation: p-changelog-modal-root-out var(--p-pop-dur) var(--p-enter-ease) forwards;
+#portal-overlay .p-settings-modal-root.is-closing {
+  animation: p-settings-modal-root-out var(--p-pop-dur) var(--p-enter-ease) forwards;
 }
-#portal-overlay .p-changelog-modal-backdrop {
+#portal-overlay .p-settings-modal-backdrop {
   position: absolute;
   inset: 0;
   margin: 0;
@@ -923,7 +923,7 @@
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
 }
-#portal-overlay .p-changelog-modal-panel {
+#portal-overlay .p-settings-modal-panel {
   position: relative;
   z-index: 1;
   display: flex;
@@ -936,9 +936,9 @@
   box-shadow: 0 20px 56px var(--p-shadow-strong);
   overflow: hidden;
   box-sizing: border-box;
-  animation: p-changelog-modal-panel-in var(--p-enter-dur) var(--p-enter-ease) 0.08s both;
+  animation: p-settings-modal-panel-in var(--p-enter-dur) var(--p-enter-ease) 0.08s both;
 }
-@keyframes p-changelog-modal-panel-in {
+@keyframes p-settings-modal-panel-in {
   from {
     opacity: 0;
     transform: translateY(12px);
@@ -948,10 +948,10 @@
     transform: translateY(0);
   }
 }
-#portal-overlay .p-changelog-modal-root.is-closing .p-changelog-modal-panel {
+#portal-overlay .p-settings-modal-root.is-closing .p-settings-modal-panel {
   animation: none;
 }
-#portal-overlay .p-changelog-modal-head {
+#portal-overlay .p-settings-modal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -960,14 +960,14 @@
   border-bottom: 1px solid var(--p-border-light);
   flex-shrink: 0;
 }
-#portal-overlay .p-changelog-modal-head h2 {
+#portal-overlay .p-settings-modal-head h2 {
   margin: 0;
   font-size: 0.95rem;
   font-weight: 600;
   color: var(--p-text-bright);
   letter-spacing: -0.01em;
 }
-#portal-overlay .p-changelog-modal-close {
+#portal-overlay .p-settings-modal-close {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -987,11 +987,11 @@
     background 0.15s,
     color 0.15s;
 }
-#portal-overlay .p-changelog-modal-close:hover {
+#portal-overlay .p-settings-modal-close:hover {
   background: var(--p-bg-hover);
   color: var(--p-text-bright);
 }
-#portal-overlay .p-changelog-modal-body {
+#portal-overlay .p-settings-modal-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -1008,7 +1008,7 @@
 #portal-overlay .p-changelog-modal-status--error {
   color: var(--p-danger);
 }
-#portal-overlay .p-changelog-modal-body .p-settings-changelog-list {
+#portal-overlay .p-settings-modal-body .p-settings-changelog-list {
   margin-top: 0;
 }
 #portal-overlay .p-licenses-tabs {
@@ -1119,9 +1119,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #portal-overlay .p-changelog-modal-root,
-  #portal-overlay .p-changelog-modal-root.is-closing,
-  #portal-overlay .p-changelog-modal-panel {
+  #portal-overlay .p-settings-modal-root,
+  #portal-overlay .p-settings-modal-root.is-closing,
+  #portal-overlay .p-settings-modal-panel {
     animation-duration: 0.01ms;
   }
 }

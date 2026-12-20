@@ -7,7 +7,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { Settings } from '../context/settings';
 import { HOME2_MAIL_DEFAULT_URL, HOME2_ORIGIN } from '../../contract/origins';
-import { PORTAL_DOM } from '../../contract/dom';
+import { PORTAL_DOM, PORTAL_HOST_DOM } from '../../contract/dom';
+import { PORTAL_PAGE_PATHS } from '../../contract/api-paths';
 import { useI18n } from '../i18n';
 import type { AppLanguage } from '../../domain/i18n/languages';
 import type { I18nMessages } from '../../domain/i18n/messages';
@@ -23,6 +24,7 @@ import {
 } from './header-nav';
 import { hostHasLogout, logoutFromHost } from './header-logout';
 import { HeaderNav } from './HeaderNav';
+import { useHeaderNavFit } from './useHeaderNavFit';
 import { useCommunityEntry } from '../community/useCommunityEntry';
 import { EXTENSION_ASSETS, extensionAssetUrl } from '../../services/extension/assets';
 
@@ -35,17 +37,17 @@ function usePortalProfile(fallbackTitle: string) {
 
   // マウント時に一度だけ DOM から取得。表示/非表示は呼び出し側で CSS クラスで制御する。
   useEffect(() => {
-    const src = [...document.querySelectorAll<HTMLAnchorElement>('span.profile a[href]')].find(
-      (a) => !a.closest('#portal-overlay'),
-    );
+    const src = [
+      ...document.querySelectorAll<HTMLAnchorElement>(`${PORTAL_HOST_DOM.profileLink}[href]`),
+    ].find((a) => !a.closest(`#${PORTAL_DOM.overlayRoot}`));
     const name = src?.textContent?.trim() ?? '';
     if (!name) {
       setProfile(null);
       return;
     }
-    let href = '/portal/Profile';
+    let href: string = PORTAL_PAGE_PATHS.profile;
     try {
-      href = new URL(src!.getAttribute('href') ?? '/portal/Profile', location.origin).href;
+      href = new URL(src!.getAttribute('href') ?? PORTAL_PAGE_PATHS.profile, location.origin).href;
     } catch (error) {
       void error;
     }
@@ -76,7 +78,7 @@ function HeaderBrand({ navSource, t }: { navSource: HeaderNavSource; t: I18nMess
     );
   }
   return (
-    <a className="p-brand" href="/portal/">
+    <a className="p-brand" href={PORTAL_PAGE_PATHS.home}>
       <img
         src={extensionAssetUrl(EXTENSION_ASSETS.activityIcon) ?? undefined}
         width={28}
@@ -225,6 +227,9 @@ export function Header({
     return localizeHome2NavItems(rawNavItems, t);
   }, [rawNavItems, navSource, t, language]);
 
+  // メニューが 1 行に収まらないときは 2 段目に回す（項目もボタンも隠さない）
+  const navFit = useHeaderNavFit(navItems);
+
   useEffect(() => {
     setRawNavItems(readHostNavItems(navSource));
     setShowLogout(hostHasLogout(navSource));
@@ -237,8 +242,8 @@ export function Header({
 
   return (
     <>
-      <header className="p-header">
-        <div className="p-header-inner">
+      <header className={`p-header${navFit.stacked ? ' is-nav-stacked' : ''}`}>
+        <div className="p-header-inner" ref={navFit.ref}>
           <HeaderBrand navSource={navSource} t={t} />
           <HeaderNav
             items={navItems}

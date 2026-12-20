@@ -1,6 +1,6 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EXTENSION_ENABLED_URL } from '../../contract/origins';
+import { EXTENSION_ENABLED_URL, KING_LMS_ORIGIN, PORTAL_ORIGIN } from '../../contract/origins';
 import {
   isExtensionBlockedByRemoteKillSwitch,
   isExtensionOperationallyEnabled,
@@ -57,7 +57,7 @@ describe('extension-runtime', () => {
 
   it('marks session and reloads when kill switch turns off asynchronously', async () => {
     const reload = vi.fn();
-    vi.stubGlobal('location', { ...location, reload });
+    vi.stubGlobal('location', { ...location, origin: PORTAL_ORIGIN, reload });
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -73,6 +73,39 @@ describe('extension-runtime', () => {
     expect(document.getElementById(NOTICE_ID)?.shadowRoot?.textContent).toContain(
       'KCGLMS+ はメンテナンス中です',
     );
+  });
+
+  it('King LMS で停止を検知しても、停止状態だけを反映して案内は出さない', async () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...location, origin: KING_LMS_ORIGIN, reload });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: true, json: async () => ({ enabled: false }) }),
+    );
+
+    startExtensionOperationalWatch();
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    expect(isExtensionBlockedByRemoteKillSwitch()).toBe(true);
+    expect(document.getElementById(NOTICE_ID)).toBeNull();
+  });
+
+  it('停止後に King LMS を再読込しても、DOM 構築時と両スクリプトの起動時に案内を出さない', () => {
+    sessionStorage.setItem(REMOTE_KILL_SWITCH_SESSION_KEY, '1');
+    vi.stubGlobal('location', { ...location, origin: KING_LMS_ORIGIN });
+    vi.stubGlobal('fetch', vi.fn().mockReturnValue(new Promise(() => {})));
+    const body = document.body;
+    body.remove();
+    try {
+      startExtensionOperationalWatch();
+    } finally {
+      document.documentElement.append(body);
+    }
+    document.dispatchEvent(new Event('DOMContentLoaded'));
+    expect(document.getElementById(NOTICE_ID)).toBeNull();
+    startExtensionOperationalWatch();
+    expect(document.getElementById(NOTICE_ID)).toBeNull();
+    expect(isExtensionBlockedByRemoteKillSwitch()).toBe(true);
+    expect(fetch).toHaveBeenCalledOnce();
   });
 
   it('clears session and reloads when kill switch turns back on while blocked', async () => {
@@ -170,5 +203,38 @@ describe('extension-runtime', () => {
     startExtensionOperationalWatch();
     await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  describe('development builds: ignore the master switch', () => {
+    const DEV_KEY = 'kcgExtensionDevIgnoreMasterSwitch';
+    afterEach(() => {
+      localStorage.removeItem(DEV_KEY);
+      vi.unstubAllEnvs();
+    });
+
+    it('stays on and skips the server check when the switch is on', async () => {
+      localStorage.setItem(DEV_KEY, '1');
+      sessionStorage.setItem(REMOTE_KILL_SWITCH_SESSION_KEY, '1');
+      const fetchMock = vi.fn();
+      vi.stubGlobal('fetch', fetchMock);
+      await expect(isExtensionOperationallyEnabled()).resolves.toBe(true);
+      expect(isExtensionBlockedByRemoteKillSwitch()).toBe(false);
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('is ignored in distribution builds', async () => {
+      // 配布用かはビルドの時点で決まるので、配布用として読み込み直す
+      vi.stubEnv('VITE_PORTAL_DISTRIBUTION_BUILD', '1');
+      vi.resetModules();
+      const dist = await import('./runtime');
+      localStorage.setItem(DEV_KEY, '1');
+      sessionStorage.setItem(REMOTE_KILL_SWITCH_SESSION_KEY, '1');
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue({ ok: true, json: async () => ({ enabled: false }) }),
+      );
+      await expect(dist.isExtensionOperationallyEnabled()).resolves.toBe(false);
+      expect(dist.isExtensionBlockedByRemoteKillSwitch()).toBe(true);
+    });
   });
 });

@@ -39,8 +39,6 @@ interface CustomScheduleBandProps {
   onCollapsedChange: (collapsed: boolean) => void;
   /** カレンダー navigate と同じクリック内で渡す（速度・開始を揃える） */
   swipeSignal?: CustomBandSwipeSignal | null;
-  /** 授業カレンダーと同じ「今日」判定（未指定時は端末の今日） */
-  todayIso?: string;
   onAdd: (iso: string, weekday: CustomCalWeekday) => void;
   onSelect: (event: CustomCalEvent, anchorEl: HTMLElement) => void;
 }
@@ -297,12 +295,11 @@ export function CustomScheduleBand({
   collapsed,
   onCollapsedChange,
   swipeSignal = null,
-  todayIso: todayIsoProp,
   onAdd,
   onSelect,
 }: CustomScheduleBandProps) {
   const { t } = useI18n();
-  const todayIso = todayIsoProp ?? toIsoLocal(new Date());
+  const todayIso = toIsoLocal(new Date());
   const panelId = useId();
   const { activeSwipe, displayRange, trackRef } = useBandSwipe({
     rangeStart,

@@ -1,14 +1,14 @@
 /** 表示言語ごとの文言を引く入口。 */
 
-import { enMessages } from './locales/en';
-import { idMessages } from './locales/id';
-import { jaMessages } from './locales/ja';
-import { koMessages } from './locales/ko';
-import { neMessages } from './locales/ne';
-import { thMessages } from './locales/th';
-import { viMessages } from './locales/vi';
-import { zhMessages } from './locales/zh';
-import { zhTWMessages } from './locales/zh-TW';
+import { enMessages, enPopupMessages } from './locales/en';
+import { idMessages, idPopupMessages } from './locales/id';
+import { jaMessages, jaPopupMessages } from './locales/ja';
+import { koMessages, koPopupMessages } from './locales/ko';
+import { neMessages, nePopupMessages } from './locales/ne';
+import { thMessages, thPopupMessages } from './locales/th';
+import { viMessages, viPopupMessages } from './locales/vi';
+import { zhMessages, zhPopupMessages } from './locales/zh';
+import { zhTWMessages, zhTWPopupMessages } from './locales/zh-TW';
 import {
   APP_LANGUAGES,
   APP_LANGUAGE_LOCALES,
@@ -28,6 +28,19 @@ const messagesByLanguage: Record<AppLanguage, typeof jaMessages> = {
   th: thMessages,
 };
 
+// ポップアップのビルドからポータル用の文言を除けるよう、言語ごとの対応表も別にする。
+const popupMessagesByLanguage: Record<AppLanguage, typeof jaPopupMessages> = {
+  ja: jaPopupMessages,
+  en: enPopupMessages,
+  zh: zhPopupMessages,
+  zh_TW: zhTWPopupMessages,
+  ko: koPopupMessages,
+  vi: viPopupMessages,
+  ne: nePopupMessages,
+  id: idPopupMessages,
+  th: thPopupMessages,
+};
+
 /** 画面の文言の一式（日本語の文言と同じ形） */
 export type I18nMessages = typeof jaMessages;
 
@@ -41,6 +54,11 @@ export function normalizeLanguage(value: unknown): AppLanguage {
 /** その言語の文言の一式 */
 export function messagesForLanguage(language: unknown): I18nMessages {
   return messagesByLanguage[normalizeLanguage(language)];
+}
+
+/** ツールバーのポップアップで使う文言 */
+export function popupMessagesForLanguage(language: unknown): typeof jaPopupMessages {
+  return popupMessagesByLanguage[normalizeLanguage(language)];
 }
 
 /** その言語のロケール（`Intl` に渡す） */

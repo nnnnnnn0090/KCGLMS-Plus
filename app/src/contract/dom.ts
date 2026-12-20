@@ -29,10 +29,10 @@ export const KING_LMS_SYNC_DOM = {
   scrollLockClass: 'kcg-portal-ext-scroll-locked',
 } as const;
 
-/** ポータル surface class */
+/** 拡張の画面を出しているページの html と body に付けるクラス */
 export const PORTAL_SURFACE_CLASS = 'kcg-portal-surface' as const;
 
-/** Cplan surface class */
+/** キャンパスプラン（Campus Plan）の画面を出しているとき、オーバーレイに付けるクラス */
 export const CPLAN_SURFACE_CLASS = 'p-surface-cplan' as const;
 
 /** adoptedStyleSheets フォールバック style ノード ID */
@@ -40,3 +40,43 @@ export const RUNTIME_CSS_FALLBACK_ID = 'kcg-portal-runtime-css' as const;
 
 /** Cplan runtime style キー */
 export const CPLAN_RUNTIME_STYLE_KEY = 'portal-cplan-runtime' as const;
+
+/**
+ * 学校のサイトが出す文言のうち、拡張が見分けに使うもの（画面に出す文言ではない）。
+ * サイトの文言が変わったら、ここだけを合わせる。
+ */
+export const PORTAL_HOST_TEXT = {
+  /** アンケートの一覧の `existsAnswer` で、まだ答えていないもの */
+  surveyUnanswered: '未回答',
+  /** ショートカットの「学生出欠登録」の見出し */
+  attendanceLinkTitle: '学生出欠登録',
+  /** Web メール（home2）のメニューのうち、拡張では出さない項目 */
+  home2NavHidden: ['実験中', 'KCG WebMail'],
+  /** Web メール（home2）のメニューの「ホーム」 */
+  home2NavHome: 'ホーム',
+  /** Web メール（home2）のメニューの「キャンパスプランポータル」 */
+  home2NavPortal: 'キャンパスプランポータル',
+} as const;
+
+/**
+ * 学生ポータルの元のページのうち、拡張が読む要素（id とセレクター）。
+ * 本物を読むところとデモで書き換えるところが、同じものを指すようにここだけに書く。
+ */
+export const PORTAL_HOST_DOM = {
+  /** 前回ログインの日時（id） */
+  lastLoginId: 'lastLoginDt',
+  /** お知らせへの返信を使えるか（ホームの隠し項目の id。値が 1 なら使える） */
+  canAccessNewsReplyId: 'canAccessNewsReply',
+  /** お知らせ一覧の「返信」のタブ（id。返信を使える人にだけ出る） */
+  newsReplyTabId: 'viewreply',
+  /** 利用者区分（ホームの隠し項目の id） */
+  uKbnId: 'uKbn',
+  /** 利用者 ID（id） */
+  userIdId: 'userId',
+  /** ヘッダーの氏名（プロフィールへのリンク） */
+  profileLink: 'span.profile a',
+  /** ヘッダーのログアウト */
+  logoffItem: 'li.logoff',
+  /** お知らせ一覧の絞り込みの選択肢のリスト */
+  newsFilterList: 'ul.checkList',
+} as const;

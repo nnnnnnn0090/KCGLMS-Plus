@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import path from 'node:path';
-import { mkdtempSync } from 'node:fs';
+import { mkdtempSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { chromium } from '@playwright/test';
 import { extensionBuildReady } from './support/extension-context';
@@ -25,5 +25,16 @@ test('loads MV3 service worker', async () => {
     expect(serviceWorker.url()).toMatch(/chrome-extension:\/\/.+\/background\.js$/);
   } finally {
     await context.close();
+  }
+});
+
+test('keeps popup JavaScript within the 500 kB limit', () => {
+  test.skip(!extensionBuildReady(), 'extension build missing — run npm run build first');
+
+  const chunks = path.join(extensionPath, 'chunks');
+  const scripts = readdirSync(chunks).filter((name) => /^popup-.*\.js$/.test(name));
+  expect(scripts.length).toBeGreaterThan(0);
+  for (const name of scripts) {
+    expect(statSync(path.join(chunks, name)).size, name).toBeLessThanOrEqual(500_000);
   }
 });

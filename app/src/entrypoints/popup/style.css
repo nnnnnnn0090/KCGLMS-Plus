@@ -1,6 +1,6 @@
 /*
  * ツールバーのメニュー。ポータル（#portal-overlay）のヘッダーと設定パネルの部品を、同じ値と同じ
- * テーマ変数（--p-*）で写したもの。値を変えるときは styles/legacy/00-legacy-overlay.css と揃える。
+ * テーマ変数（--p-*）で写したもの。値を変えるときは styles/overlay/02-layout.css（ヘッダー）と 08-settings.css（設定パネル）に揃える。
  * 読み込み前は既定テーマ（powder）の値を置いておく。
  */
 :root {

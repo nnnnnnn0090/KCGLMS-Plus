@@ -16,13 +16,14 @@ import {
   EXTENSION_PROMO_ORIGIN,
   KING_LMS_ORIGIN,
   PORTAL_COMMUNITY_DISCORD_INVITE_URL,
-  PORTAL_ORIGIN,
 } from '../../contract/origins';
+import { PORTAL_HOME_URL } from '../../contract/api-paths';
 import { storageClient } from '../../platform/storage/client';
+import { PORTAL_DEV_BUILD } from '../../contract/distribution-build';
 import { themeChoiceFromStorage } from '../../domain/settings/settings';
 import { resolveThemeTokens } from '../../domain/themes/custom-themes';
 import type { ThemeTokens } from '../../domain/themes/theme-tokens';
-import { messagesForLanguage, normalizeLanguage } from '../../domain/i18n/messages';
+import { normalizeLanguage, popupMessagesForLanguage } from '../../domain/i18n/messages';
 import { type AppLanguage } from '../../domain/i18n/languages';
 import { readExtensionVersion } from '../../services/extension/version';
 import {
@@ -34,7 +35,6 @@ import { checkExtensionUpdateAvailable } from '../../services/extension/latest-v
 import { buildKingLmsSamlLoginUrl } from '../../domain/king-lms/navigation-urls';
 import './style.css';
 
-const PORTAL_HOME_URL = `${PORTAL_ORIGIN}/portal/`;
 /** ログインしていなくても学校のサインインを経てコース一覧に着く */
 const KING_LMS_HOME_URL = buildKingLmsSamlLoginUrl(`${KING_LMS_ORIGIN}/ultra/course`);
 const AUTHOR_NAME = EXTENSION_AUTHOR_PROFILE_URL.split('/').pop() ?? '';
@@ -110,6 +110,58 @@ function XLogo() {
   );
 }
 
+/** 開発用の切り替え 1 つ。各ページはこの値の変化を受けて、写しを直して読み込み直す */
+function DevSwitch({
+  storageKey,
+  label,
+  hint,
+}: {
+  storageKey: string;
+  label: string;
+  hint: string;
+}) {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    void storageClient.get(storageKey).then((data) => setOn(data[storageKey] === true));
+  }, [storageKey]);
+  const toggle = () => {
+    if (on === null) return;
+    setOn(!on);
+    void storageClient.set({ [storageKey]: !on });
+  };
+  return (
+    <label className={`p-settings-switch-row${on === null ? ' is-disabled' : ''}`}>
+      <span>
+        <span className="pp-switch-label">{label}</span>
+        <span className="p-settings-hint">{hint}</span>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={on === true}
+        disabled={on === null}
+        onChange={toggle}
+      />
+      <span className="p-settings-switch-track" aria-hidden="true" />
+    </label>
+  );
+}
+
+/** 開発用ビルドだけに出す切り替え（マスタースイッチに従わない・デモデータを使う） */
+function DeveloperSection({ t }: { t: ReturnType<typeof popupMessagesForLanguage> }) {
+  return (
+    <section className="p-settings-section">
+      <div className="p-settings-section-title">{t.sectionDeveloper}</div>
+      <DevSwitch
+        storageKey={SK.devIgnoreMasterSwitch}
+        label={t.ignoreMasterSwitch}
+        hint={t.ignoreMasterSwitchHint}
+      />
+      <DevSwitch storageKey={SK.devPortalDemoData} label={t.demoData} hint={t.demoDataHint} />
+    </section>
+  );
+}
+
 /** 設定パネルの「このアプリについて」と同じ、全幅の控えめなボタン */
 function LinkButton({ href, label }: { href: string; label: string }) {
   return (
@@ -125,7 +177,7 @@ function Popup() {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [maintenance, setMaintenance] = useState(false);
   const [update, setUpdate] = useState<UpdateState>({ status: 'checking' });
-  const t = messagesForLanguage(language).popup;
+  const t = popupMessagesForLanguage(language);
 
   useEffect(() => {
     void storageClient
@@ -156,8 +208,6 @@ function Popup() {
     // 各ページはこの値の変化を受けて、写しを直して読み込み直す
     void storageClient.set({ [SK.extensionUserDisabled]: !next });
   };
-
-  const common = messagesForLanguage(language);
 
   return (
     <main className="pp" data-ready={enabled !== null}>
@@ -204,6 +254,8 @@ function Popup() {
           ) : null}
         </section>
 
+        {PORTAL_DEV_BUILD ? <DeveloperSection t={t} /> : null}
+
         <section className="p-settings-section">
           <div className="p-settings-section-title">{t.sectionOpen}</div>
           <div className="pp-open">
@@ -245,7 +297,7 @@ function Popup() {
             </button>
           </p>
           <p className="p-settings-version">
-            {common.settings.version(version)}
+            {t.version(version)}
             {update.status === 'latest' ? ` · ${t.upToDate}` : ''}
           </p>
         </footer>

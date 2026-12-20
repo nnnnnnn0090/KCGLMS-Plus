@@ -3,7 +3,7 @@
  */
 
 import { HOME2_TOP_PAGE_URL } from '../../contract/origins';
-import { PORTAL_DOM } from '../../contract/dom';
+import { PORTAL_DOM, PORTAL_HOST_TEXT } from '../../contract/dom';
 import type { AppLanguage } from '../../domain/i18n/languages';
 import type { I18nMessages } from '../../domain/i18n/messages';
 import { resolvePortalNavLabel } from '../../domain/portal/nav-labels';
@@ -161,9 +161,9 @@ export function localizePortalNavItems(
   });
 }
 
-const HIDDEN_HOME2_NAV_LABELS = new Set(['実験中', 'KCG WebMail']);
-const HOST_HOME_LABEL = 'ホーム';
-const HOST_PORTAL_LABEL = 'キャンパスプランポータル';
+const HIDDEN_HOME2_NAV_LABELS: ReadonlySet<string> = new Set(PORTAL_HOST_TEXT.home2NavHidden);
+const HOST_HOME_LABEL = PORTAL_HOST_TEXT.home2NavHome;
+const HOST_PORTAL_LABEL = PORTAL_HOST_TEXT.home2NavPortal;
 
 /** Home2 メニュー項目のリンク・ラベル調整 */
 interface Home2NavLabels {

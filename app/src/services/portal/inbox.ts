@@ -14,6 +14,7 @@ import { postReplayRequest } from '../../platform/messaging/page-bus';
 import type { PortalCapturedMessage } from '../../domain/portal/types';
 import {
   applyHomePortalMessage,
+  INITIAL_HOME_PORTAL_INBOX,
   type HomePortalInboxState,
 } from '../../domain/portal/messages-home';
 
@@ -62,7 +63,7 @@ function ensurePortalInboxListener(): void {
 }
 
 /** キャプチャ済みメッセージの再送を要求する */
-export function requestPortalInboxReplay(): void {
+function requestPortalInboxReplay(): void {
   postReplayRequest();
 }
 
@@ -87,15 +88,7 @@ export function subscribePortalInbox(
 
 // ─── ホーム受信箱（useSyncExternalStore） ─────────────────────────────────
 
-const initialHomeInbox: HomePortalInboxState = {
-  kinoData: null,
-  kogiNews: [],
-  newTopicsItems: [],
-  linkItems: [],
-  userLinkRecords: [],
-};
-
-let homeInboxState = initialHomeInbox;
+let homeInboxState: HomePortalInboxState = INITIAL_HOME_PORTAL_INBOX;
 const homeInboxListeners = new Set<() => void>();
 let homeInboxSubscribed = false;
 
