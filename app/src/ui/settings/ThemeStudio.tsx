@@ -22,7 +22,6 @@ import { syncPortalTheme, syncPortalThemeTokens } from '../../services/appearanc
 import { useI18n } from '../i18n';
 import { DEFAULT_THEME } from '../../domain/themes/definitions';
 import {
-  STUDIO_TEXT,
   TOKEN_GROUPS,
   ThemeImportExport,
   ThemeTokenRow,
@@ -39,8 +38,8 @@ export interface ThemeStudioProps {
 
 /** テーマスタジオ */
 export function ThemeStudio({ theme, baseRef, onClose }: ThemeStudioProps) {
-  const { language } = useI18n();
-  const text = STUDIO_TEXT[language === 'ja' ? 'ja' : 'en'];
+  const { t } = useI18n();
+  const text = t.themeStudio;
   const { settings, customThemes, saveCustomTheme, updateTheme } = useSettings();
   const originalRef = useRef(settings.theme);
   const baseTokens = useMemo(
@@ -152,8 +151,8 @@ export function ThemeStudio({ theme, baseRef, onClose }: ThemeStudioProps) {
             <input value={name} maxLength={50} onChange={(e) => setName(e.target.value)} />
           </label>
           {TOKEN_GROUPS.map((group) => (
-            <section className="p-theme-token-group" key={group.labelEn}>
-              <h3>{language === 'ja' ? group.labelJa : group.labelEn}</h3>
+            <section className="p-theme-token-group" key={group.group}>
+              <h3>{text.groups[group.group]}</h3>
               {group.keys.map((key) => (
                 <ThemeTokenRow
                   key={key}

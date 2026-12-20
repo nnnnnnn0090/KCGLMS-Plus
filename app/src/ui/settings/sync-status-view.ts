@@ -56,7 +56,7 @@ function formatWhen(at: number, { locale, now }: SyncTimeFormat, ui: SyncCopy): 
   else relative = rtf.format(Math.round(seconds / 86400), 'day');
   if (Math.abs(seconds) < 60) return relative;
   const clock = formatClock(at, { locale, now });
-  return /^(ja|zh)/.test(locale) ? `${relative}（${clock}）` : `${relative} (${clock})`;
+  return ui.whenWithClock(relative, clock);
 }
 
 /** 今日なら「15:02」、それ以外は「10/27 15:02」 */

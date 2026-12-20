@@ -1,8 +1,11 @@
 /**
- * テーマスタジオの部品（文言、色の行、読み込み・書き出し、キー操作とスクロール）。
+ * テーマスタジオの部品（色の区分と行、読み込み・書き出し、キー操作とスクロール）。
  */
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { PORTAL_DOM } from '../../contract/dom';
+import { cycleTabFocus } from '../../lib/focus-trap';
+import type { I18nMessages } from '../../domain/i18n/messages';
 import {
   CUSTOM_THEME_SCHEMA_VERSION,
   isSafeThemeValue,
@@ -11,26 +14,17 @@ import {
   type EditableThemeTokens,
 } from '../../domain/themes/custom-themes';
 
-/** テーマスタジオで色を並べる区分と、その中の色 */
+/** テーマスタジオで色を並べる区分と、その中の色（区分の名前は翻訳の `themeStudio.groups`） */
 export const TOKEN_GROUPS: {
-  labelJa: string;
-  labelEn: string;
+  group: keyof I18nMessages['themeStudio']['groups'];
   keys: (keyof EditableThemeTokens)[];
 }[] = [
-  { labelJa: '背景', labelEn: 'Backgrounds', keys: ['bg', 'bgSecondary', 'bgTertiary', 'bgHover'] },
-  { labelJa: '境界線', labelEn: 'Borders', keys: ['border', 'borderLight', 'borderHover'] },
-  {
-    labelJa: '文字',
-    labelEn: 'Text',
-    keys: ['text', 'textMuted', 'textDim', 'textDimmer', 'textBright'],
-  },
-  {
-    labelJa: 'アクセント',
-    labelEn: 'Accent',
-    keys: ['accent', 'onAccent', 'accentLight', 'accentBg', 'accentBorder'],
-  },
-  { labelJa: '警告・危険', labelEn: 'Danger', keys: ['danger', 'dangerHover'] },
-  { labelJa: '影', labelEn: 'Shadows', keys: ['shadow', 'shadowStrong'] },
+  { group: 'backgrounds', keys: ['bg', 'bgSecondary', 'bgTertiary', 'bgHover'] },
+  { group: 'borders', keys: ['border', 'borderLight', 'borderHover'] },
+  { group: 'text', keys: ['text', 'textMuted', 'textDim', 'textDimmer', 'textBright'] },
+  { group: 'accent', keys: ['accent', 'onAccent', 'accentLight', 'accentBg', 'accentBorder'] },
+  { group: 'danger', keys: ['danger', 'dangerHover'] },
+  { group: 'shadows', keys: ['shadow', 'shadowStrong'] },
 ];
 
 function hexForPicker(value: string): string {
@@ -59,51 +53,8 @@ export function downloadTheme(theme: CustomTheme): void {
   URL.revokeObjectURL(url);
 }
 
-/** テーマスタジオの文言。日本語以外は英語を出す。 */
-export const STUDIO_TEXT = {
-  ja: {
-    customSuffix: 'カスタム',
-    discardConfirm: '保存していない変更を破棄しますか？',
-    nameRequired: 'テーマ名を入力してください。',
-    invalidColor: '使用できない色の値があります。',
-    importCodeFailed: 'テーマコードを読み込めませんでした。',
-    importFileFailed: 'テーマファイルを読み込めませんでした。',
-    livePreview: '実画面でプレビュー中',
-    title: '独自テーマを編集',
-    close: '閉じる',
-    themeName: 'テーマ名',
-    reset: '戻す',
-    importJson: 'JSONから読み込む',
-    importCode: 'テーマコードを読み込む',
-    exportJson: 'JSONを書き出す',
-    copyCode: 'コードをコピー',
-    import: '読み込む',
-    cancel: 'キャンセル',
-    save: '保存して使用',
-  },
-  en: {
-    customSuffix: 'custom',
-    discardConfirm: 'Discard unsaved changes?',
-    nameRequired: 'Enter a theme name.',
-    invalidColor: 'Some color values are invalid.',
-    importCodeFailed: 'Could not read the theme code.',
-    importFileFailed: 'Could not import the theme file.',
-    livePreview: 'Live preview',
-    title: 'Edit custom theme',
-    close: 'Close',
-    themeName: 'Theme name',
-    reset: 'Reset',
-    importJson: 'Import JSON',
-    importCode: 'Import theme code',
-    exportJson: 'Export JSON',
-    copyCode: 'Copy code',
-    import: 'Import',
-    cancel: 'Cancel',
-    save: 'Save and use',
-  },
-} as const;
-
-type StudioText = (typeof STUDIO_TEXT)[keyof typeof STUDIO_TEXT];
+/** テーマスタジオの文言 */
+type StudioText = I18nMessages['themeStudio'];
 
 /** Escape で閉じ、Tab のフォーカスをパネルの中で回す */
 export function useStudioKeyboard(
@@ -113,20 +64,12 @@ export function useStudioKeyboard(
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') requestClose();
-      if (event.key !== 'Tab' || !panelRef.current) return;
-      const nodes = [
-        ...panelRef.current.querySelectorAll<HTMLElement>('button,input,textarea'),
-      ].filter((node) => !node.hasAttribute('disabled'));
-      if (!nodes.length) return;
-      const first = nodes[0];
-      const last = nodes[nodes.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+      const panel = panelRef.current;
+      if (event.key !== 'Tab' || !panel) return;
+      const nodes = [...panel.querySelectorAll<HTMLElement>('button,input,textarea')].filter(
+        (node) => !node.hasAttribute('disabled'),
+      );
+      cycleTabFocus(event, nodes, panel);
     };
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
@@ -138,7 +81,9 @@ export function useBackgroundScrollHandlers(panelRef: RefObject<HTMLElement | nu
   const touchYRef = useRef<number | null>(null);
   const isInPanel = (target: EventTarget) => !!panelRef.current?.contains(target as Node);
   const scrollBackgroundBy = (deltaY: number) => {
-    const scroller = document.querySelector<HTMLElement>('#portal-overlay .p-overlay-scroller');
+    const scroller = document.querySelector<HTMLElement>(
+      `#${PORTAL_DOM.overlayRoot} .p-overlay-scroller`,
+    );
     scroller?.scrollBy({ top: deltaY, left: 0, behavior: 'auto' });
   };
   return {
