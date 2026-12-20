@@ -7,16 +7,20 @@ import { FETCH_HOOK, MSG } from '../../contract/messages';
 import {
   isCampusCalendar,
   isDeliveredDetail,
-  isDeliveredNendo,
   isHokoInfo,
+  isHolidayCalendar,
   isHoshuCalendar,
   isKinoMessage,
   isKogiCalendar,
-  isKogiNews,
   isKyoshitsuChange,
   isKyukoInfo,
-  isNewTopics,
+  isNewsHomeReplies,
+  isNewsImportantHome,
+  isNewsTopCountHome,
+  isNewsTopCountReplyable,
   isQuestionnaireInfo,
+  isSonotaCalendar,
+  isTeikishikenCalendar,
   isUserHtmlLink,
   isUserHtmlLinkMe,
   toAbs,
@@ -68,16 +72,20 @@ const ARRAY_ROUTES_AFTER_LINKS: readonly ArrayRoute[] = [
   [isKogiCalendar, MSG.kogiCalendar, true],
   [isHoshuCalendar, MSG.hoshuCalendar, true],
   [isCampusCalendar, MSG.campusCalendar, true],
-  [isKogiNews, MSG.kogiNews, false],
+  [isTeikishikenCalendar, MSG.teikishikenCalendar, true],
+  [isHolidayCalendar, MSG.holidayCalendar, true],
+  [isSonotaCalendar, MSG.sonotaCalendar, true],
+  [isNewsImportantHome, MSG.newsImportantHome, false],
+  [isNewsTopCountHome, MSG.newsTopCountHome, false],
+  [isNewsHomeReplies, MSG.newsHomeReplies, false],
+  [isNewsTopCountReplyable, MSG.newsTopCountReplyable, false],
   [isKyukoInfo, MSG.kyukoInfo, true],
   [isHokoInfo, MSG.hokoInfo, true],
   [isKyoshitsuChange, MSG.kyoshitsuChange, true],
-  [isDeliveredNendo, MSG.deliveredNews, true],
   [isQuestionnaireInfo, MSG.questionnaireInfo, true],
 ];
 
 function dispatchArray(url: string, json: unknown[]): void {
-  if (isNewTopics(url)) post(MSG.newTopics, { items: json });
   // UserHtmlLink/me も UserHtmlLink に当たるので、me を先に見る
   if (isUserHtmlLinkMe(url)) post(MSG.userHtmlLinkMe, { items: json });
   else if (isUserHtmlLink(url)) post(MSG.userHtmlLink, { items: json });
