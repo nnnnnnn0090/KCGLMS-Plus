@@ -6,7 +6,7 @@
  * - 開発ビルドでは console.warn、配布ビルドでは console.debug（開発者ツールの「詳細」表示でだけ見える）
  */
 
-type FailureArea = 'community' | 'sync' | 'notice' | 'survey';
+type FailureArea = 'community' | 'sync' | 'notice' | 'survey' | 'install';
 
 /** メッセージが長すぎるときに切る文字数 */
 const MAX_DETAIL_LENGTH = 200;
