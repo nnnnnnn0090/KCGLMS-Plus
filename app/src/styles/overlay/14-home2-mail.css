@@ -32,6 +32,8 @@
 }
 
 #portal-overlay.p-surface-home2-mail-header-only .p-header {
+  /* ヘッダーだけはクリックを受ける（ルートは背後のページへ通す） */
+  pointer-events: auto;
   box-shadow:
     0 1px 0 color-mix(in srgb, var(--p-border) 85%, transparent),
     0 14px 44px -12px var(--p-shadow-strong);
@@ -54,10 +56,6 @@
   background: transparent;
   /* ルートは透過のまま。影は .p-header 側で付与 */
   box-shadow: none;
-}
-
-#portal-overlay.p-surface-home2-mail-header-only .p-header {
-  pointer-events: auto;
 }
 
 /* Web メール：ログイン画面 */

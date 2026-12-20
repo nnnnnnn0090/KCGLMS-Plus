@@ -22,12 +22,12 @@
     both;
 }
 
-#portal-overlay .p-news-nendo-nav,
+#portal-overlay .p-news-kind-nav,
 #portal-overlay .p-kyuko-jump {
   animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease)
     calc(var(--p-enter-delay-head) + 0.04s) both;
 }
-#portal-overlay .p-news-nendo-msg {
+#portal-overlay .p-news-status-msg {
   animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease)
     calc(var(--p-enter-delay-head) + 0.08s) both;
 }
@@ -60,8 +60,4 @@
 #portal-overlay .p-news-detail-foot {
   animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease) calc(var(--p-enter-delay-head) + 0.1s)
     both;
-}
-#portal-overlay .p-questionnaire-list-error {
-  animation: p-fade-in var(--p-enter-dur) var(--p-enter-ease)
-    calc(var(--p-enter-delay-head) + 0.06s) both;
 }

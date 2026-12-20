@@ -108,16 +108,7 @@
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   transition: color 0.3s ease;
-}
-#portal-overlay > .p-overlay-scroller {
-  height: 100%;
-  min-height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-/* スクロールバー用トークン（テーマ変数に追随）— Firefox scrollbar-color / WebKit 共通 */
-#portal-overlay {
+  /* スクロールバーの色（テーマ変数に追随）— Firefox scrollbar-color / WebKit 共通 */
   --p-scroll-track: color-mix(in srgb, var(--p-bg2, #18181b) 78%, var(--p-bg, #09090b));
   --p-scroll-thumb: color-mix(
     in srgb,
@@ -136,6 +127,11 @@
   );
 }
 #portal-overlay > .p-overlay-scroller {
+  height: 100%;
+  min-height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--p-scroll-thumb) var(--p-scroll-track);
 }
