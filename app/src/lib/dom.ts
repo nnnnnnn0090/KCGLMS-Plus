@@ -202,11 +202,6 @@ export function plainFromHtml(html: string): string {
 
 // ─── テキスト整形 ──────────────────────────────────────────────────────────
 
-/** お知らせ詳細ページ URL */
-export function newsHref(id: string | number): string {
-  return `${location.origin}/portal/News/Detail/${encodeURIComponent(String(id))}`;
-}
-
 const MESSAGE_URL_RE = /\b(?:https?|ftp|file):\/\/[-A-Z0-9+&@#/%?=~_|!:,.;]*[-A-Z0-9+&@#/%=~_|]/gi;
 
 function escMessageText(text: string): string {
