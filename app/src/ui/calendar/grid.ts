@@ -88,6 +88,24 @@ interface EventFacts {
   href: string;
 }
 
+/** ポータルのカレンダー（授業・課題以外）か。ポータルの並び順とリンク先をそのまま使う */
+function isPortalScheduleKind(calKind: string): boolean {
+  return calKind !== 'kogi' && calKind !== 'assignment' && calKind !== 'custom';
+}
+
+/** ポータルが付けたリンク先のうち、開いてよいもの（http(s) か同じサイトの相対パス） */
+function safePortalEventUrl(raw: unknown): string {
+  const s = String(raw ?? '').trim();
+  if (!s) return '';
+  try {
+    const base = typeof location !== 'undefined' ? location.origin : undefined;
+    const u = base ? new URL(s, base) : new URL(s);
+    return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
 /** リンク先。予定に無ければ、授業は King LMS のコース、それ以外はシラバスから探す */
 function eventHref(
   ev: CalEvent,
@@ -97,6 +115,10 @@ function eventHref(
 ): string {
   const fromEv = String(ev.href ?? '').trim();
   if (fromEv) return fromEv;
+  if (isPortalScheduleKind(calKind)) {
+    const fromPortal = safePortalEventUrl(ev.url);
+    if (fromPortal) return fromPortal;
+  }
   return calKind === 'kogi'
     ? findKingLmsUrl(kingLmsCourses, ev.title ?? '')
     : syllabusUrl(ev.tooltip ?? '', tipPlain);
@@ -259,11 +281,29 @@ interface GridContext {
   todayIso: string;
   byDay: Map<string, CalEvent[]>;
   customEvents: readonly CustomCalEvent[];
+  holidays: NonNullable<ViewMeta['holidays']>;
   eventOpts: Omit<DayEventOpts, 'language'> & { language: AppLanguage };
+}
+
+function propOrderNum(ev: CalEvent): number {
+  const n = Number(ev.propOrder);
+  return Number.isFinite(n) ? n : Number.MAX_SAFE_INTEGER;
+}
+
+/** ポータルと同じ並び（開始 → propOrder → タイトル） */
+function comparePortalEventOrder(a: CalEvent, b: CalEvent): number {
+  const sa = String(a.start ?? '');
+  const sb = String(b.start ?? '');
+  if (sa !== sb) return sa < sb ? -1 : 1;
+  const pa = propOrderNum(a);
+  const pb = propOrderNum(b);
+  if (pa !== pb) return pa - pb;
+  return String(a.title ?? '').localeCompare(String(b.title ?? ''), 'ja');
 }
 
 function dayItemsFor(iso: string, ctx: GridContext): CalEvent[] {
   const dayItems = [...(ctx.byDay.get(iso) ?? [])];
+  if (isPortalScheduleKind(ctx.calKind)) return dayItems.sort(comparePortalEventOrder);
   if (ctx.calKind !== 'kogi') return dayItems;
   dayItems.sort(compareKogiPeriod);
   // 月表示: 追加予定は授業の下に載せる（週は帯 UI のみ）
@@ -282,7 +322,14 @@ function dayCellHtml(iso: string, ctx: GridContext): string {
     !!ctx.monthRef &&
     (d.getFullYear() !== ctx.monthRef.y || d.getMonth() !== ctx.monthRef.m);
   const evHtml = buildDayEventsHtml(dayItemsFor(iso, ctx), ctx.eventOpts);
-  const cls = ['p-cal-cell', isMuted && 'is-muted', isToday && 'is-today']
+  const holidayName = ctx.holidays.get(iso);
+  const isHoliday = holidayName !== undefined;
+  const cls = [
+    'p-cal-cell',
+    isMuted && 'is-muted',
+    isToday && 'is-today',
+    isHoliday && 'is-holiday',
+  ]
     .filter(Boolean)
     .join(' ');
   const ariaCur = isToday ? ' aria-current="date"' : '';
@@ -291,13 +338,20 @@ function dayCellHtml(iso: string, ctx: GridContext): string {
     ctx.calKind === 'kogi' && ctx.mode === 'month'
       ? `<button type="button" class="p-cal-custom-day-add" data-custom-day-add="${escAttr(iso)}" aria-label="${escAttr(calendarMessages.customBandAddAria)}" title="${escAttr(calendarMessages.customBandAdd)}">＋</button>`
       : '';
+  const holidayLabel = isHoliday ? holidayName || calendarMessages.holiday : '';
+  const holidayHtml = isHoliday
+    ? `<span class="p-cal-holiday-name" title="${escAttr(holidayLabel)}">${esc(holidayLabel)}</span>`
+    : '';
+  const holidayAttr = isHoliday ? ` data-cal-holiday="${escAttr(holidayLabel)}"` : '';
   return (
-    `<div class="${cls}"${ariaCur} data-cal-day-iso="${escAttr(iso)}">` +
-    `<div class="p-cal-day-num"><span>${esc(label)}</span>${dayAdd}</div>` +
+    `<div class="${cls}"${ariaCur}${holidayAttr} data-cal-day-iso="${escAttr(iso)}">` +
+    `<div class="p-cal-day-num"><span>${esc(label)}</span>${holidayHtml}${dayAdd}</div>` +
     `<div class="p-cal-day-body">${evHtml}</div>` +
     '</div>'
   );
 }
+
+const NO_HOLIDAYS: NonNullable<ViewMeta['holidays']> = new Map();
 
 function eventOptsFor(
   viewMeta: ViewMeta | undefined,
@@ -323,6 +377,7 @@ function gridContext(items: CalEvent[], viewMeta: ViewMeta | undefined): GridCon
     todayIso: viewMeta?.todayIso ?? toIsoLocal(new Date()),
     byDay: groupEventsByDay(items),
     customEvents: viewMeta?.customEvents ?? [],
+    holidays: viewMeta?.holidays ?? NO_HOLIDAYS,
     eventOpts: eventOptsFor(viewMeta, { mode, calKind, language }),
   };
 }

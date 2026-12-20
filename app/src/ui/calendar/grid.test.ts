@@ -181,3 +181,42 @@ describe('buildCalendarGridHtml King LMS links', () => {
     expect(html).toContain('data-cal-kogi-session="第2回"');
   });
 });
+
+describe('buildCalendarGridHtml portal schedules and holidays', () => {
+  const range = { start: '2026-12-28', end: '2027-01-04' };
+  const meta: ViewMeta = { ...baseMeta, calKind: 'sonota', todayIso: '2026-12-29' };
+
+  it('marks holiday cells with their name', () => {
+    const html = buildCalendarGridHtml([], range, {
+      ...meta,
+      holidays: new Map([
+        ['2027-01-01', '元日'],
+        ['2027-01-02', ''],
+      ]),
+    });
+    expect(html).toContain(
+      'class="p-cal-cell is-holiday" data-cal-holiday="元日" data-cal-day-iso="2027-01-01"',
+    );
+    expect(html).toContain('<span class="p-cal-holiday-name" title="元日">元日</span>');
+    // 名前のない休日は「休日」と出す
+    expect(html).toContain('data-cal-holiday="休日" data-cal-day-iso="2027-01-02"');
+    expect(html).not.toContain('is-holiday" data-cal-holiday="元日" data-cal-day-iso="2026-12-31"');
+  });
+
+  it('orders events like the portal (start, propOrder, title) and opens portal http links', () => {
+    const html = buildCalendarGridHtml(
+      [
+        { title: 'C', start: '2026-12-29T10:00:00', propOrder: 1 },
+        { title: 'B', start: '2026-12-29T09:00:00', propOrder: 2 },
+        { title: 'A', start: '2026-12-29T09:00:00', propOrder: 1, url: 'https://example.com/a' },
+        { title: 'X', start: '2026-12-29T11:00:00', url: 'javascript:alert(1)' },
+      ],
+      range,
+      meta,
+    );
+    const order = [...html.matchAll(/data-cal-title="([A-Z])"/g)].map((m) => m[1]);
+    expect(order).toEqual(['A', 'B', 'C', 'X']);
+    expect(html).toContain('href="https://example.com/a"');
+    expect(html).not.toContain('javascript:');
+  });
+});
