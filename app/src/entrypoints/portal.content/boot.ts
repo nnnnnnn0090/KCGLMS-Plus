@@ -16,7 +16,6 @@ import {
 import { syncPortalFont } from '../../services/appearance/font';
 import { resolveKingLmsMountToastMessage } from '../../services/king-lms/sync-hash';
 import { ensurePortalExtensionBootstrapped } from '../../services/sync/settings-sync';
-import { capturePortalStudentGateMaterial } from '../../services/community/student-key';
 import {
   isExtensionBlocked,
   startExtensionOperationalWatch,
@@ -48,8 +47,6 @@ export async function bootPortalContent(): Promise<void> {
       storageRepo.getFont(),
     ]);
 
-    // 「みんなの活動」の入室確認に使う警告文は <head> にあるので、空にする前に控える
-    capturePortalStudentGateMaterial();
     const title = document.querySelector('title')?.cloneNode(true) ?? null;
     document.head.replaceChildren();
     if (title) document.head.appendChild(title);

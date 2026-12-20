@@ -3,40 +3,25 @@
  * 開く・同意する・閉じるの操作をまとめる。
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import {
   acceptCommunityDisclaimer,
   fetchCommunityAccess,
   getCommunityDisclaimerAccepted,
 } from '../../services/community/access';
 import { reportFailure } from '../../lib/report-failure';
-import { readPortalStudentKeyProof } from '../../services/community/student-key';
+import {
+  hasGateCandidates,
+  subscribeCommunityPortal,
+} from '../../services/community/portal-labels';
 import {
   clearCommunityUrlParams,
   hasCommunityUrlParams,
 } from '../../services/community/url-params';
 import type { HeaderNavSource } from '../layout/header-nav';
 
-function usePortalStudentKeyProof(navSource: HeaderNavSource): string | null {
-  const [proof, setProof] = useState<string | null>(null);
-  useEffect(() => {
-    if (navSource !== 'portal') {
-      setProof(null);
-      return;
-    }
-    let cancelled = false;
-    void readPortalStudentKeyProof()
-      .then((value) => {
-        if (!cancelled) setProof(value);
-      })
-      .catch(() => {
-        if (!cancelled) setProof(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [navSource]);
-  return proof;
+function skipSubscription() {
+  return () => {};
 }
 
 function useCommunityAccess(navSource: HeaderNavSource): { enabled: boolean; apiOrigin: string } {
@@ -61,32 +46,42 @@ function useCommunityAccess(navSource: HeaderNavSource): { enabled: boolean; api
 export function useCommunityEntry(navSource: HeaderNavSource) {
   const [activityOpen, setActivityOpen] = useState(false);
   const [consentOpen, setConsentOpen] = useState(false);
-  const proof = usePortalStudentKeyProof(navSource);
   const { enabled, apiOrigin } = useCommunityAccess(navSource);
+  const active = navSource === 'portal' && enabled && !!apiOrigin;
+  const matchesPortal = useSyncExternalStore(
+    active ? subscribeCommunityPortal : skipSubscription,
+    hasGateCandidates,
+  );
+  const showEntry = active && matchesPortal;
 
   /** 同意済みならそのまま開き、まだなら注意を先に出す */
   async function open(): Promise<void> {
-    if (!apiOrigin || !proof) return;
+    if (!showEntry) return;
     const accepted = await getCommunityDisclaimerAccepted().catch(() => false);
+    if (!hasGateCandidates()) return;
     if (accepted) setActivityOpen(true);
     else setConsentOpen(true);
   }
 
   // 「みんなの活動」へのリンクから来たときは、自動で開く
   useEffect(() => {
-    if (navSource !== 'portal' || !enabled || !apiOrigin || !proof) return;
+    if (!showEntry) {
+      setActivityOpen(false);
+      setConsentOpen(false);
+      return;
+    }
     if (!hasCommunityUrlParams()) return;
     let cancelled = false;
     void (async () => {
       const accepted = await getCommunityDisclaimerAccepted().catch(() => false);
-      if (cancelled) return;
+      if (cancelled || !hasGateCandidates()) return;
       if (accepted) setActivityOpen(true);
       else setConsentOpen(true);
     })();
     return () => {
       cancelled = true;
     };
-  }, [navSource, enabled, apiOrigin, proof]);
+  }, [showEntry]);
 
   function close(): void {
     setActivityOpen(false);
@@ -95,22 +90,24 @@ export function useCommunityEntry(navSource: HeaderNavSource) {
   }
 
   async function accept(): Promise<void> {
+    if (!showEntry) return;
     try {
       await acceptCommunityDisclaimer();
     } catch (error) {
-      // 同意済み状態を保存できない場合も、今回の明示的な同意では利用を続けられるようにする。
       reportFailure('community', 'save disclaimer consent', error);
+      return;
     }
+    if (!hasGateCandidates()) return;
     setConsentOpen(false);
     setActivityOpen(true);
   }
 
   return {
     /** 入口ボタンを出すか */
-    showEntry: navSource === 'portal' && enabled && !!proof,
+    showEntry,
     apiOrigin,
-    activityOpen,
-    consentOpen,
+    activityOpen: showEntry && activityOpen,
+    consentOpen: showEntry && consentOpen,
     open,
     accept,
     close,

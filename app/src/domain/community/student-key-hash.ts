@@ -1,18 +1,19 @@
-/**
- * 「みんなの活動」へ学生であることを示す値（pv）を作る。
- *
- * ポータルの画面から取った材料そのものは送らず、決まった作り方でハッシュにしてから送る。
- */
+/** 使い捨て乱数とポータルの候補から入室確認用のハッシュを作る。 */
 
-import { portalStudentGateHashMaterial } from '../../contract/portal-student-key';
+import { GATE_HEX, gateHashInput } from '@community-boundary/gate';
 
-async function sha256Hex(text: string): Promise<string> {
-  const data = new TextEncoder().encode(text);
-  const digest = await crypto.subtle.digest('SHA-256', data);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
-/** 鍵の元（ポータルの警告文）を HTTP ヘッダーに載せないための pv 値 */
-export async function hashPortalStudentGateMaterial(material: string): Promise<string> {
-  return sha256Hex(portalStudentGateHashMaterial(material));
+export async function hashGateCandidates(nonce: string, links: string[], senders: string[]) {
+  if (!GATE_HEX.test(nonce)) throw new Error('Invalid community challenge');
+  async function hash(kind: 'link' | 'sender', label: string): Promise<string> {
+    const data = new TextEncoder().encode(gateHashInput(nonce, kind, label));
+    const digest = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join(
+      '',
+    );
+  }
+  const [linkHashes, senderHashes] = await Promise.all([
+    Promise.all(links.map((value) => hash('link', value))),
+    Promise.all(senders.map((value) => hash('sender', value))),
+  ]);
+  return { nonce, links: linkHashes.sort(), senders: senderHashes.sort() };
 }

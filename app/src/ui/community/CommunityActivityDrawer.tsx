@@ -14,7 +14,6 @@ import {
   writeCommunityUrlParams,
 } from '../../services/community/url-params';
 import { establishCommunityStudentGate } from '../../services/community/student-gate';
-import { readPortalStudentKeyProof } from '../../services/community/student-key';
 import {
   CommunityConnectionFallback,
   type CommunityConnectionReason,
@@ -151,6 +150,7 @@ export function CommunityActivityDrawer({
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
 
     const run = async () => {
       setLoadState('checking');
@@ -167,15 +167,7 @@ export function CommunityActivityDrawer({
         return;
       }
 
-      const proof = await readPortalStudentKeyProof();
-      if (cancelled) return;
-      if (!proof) {
-        setUnavailableReason('gate_failed');
-        setLoadState('unavailable');
-        return;
-      }
-
-      const gate = await establishCommunityStudentGate(frameOrigin, proof);
+      const gate = await establishCommunityStudentGate(frameOrigin, controller.signal);
       if (cancelled) return;
       if (!gate.ok) {
         setUnavailableReason(gateFailureReason(gate.reason));
@@ -196,6 +188,7 @@ export function CommunityActivityDrawer({
     void run();
     return () => {
       cancelled = true;
+      controller.abort();
       if (readyTimerRef.current) window.clearTimeout(readyTimerRef.current);
     };
   }, [appUrl, attempt, frameOrigin]);
