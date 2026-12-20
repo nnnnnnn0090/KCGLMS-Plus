@@ -31,11 +31,11 @@ describe('subscribePortalInbox', () => {
     const all = vi.fn();
     const onlyNews = vi.fn();
     inbox.subscribePortalInbox(all);
-    const stop = inbox.subscribePortalInbox(onlyNews, { msgTypes: [MSG.kogiNews] });
+    const stop = inbox.subscribePortalInbox(onlyNews, { msgTypes: [MSG.newsTopCountHome] });
 
-    const news = { type: MSG.kogiNews, source: FETCH_HOOK.source, items: [] };
+    const news = { type: MSG.newsTopCountHome, source: FETCH_HOOK.source, items: [] };
     receive(news);
-    receive({ type: MSG.newTopics, source: FETCH_HOOK.source, items: [] });
+    receive({ type: MSG.newsImportantHome, source: FETCH_HOOK.source, items: [] });
     receive({ ...news, source: 'someone-else' });
     receive(news, 'https://evil.example');
     receive({ type: FETCH_HOOK.replayRequest, source: FETCH_HOOK.source });
@@ -56,20 +56,20 @@ describe('home inbox store', () => {
     const stop = inbox.subscribeHomePortalInbox(onChange);
     const before = inbox.getHomePortalInboxSnapshot();
 
-    receive({ type: MSG.kogiNews, source: FETCH_HOOK.source, items: [{ id: 1 }] });
-    expect(inbox.getHomePortalInboxSnapshot().kogiNews).toEqual([{ id: 1 }]);
+    receive({ type: MSG.newsImportantHome, source: FETCH_HOOK.source, items: [{ id: 1 }] });
+    expect(inbox.getHomePortalInboxSnapshot().importantNews).toEqual([{ id: 1 }]);
     expect(inbox.getHomePortalInboxSnapshot()).not.toBe(before);
     expect(onChange).toHaveBeenCalledTimes(1);
 
     receive({ type: MSG.kyukoInfo, source: FETCH_HOOK.source, items: [] });
     expect(onChange).toHaveBeenCalledTimes(1);
 
-    inbox.pushHomePortalMessage({ type: MSG.newTopics, items: [{ id: 2 }] });
-    expect(inbox.getHomePortalInboxSnapshot().newTopicsItems).toEqual([{ id: 2 }]);
+    inbox.pushHomePortalMessage({ type: MSG.newsTopCountHome, items: [{ id: 2 }] });
+    expect(inbox.getHomePortalInboxSnapshot().latestNews).toEqual([{ id: 2 }]);
     expect(onChange).toHaveBeenCalledTimes(2);
 
     stop();
-    inbox.pushHomePortalMessage({ type: MSG.newTopics, items: [] });
+    inbox.pushHomePortalMessage({ type: MSG.newsTopCountHome, items: [] });
     expect(onChange).toHaveBeenCalledTimes(2);
   });
 });

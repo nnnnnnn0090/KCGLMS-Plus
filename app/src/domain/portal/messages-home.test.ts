@@ -2,17 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { MSG } from '../../contract/messages';
 import {
   applyHomePortalMessage,
+  homeReplyNews,
+  INITIAL_HOME_PORTAL_INBOX,
   isKinoMessagePayload,
   type HomePortalInboxState,
 } from './messages-home';
 
-const empty: HomePortalInboxState = {
-  kinoData: null,
-  kogiNews: [],
-  newTopicsItems: [],
-  linkItems: [],
-  userLinkRecords: [],
-};
+const empty: HomePortalInboxState = INITIAL_HOME_PORTAL_INBOX;
 
 describe('isKinoMessagePayload', () => {
   it('accepts objects whose title and message are strings or missing', () => {
@@ -21,6 +17,20 @@ describe('isKinoMessagePayload', () => {
     expect(isKinoMessagePayload({ title: 1 })).toBe(false);
     expect(isKinoMessagePayload({ message: null })).toBe(false);
     expect(isKinoMessagePayload('x')).toBe(false);
+  });
+});
+
+describe('homeReplyNews', () => {
+  it('puts news with replies first and drops duplicates', () => {
+    const a = applyHomePortalMessage(empty, {
+      type: MSG.newsHomeReplies,
+      items: [{ id: 1 }, { id: 2 }],
+    });
+    const b = applyHomePortalMessage(a, {
+      type: MSG.newsTopCountReplyable,
+      items: [{ id: 2 }, { id: 3 }],
+    });
+    expect(homeReplyNews(b).map((i) => i.id)).toEqual([1, 2, 3]);
   });
 });
 
@@ -33,12 +43,17 @@ describe('applyHomePortalMessage', () => {
 
   it('keeps only object rows of the news lists', () => {
     const rows = [{ id: 1 }, 'bad', null, { id: 2 }];
-    expect(applyHomePortalMessage(empty, { type: MSG.kogiNews, items: rows }).kogiNews).toEqual([
-      { id: 1 },
-      { id: 2 },
-    ]);
     expect(
-      applyHomePortalMessage(empty, { type: MSG.newTopics, items: rows }).newTopicsItems,
+      applyHomePortalMessage(empty, { type: MSG.newsImportantHome, items: rows }).importantNews,
+    ).toEqual([{ id: 1 }, { id: 2 }]);
+    expect(
+      applyHomePortalMessage(empty, { type: MSG.newsHomeReplies, items: rows }).replyNews,
+    ).toHaveLength(2);
+    expect(
+      applyHomePortalMessage(empty, { type: MSG.newsTopCountReplyable, items: rows }).replyableNews,
+    ).toHaveLength(2);
+    expect(
+      applyHomePortalMessage(empty, { type: MSG.newsTopCountHome, items: rows }).latestNews,
     ).toHaveLength(2);
   });
 
@@ -78,6 +93,6 @@ describe('applyHomePortalMessage', () => {
 
   it('ignores other messages and lists without items', () => {
     expect(applyHomePortalMessage(empty, { type: MSG.kyukoInfo, items: [{}] })).toBe(empty);
-    expect(applyHomePortalMessage(empty, { type: MSG.kogiNews } as never)).toBe(empty);
+    expect(applyHomePortalMessage(empty, { type: MSG.newsTopCountHome } as never)).toBe(empty);
   });
 });

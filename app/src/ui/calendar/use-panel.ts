@@ -36,12 +36,8 @@
 import { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   sixWeekRange,
-  isoToMonthRef,
   type MonthRef,
   filterCalItemsByRange,
-  toIsoLocal,
-  weekRangeContaining,
-  calParamsAfterWeekStartChange,
   type CalendarWeekStart,
 } from '../../domain/calendar/dates';
 import { pageFetch } from '../../services/portal/page-fetch';
@@ -93,10 +89,8 @@ export interface CalendarPanelConfig {
   customCalEvents?: ViewMeta['customEvents'];
   /** true のとき、設定でオンなら授業カレンダーにマスコットを載せる（ホームの授業パネルのみ指定） */
   sleepMascotSlot?: boolean;
-  /** プロモーション撮影用。指定時はAPIを使わず、このデータを表示する */
-  demoItems?: CalEvent[];
-  /** デモ表示上の今日 */
-  demoTodayIso?: string;
+  /** 日付 → 休日名。変わると描き直す */
+  holidays?: ViewMeta['holidays'];
 }
 
 // ─── フック ───────────────────────────────────────────────────────────────
@@ -112,8 +106,7 @@ export function useCalendarPanel({
   getKingLmsCourses = () => [],
   kogiDisplayDeps,
   customCalEvents,
-  demoItems,
-  demoTodayIso,
+  holidays,
 }: CalendarPanelConfig) {
   const { settings, settingsReady } = useSettings();
   const { language, t } = useI18n();
@@ -139,9 +132,8 @@ export function useCalendarPanel({
     hideWhenEmpty,
     getKingLmsCourses,
     msgType,
-    demoItems,
-    demoTodayIso,
     customCalEvents,
+    holidays,
   });
   propsRef.current = {
     calUrl,
@@ -149,9 +141,8 @@ export function useCalendarPanel({
     hideWhenEmpty,
     getKingLmsCourses,
     msgType,
-    demoItems,
-    demoTodayIso,
     customCalEvents,
+    holidays,
   };
 
   // ── 可変な表示パラメータを ref で保持（state と同期・上記モジュールコメント参照） ─
@@ -209,10 +200,10 @@ export function useCalendarPanel({
       calKind: propsRef.current.calKind,
       weekStart,
       language,
-      todayIso: propsRef.current.demoTodayIso,
       // 月表示の日セル用。週は帯のみなので mode 側で無視される
       customEvents: propsRef.current.customCalEvents,
       kogiSessionIndex: calRef.current.sessionIndex,
+      holidays: propsRef.current.holidays,
     }),
     [weekStart, language],
   );
@@ -232,11 +223,8 @@ export function useCalendarPanel({
   // ── パネル表示切替 ────────────────────────────────────────────────────
   const applyPanelVisibility = useCallback(
     (html: string, hasItems: boolean, opts?: { enterAnim?: boolean }) => {
-      if (propsRef.current.hideWhenEmpty && !hasItems) {
-        setPanelVisible(false);
-        return;
-      }
-      setPanelVisible(true);
+      // 一度表示したら、移動先の週や月が空でもツールバーを残す。
+      if (!propsRef.current.hideWhenEmpty || hasItems) setPanelVisible(true);
       pendingEnterAnimRef.current = opts?.enterAnim ?? false;
       setGridHtml(html);
     },
@@ -247,7 +235,7 @@ export function useCalendarPanel({
   const ensureKogiSessionData = useCallback(
     (range: { start: string; end: string }) => {
       const p = propsRef.current;
-      if (p.calKind !== 'kogi' || p.demoItems) return;
+      if (p.calKind !== 'kogi') return;
       const m = calRef.current;
       const uK = currentUKbn();
       if (!uK || !range.start || !range.end) return;
@@ -275,7 +263,7 @@ export function useCalendarPanel({
       updateTitle(vp);
       applyPanelVisibility(
         buildCalendarGridHtml(filtered, vp, viewMetaForRender()),
-        filtered.length > 0,
+        m.bulkItems.length > 0,
         opts,
       );
     },
@@ -360,7 +348,6 @@ export function useCalendarPanel({
 
   const handleCapturedMessage = useCallback(
     (msg: PortalCapturedMessage) => {
-      if (propsRef.current.demoItems) return;
       if (consumeKogiSessionMessage(msg)) return;
       runCalendarPanelInboundMessage(msg as unknown as Record<string, unknown>, {
         msgType: propsRef.current.msgType,
@@ -388,26 +375,6 @@ export function useCalendarPanel({
   );
 
   usePortalMessage(handleCapturedMessage, { msgTypes: [msgType] });
-
-  useEffect(() => {
-    if (!demoItems) return;
-    const wr = calParamsAfterWeekStartChange(
-      { ...weekRangeContaining(toIsoLocal(new Date()), weekStart), uKbn: '1' },
-      weekStart,
-      toIsoLocal(new Date()),
-    );
-    commitWeekParams(wr);
-    commitMonthRef(isoToMonthRef(wr.start));
-
-    const m = calRef.current;
-    m.storedUKbn = '1';
-    m.clientDataMode = true;
-    m.bulkItems = demoItems;
-    m.bulkParsed = { start: '2000-01-01', end: '2100-01-01' };
-    m.lastItems = demoItems;
-    m.lastParsed = wr;
-    redrawFromClient({ enterAnim: true });
-  }, [demoItems, redrawFromClient, weekStart, commitWeekParams, commitMonthRef]);
 
   // ── DOM 同期（gridHtml の変更を calBody に反映） ─────────────────────
   useLayoutEffect(() => {
@@ -438,6 +405,12 @@ export function useCalendarPanel({
     if (kogiDisplayDeps === undefined || calRef.current.lastParsed === null) return;
     redrawCurrent();
   }, [kogiDisplayDeps, redrawCurrent]);
+
+  // ── 休日の表が変わった → 日付の印を付け直す ─────────────────────────
+  useEffect(() => {
+    if (holidays === undefined || calRef.current.lastParsed === null) return;
+    redrawCurrent();
+  }, [holidays, redrawCurrent]);
 
   // ── 言語変更 → 固定文言を含むグリッドを再描画 ───────────────────────
   useEffect(() => {
