@@ -1,5 +1,6 @@
 /** Home2 の Web メールの本文の画面（readmail） */
 
+import { IconBack } from './Home2MailIcons';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 import { formatHome2MailDateForDisplay, home2MailDateTimeIso } from '../../domain/home2/mail-date';
@@ -83,20 +84,6 @@ function renderReadmailBodyWithBracketLinks(body: string): ReactNode {
   }
   if (last < body.length) parts.push(body.slice(last));
   return parts.length ? parts : body;
-}
-
-function IconBack() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M15 6l-6 6 6 6"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
 }
 
 /** Web メールの本文を読む画面 */

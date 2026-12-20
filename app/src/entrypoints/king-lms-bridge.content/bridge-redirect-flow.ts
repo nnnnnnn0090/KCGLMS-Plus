@@ -69,7 +69,7 @@ const timers: Record<BridgeSyncKind, ReturnType<typeof setTimeout> | null> = {
 };
 
 /** 見張りを止める */
-export function clearSyncTimer(kind: BridgeSyncKind): void {
+function clearSyncTimer(kind: BridgeSyncKind): void {
   const timer = timers[kind];
   if (timer == null) return;
   clearTimeout(timer);
