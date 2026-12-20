@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T15:42:50.245Z",
+  "generatedAt": "2026-12-20T15:42:51.869Z",
   "files": {
     "src/contract/api-paths.ts": "aaaf9ad2757f0ec6a156c5617712091696cae4f9dca754a3a39aa2f4dab71f4a",
     "src/contract/distribution-build.ts": "06b4e2888c54cbdd27d6057119961d977237607e9ff6261df7e9f4ca2707ffa5",
@@ -19,16 +19,16 @@
     "src/contract/timing.test.ts": "dcf0536ff7b6ddb25f412e1e5fae37d7d2b4ff314cdeecd7c07afa4565726269",
     "src/contract/timing.ts": "c283b394019d1d97654e2f5c30d666803f5d157d75239f637c05895223101152",
     "src/contract/zindex.ts": "af615fd742818c7c2551da8315650b865c32b3c2fa1344d23c0337112468bda3",
-    "src/domain/i18n/locales/en.ts": "0323f9bbac9d0fa3921f688469b5de0399ebd3c4f71b9a02916308ad876603f4",
-    "src/domain/i18n/locales/id.ts": "06f0b488596c4b5b245470b900cde98fc7db18d6c94af8ce3f33b769413b9b91",
-    "src/domain/i18n/locales/ja.ts": "90f6936e02992ee04f8b705352dece0cf6c35ca4715a1e0ef488799faae4665e",
-    "src/domain/i18n/locales/ko.ts": "ba434d7aea47e36fe9b69ae6f2ba23b32518ca7515ccd9b98784fda756f01f32",
-    "src/domain/i18n/locales/ne.ts": "409e5fc272c3c38a32d4e5f328b3b23e06e0cf47c38b5a880aded8e8ebb917c9",
-    "src/domain/i18n/locales/th.ts": "4e3ef989e68527c4b6f60db30a638b7412782afa9a63df28c8c594b86eb0f35b",
+    "src/domain/i18n/locales/en.ts": "0e664a1455fc63256f090087176763c8f1cb852b226a802e79f777c7c87799e6",
+    "src/domain/i18n/locales/id.ts": "79cd5975d5dcb35bfc9b1ec583deca56cdbf6a6c5a1d8d85970068bcb99ec318",
+    "src/domain/i18n/locales/ja.ts": "06fd545dc010b511fae33529f8e3ca98ef6d29098001f82928a85c9cb2009161",
+    "src/domain/i18n/locales/ko.ts": "67331d6c23efc0fff3473649eb22991681cb9f9f9eab925ddca41b257f36f9b2",
+    "src/domain/i18n/locales/ne.ts": "1f9020c8e9028ad3d6fec0781ee03058aa4cd96f10aec1f3078e4f771a03b842",
+    "src/domain/i18n/locales/th.ts": "fad24fe430979a34936b67dae402bf923645903786fe5612511cf1172438dfe1",
     "src/domain/i18n/locales/theme-names.ts": "0b9d4ed1dfcb34ea811e7b168f9e40ee0446364aa7e8a7b352a6c43f299b8083",
-    "src/domain/i18n/locales/vi.ts": "2804c0c30b037f7c932640214db8ac745b8c9823bc0950e53702803d0ad04c73",
-    "src/domain/i18n/locales/zh-TW.ts": "3748435e72f7d55959a64e5d54a59acf0feebfd2e3ddc36c9e5f182345b6aa77",
-    "src/domain/i18n/locales/zh.ts": "a927bf99a9fe8f71dbe06fe4921fe9e701f4779024ef8f8f54787d4d27b16627",
+    "src/domain/i18n/locales/vi.ts": "b267a5bca2644798916f65f78153d9545cc70de43f0a62ba42df4a78418785d5",
+    "src/domain/i18n/locales/zh-TW.ts": "8303fb4a65704c3fb56dce3b227db7d122236d64ae264d79c44a4c04f68888ac",
+    "src/domain/i18n/locales/zh.ts": "67b168a126163946c6cb0c1c6ce5c8c5f976b6f8cfa7391055ffd27fb711ca07",
     "src/domain/themes/definitions.ts": "3aa4e287110f5d29fe7e448f9f29fd4cb9eb60930e08be704e3377cf8c6e7692",
     "src/domain/themes/additional-themes.ts": "4ba31beb89dab8115dff4b65a8c4fbf2de0c65711010fc16081283282937931f",
     "src/domain/themes/custom-themes.ts": "8531d68db106487cc88c3c2b7320a1329d648959ce006a0a54ad9b48db1b3d12",
@@ -36,7 +36,7 @@
   },
   "groups": {
     "contract": "b830e135744418e8128b0a9fbf00e07666f48f2fcec9722e951a6e0f2871ba23",
-    "i18n": "0c2cabe5ab96669e26ec6d064df18ebec2158c349e06dfa6a6d5a5b3562be47d",
+    "i18n": "4036b80da94cdf4a7d46c12511709900662fb1acdd4d9b660f061a5127eafa04",
     "themeSources": "a092ae9ddeb8d8a78ab4115e1c049da687ba58310ec6e98f127cd82bd7f12d16"
   },
   "themeTokensSha256": "9f87d49a5658f878aae27c8f3603f45373de04ddc5b9994ab411539bc64df776"

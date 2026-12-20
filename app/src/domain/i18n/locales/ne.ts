@@ -3,6 +3,8 @@
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+const versionLabel = (version: string) => `संस्करण ${version}`;
+
 /** ネパール語の文言 */
 export const neMessages: typeof jaMessages = {
   common: {
@@ -192,7 +194,7 @@ export const neMessages: typeof jaMessages = {
     feedbackForm: 'बग रिपोर्ट / सुविधा अनुरोध',
     discordHint: 'Discord मा पनि बग रिपोर्ट र सुविधा अनुरोध स्वीकार गरिन्छ।',
     discordServer: 'Discord सर्भर खोल्नुहोस्',
-    version: (version: string) => `संस्करण ${version}`,
+    version: versionLabel,
     clientUserIdLabel: 'अज्ञात प्रयोगकर्ता ID',
     clientUserIdHint: 'बग रिपोर्ट वा सम्पर्क गर्दा यो ID संलग्न गर्नुहोस्।',
     clientUserIdCopy: 'प्रतिलिपि',
@@ -774,24 +776,27 @@ export const neMessages: typeof jaMessages = {
     loginAfterAssignment: 'लगइन पछि असाइनमेन्ट ल्याइ पोर्टलमा फर्किनेछ।',
     loginAfterCourses: 'लगइन पछि पाठ्यक्रम सूची बचत भई पोर्टलमा फर्किनेछ।',
   },
-  popup: {
-    sectionExtension: 'एक्सटेन्सन',
-    sectionOpen: 'खोल्नुहोस्',
-    useLabel: 'KCGLMS+ प्रयोग गर्नुहोस्',
-    statusOn: 'पोर्टल र King LMS मा चलिरहेको छ',
-    statusOff: 'बन्द छ। सबै पृष्ठ मूल रूपमै देखिन्छन्',
-    reloadNote: 'बदल्दा खुला पृष्ठहरू फेरि लोड हुन्छन्',
-    maintenance: 'मर्मतका लागि अस्थायी रूपमा रोकिएको छ',
-    openPortal: 'विद्यार्थी पोर्टल',
-    openKingLms: 'King LMS',
-    links: 'लिङ्कहरू',
-    website: 'आधिकारिक साइट',
-    feedback: 'समस्या रिपोर्ट / सुविधा अनुरोध',
-    discord: 'Discord समुदाय',
-    privacy: 'गोपनीयता नीति',
-    developer: 'विकासकर्ता',
-    upToDate: 'नवीनतम संस्करण',
-    updateAvailable: (version: string) => `नयाँ संस्करण ${version} उपलब्ध छ`,
-  },
   themeNames: themeNames.ne,
+};
+
+/** ツールバーのポップアップの文言 */
+export const nePopupMessages = {
+  sectionExtension: 'एक्सटेन्सन',
+  sectionOpen: 'खोल्नुहोस्',
+  useLabel: 'KCGLMS+ प्रयोग गर्नुहोस्',
+  statusOn: 'पोर्टल र King LMS मा चलिरहेको छ',
+  statusOff: 'बन्द छ। सबै पृष्ठ मूल रूपमै देखिन्छन्',
+  reloadNote: 'बदल्दा खुला पृष्ठहरू फेरि लोड हुन्छन्',
+  maintenance: 'मर्मतका लागि अस्थायी रूपमा रोकिएको छ',
+  openPortal: 'विद्यार्थी पोर्टल',
+  openKingLms: 'King LMS',
+  links: 'लिङ्कहरू',
+  website: 'आधिकारिक साइट',
+  feedback: 'समस्या रिपोर्ट / सुविधा अनुरोध',
+  discord: 'Discord समुदाय',
+  privacy: 'गोपनीयता नीति',
+  developer: 'विकासकर्ता',
+  upToDate: 'नवीनतम संस्करण',
+  updateAvailable: (version: string) => `नयाँ संस्करण ${version} उपलब्ध छ`,
+  version: versionLabel,
 };

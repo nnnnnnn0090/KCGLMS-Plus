@@ -3,6 +3,8 @@
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+const versionLabel = (version: string) => `版本 ${version}`;
+
 /** 繁体字中国語の文言 */
 export const zhTWMessages: typeof jaMessages = {
   common: {
@@ -187,7 +189,7 @@ export const zhTWMessages: typeof jaMessages = {
     feedbackForm: '錯誤回報 / 功能請求',
     discordHint: '也可在 Discord 上提交錯誤回報與功能請求。',
     discordServer: '開啟 Discord 伺服器',
-    version: (version: string) => `版本 ${version}`,
+    version: versionLabel,
     clientUserIdLabel: '匿名使用者 ID',
     clientUserIdHint: '回報錯誤或聯絡支援時，請附上此 ID。',
     clientUserIdCopy: '複製',
@@ -736,24 +738,27 @@ export const zhTWMessages: typeof jaMessages = {
     loginAfterAssignment: '登入後將取得作業並返回入口網站。',
     loginAfterCourses: '登入後將儲存課程列表並返回入口網站。',
   },
-  popup: {
-    sectionExtension: '擴充功能',
-    sectionOpen: '開啟',
-    useLabel: '使用 KCGLMS+',
-    statusOn: '正在入口網站和 King LMS 上運作',
-    statusOff: '已關閉。所有頁面都顯示原樣',
-    reloadNote: '切換後會重新載入已開啟的頁面',
-    maintenance: '因維護暫時停止',
-    openPortal: '學生入口網站',
-    openKingLms: 'King LMS',
-    links: '連結',
-    website: '官方網站',
-    feedback: '回報問題 / 功能建議',
-    discord: 'Discord 社群',
-    privacy: '隱私權政策',
-    developer: '開發者',
-    upToDate: '已是最新版本',
-    updateAvailable: (version: string) => `有新版本 ${version}`,
-  },
   themeNames: themeNames.zh_TW,
+};
+
+/** ツールバーのポップアップの文言 */
+export const zhTWPopupMessages = {
+  sectionExtension: '擴充功能',
+  sectionOpen: '開啟',
+  useLabel: '使用 KCGLMS+',
+  statusOn: '正在入口網站和 King LMS 上運作',
+  statusOff: '已關閉。所有頁面都顯示原樣',
+  reloadNote: '切換後會重新載入已開啟的頁面',
+  maintenance: '因維護暫時停止',
+  openPortal: '學生入口網站',
+  openKingLms: 'King LMS',
+  links: '連結',
+  website: '官方網站',
+  feedback: '回報問題 / 功能建議',
+  discord: 'Discord 社群',
+  privacy: '隱私權政策',
+  developer: '開發者',
+  upToDate: '已是最新版本',
+  updateAvailable: (version: string) => `有新版本 ${version}`,
+  version: versionLabel,
 };

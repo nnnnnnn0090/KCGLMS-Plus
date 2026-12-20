@@ -3,6 +3,8 @@
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+const versionLabel = (version: string) => `Version ${version}`;
+
 /** 英語の文言 */
 export const enMessages: typeof jaMessages = {
   common: {
@@ -193,7 +195,7 @@ export const enMessages: typeof jaMessages = {
     feedbackForm: 'Bug report / feature request',
     discordHint: 'Bug reports and feature requests are also accepted on Discord.',
     discordServer: 'Open Discord server',
-    version: (version: string) => `Version ${version}`,
+    version: versionLabel,
     clientUserIdLabel: 'Anonymous user ID',
     clientUserIdHint: 'Include this ID when reporting bugs or contacting support.',
     clientUserIdCopy: 'Copy',
@@ -777,24 +779,27 @@ export const enMessages: typeof jaMessages = {
     loginAfterCourses:
       'After login, the course list will be saved and you will return to the portal.',
   },
-  popup: {
-    sectionExtension: 'Extension',
-    sectionOpen: 'Open',
-    useLabel: 'Use KCGLMS+',
-    statusOn: 'Running on the portal and King LMS',
-    statusOff: 'Turned off. Every page shows its original look',
-    reloadNote: 'Switching reloads the pages you have open',
-    maintenance: 'Temporarily paused for maintenance',
-    openPortal: 'Student portal',
-    openKingLms: 'King LMS',
-    links: 'Links',
-    website: 'Website',
-    feedback: 'Report a bug / request a feature',
-    discord: 'Discord community',
-    privacy: 'Privacy policy',
-    developer: 'Developer',
-    upToDate: 'Up to date',
-    updateAvailable: (version: string) => `Version ${version} is available`,
-  },
   themeNames: themeNames.en,
+};
+
+/** ツールバーのポップアップの文言 */
+export const enPopupMessages = {
+  sectionExtension: 'Extension',
+  sectionOpen: 'Open',
+  useLabel: 'Use KCGLMS+',
+  statusOn: 'Running on the portal and King LMS',
+  statusOff: 'Turned off. Every page shows its original look',
+  reloadNote: 'Switching reloads the pages you have open',
+  maintenance: 'Temporarily paused for maintenance',
+  openPortal: 'Student portal',
+  openKingLms: 'King LMS',
+  links: 'Links',
+  website: 'Website',
+  feedback: 'Report a bug / request a feature',
+  discord: 'Discord community',
+  privacy: 'Privacy policy',
+  developer: 'Developer',
+  upToDate: 'Up to date',
+  updateAvailable: (version: string) => `Version ${version} is available`,
+  version: versionLabel,
 };

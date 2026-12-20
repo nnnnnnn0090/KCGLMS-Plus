@@ -3,6 +3,8 @@
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+const versionLabel = (version: string) => `เวอร์ชัน ${version}`;
+
 /** タイ語の文言 */
 export const thMessages: typeof jaMessages = {
   common: {
@@ -191,7 +193,7 @@ export const thMessages: typeof jaMessages = {
     feedbackForm: 'รายงานบั๊ก / ขอฟีเจอร์',
     discordHint: 'รับรายงานบั๊กและขอฟีเจอร์ทาง Discord ด้วย',
     discordServer: 'เปิดเซิร์ฟเวอร์ Discord',
-    version: (version: string) => `เวอร์ชัน ${version}`,
+    version: versionLabel,
     clientUserIdLabel: 'ID ผู้ใช้แบบไม่ระบุตัวตน',
     clientUserIdHint: 'โปรดแนบ ID นี้เมื่อรายงานข้อบกพร่องหรือติดต่อฝ่ายสนับสนุน',
     clientUserIdCopy: 'คัดลอก',
@@ -756,24 +758,27 @@ export const thMessages: typeof jaMessages = {
     loginAfterAssignment: 'หลังเข้าสู่ระบบจะดึงงานและกลับพอร์ทัล',
     loginAfterCourses: 'หลังเข้าสู่ระบบจะบันทึกรายการคอร์สและกลับพอร์ทัล',
   },
-  popup: {
-    sectionExtension: 'ส่วนขยาย',
-    sectionOpen: 'เปิด',
-    useLabel: 'ใช้ KCGLMS+',
-    statusOn: 'ทำงานบนพอร์ทัลและ King LMS',
-    statusOff: 'ปิดอยู่ ทุกหน้าแสดงแบบเดิม',
-    reloadNote: 'เมื่อสลับ หน้าที่เปิดอยู่จะโหลดใหม่',
-    maintenance: 'หยุดชั่วคราวเพื่อบำรุงรักษา',
-    openPortal: 'พอร์ทัลนักศึกษา',
-    openKingLms: 'King LMS',
-    links: 'ลิงก์',
-    website: 'เว็บไซต์ทางการ',
-    feedback: 'แจ้งปัญหา / ขอฟีเจอร์',
-    discord: 'ชุมชน Discord',
-    privacy: 'นโยบายความเป็นส่วนตัว',
-    developer: 'ผู้พัฒนา',
-    upToDate: 'เป็นเวอร์ชันล่าสุด',
-    updateAvailable: (version: string) => `มีเวอร์ชัน ${version} ใหม่`,
-  },
   themeNames: themeNames.th,
+};
+
+/** ツールバーのポップアップの文言 */
+export const thPopupMessages = {
+  sectionExtension: 'ส่วนขยาย',
+  sectionOpen: 'เปิด',
+  useLabel: 'ใช้ KCGLMS+',
+  statusOn: 'ทำงานบนพอร์ทัลและ King LMS',
+  statusOff: 'ปิดอยู่ ทุกหน้าแสดงแบบเดิม',
+  reloadNote: 'เมื่อสลับ หน้าที่เปิดอยู่จะโหลดใหม่',
+  maintenance: 'หยุดชั่วคราวเพื่อบำรุงรักษา',
+  openPortal: 'พอร์ทัลนักศึกษา',
+  openKingLms: 'King LMS',
+  links: 'ลิงก์',
+  website: 'เว็บไซต์ทางการ',
+  feedback: 'แจ้งปัญหา / ขอฟีเจอร์',
+  discord: 'ชุมชน Discord',
+  privacy: 'นโยบายความเป็นส่วนตัว',
+  developer: 'ผู้พัฒนา',
+  upToDate: 'เป็นเวอร์ชันล่าสุด',
+  updateAvailable: (version: string) => `มีเวอร์ชัน ${version} ใหม่`,
+  version: versionLabel,
 };

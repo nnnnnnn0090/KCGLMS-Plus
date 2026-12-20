@@ -1,5 +1,7 @@
 /** 日本語の画面の文言。ほかの言語の文言は、この形（項目の並び）に合わせて書く。 */
 
+const versionLabel = (version: string) => `バージョン ${version}`;
+
 /** 日本語の文言（すべての言語の基準） */
 export const jaMessages = {
   common: {
@@ -188,7 +190,7 @@ export const jaMessages = {
     feedbackForm: 'バグ報告 / 機能リクエスト',
     discordHint: 'Discord からもバグ報告・機能リクエストを受け付けています。',
     discordServer: 'Discord サーバーへ',
-    version: (version: string) => `バージョン ${version}`,
+    version: versionLabel,
     clientUserIdLabel: '匿名ユーザー ID',
     clientUserIdHint: 'バグ報告やお問い合わせの際に、この ID を添えてください。',
     clientUserIdCopy: 'コピー',
@@ -766,24 +768,27 @@ export const jaMessages = {
     loginAfterAssignment: 'ログイン後、課題を取得してポータルに戻ります。',
     loginAfterCourses: 'ログイン後、コース一覧を保存してポータルに戻ります。',
   },
-  popup: {
-    sectionExtension: '拡張機能',
-    sectionOpen: 'ひらく',
-    useLabel: 'KCGLMS+ を使う',
-    statusOn: 'ポータルや King LMS で動いています',
-    statusOff: 'オフにしています。どのページも元の表示です',
-    reloadNote: '切り替えると、開いているページを読み込み直します',
-    maintenance: 'メンテナンスのため、いまは一時的に止まっています',
-    openPortal: '学生ポータル',
-    openKingLms: 'King LMS',
-    links: 'リンク',
-    website: '公式サイト',
-    feedback: '不具合の報告・要望',
-    discord: 'Discord コミュニティ',
-    privacy: 'プライバシーポリシー',
-    developer: '開発者',
-    upToDate: '最新です',
-    updateAvailable: (version: string) => `新しいバージョン ${version} があります`,
-  },
   themeNames: {} as Record<string, string>,
+};
+
+/** ツールバーのポップアップの文言 */
+export const jaPopupMessages = {
+  sectionExtension: '拡張機能',
+  sectionOpen: 'ひらく',
+  useLabel: 'KCGLMS+ を使う',
+  statusOn: 'ポータルや King LMS で動いています',
+  statusOff: 'オフにしています。どのページも元の表示です',
+  reloadNote: '切り替えると、開いているページを読み込み直します',
+  maintenance: 'メンテナンスのため、いまは一時的に止まっています',
+  openPortal: '学生ポータル',
+  openKingLms: 'King LMS',
+  links: 'リンク',
+  website: '公式サイト',
+  feedback: '不具合の報告・要望',
+  discord: 'Discord コミュニティ',
+  privacy: 'プライバシーポリシー',
+  developer: '開発者',
+  upToDate: '最新です',
+  updateAvailable: (version: string) => `新しいバージョン ${version} があります`,
+  version: versionLabel,
 };

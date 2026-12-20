@@ -22,7 +22,7 @@ import { storageClient } from '../../platform/storage/client';
 import { themeChoiceFromStorage } from '../../domain/settings/settings';
 import { resolveThemeTokens } from '../../domain/themes/custom-themes';
 import type { ThemeTokens } from '../../domain/themes/theme-tokens';
-import { messagesForLanguage, normalizeLanguage } from '../../domain/i18n/messages';
+import { normalizeLanguage, popupMessagesForLanguage } from '../../domain/i18n/messages';
 import { type AppLanguage } from '../../domain/i18n/languages';
 import { readExtensionVersion } from '../../services/extension/version';
 import {
@@ -125,7 +125,7 @@ function Popup() {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [maintenance, setMaintenance] = useState(false);
   const [update, setUpdate] = useState<UpdateState>({ status: 'checking' });
-  const t = messagesForLanguage(language).popup;
+  const t = popupMessagesForLanguage(language);
 
   useEffect(() => {
     void storageClient
@@ -156,8 +156,6 @@ function Popup() {
     // 各ページはこの値の変化を受けて、写しを直して読み込み直す
     void storageClient.set({ [SK.extensionUserDisabled]: !next });
   };
-
-  const common = messagesForLanguage(language);
 
   return (
     <main className="pp" data-ready={enabled !== null}>
@@ -245,7 +243,7 @@ function Popup() {
             </button>
           </p>
           <p className="p-settings-version">
-            {common.settings.version(version)}
+            {t.version(version)}
             {update.status === 'latest' ? ` · ${t.upToDate}` : ''}
           </p>
         </footer>

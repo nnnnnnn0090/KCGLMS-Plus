@@ -3,6 +3,8 @@
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+const versionLabel = (version: string) => `Versi ${version}`;
+
 /** インドネシア語の文言 */
 export const idMessages: typeof jaMessages = {
   common: {
@@ -192,7 +194,7 @@ export const idMessages: typeof jaMessages = {
     feedbackForm: 'Laporan bug / permintaan fitur',
     discordHint: 'Laporan bug dan permintaan fitur juga diterima di Discord.',
     discordServer: 'Buka server Discord',
-    version: (version: string) => `Versi ${version}`,
+    version: versionLabel,
     clientUserIdLabel: 'ID pengguna anonim',
     clientUserIdHint: 'Sertakan ID ini saat melaporkan bug atau menghubungi dukungan.',
     clientUserIdCopy: 'Salin',
@@ -771,24 +773,27 @@ export const idMessages: typeof jaMessages = {
     loginAfterAssignment: 'Setelah masuk, tugas akan diambil dan Anda kembali ke portal.',
     loginAfterCourses: 'Setelah masuk, daftar kursus akan disimpan dan Anda kembali ke portal.',
   },
-  popup: {
-    sectionExtension: 'Ekstensi',
-    sectionOpen: 'Buka',
-    useLabel: 'Gunakan KCGLMS+',
-    statusOn: 'Aktif di portal dan King LMS',
-    statusOff: 'Dimatikan. Semua halaman tampil seperti aslinya',
-    reloadNote: 'Mengubahnya akan memuat ulang halaman yang terbuka',
-    maintenance: 'Dihentikan sementara untuk pemeliharaan',
-    openPortal: 'Portal mahasiswa',
-    openKingLms: 'King LMS',
-    links: 'Tautan',
-    website: 'Situs resmi',
-    feedback: 'Laporkan bug / minta fitur',
-    discord: 'Komunitas Discord',
-    privacy: 'Kebijakan privasi',
-    developer: 'Pengembang',
-    upToDate: 'Sudah terbaru',
-    updateAvailable: (version: string) => `Versi ${version} tersedia`,
-  },
   themeNames: themeNames.id,
+};
+
+/** ツールバーのポップアップの文言 */
+export const idPopupMessages = {
+  sectionExtension: 'Ekstensi',
+  sectionOpen: 'Buka',
+  useLabel: 'Gunakan KCGLMS+',
+  statusOn: 'Aktif di portal dan King LMS',
+  statusOff: 'Dimatikan. Semua halaman tampil seperti aslinya',
+  reloadNote: 'Mengubahnya akan memuat ulang halaman yang terbuka',
+  maintenance: 'Dihentikan sementara untuk pemeliharaan',
+  openPortal: 'Portal mahasiswa',
+  openKingLms: 'King LMS',
+  links: 'Tautan',
+  website: 'Situs resmi',
+  feedback: 'Laporkan bug / minta fitur',
+  discord: 'Komunitas Discord',
+  privacy: 'Kebijakan privasi',
+  developer: 'Pengembang',
+  upToDate: 'Sudah terbaru',
+  updateAvailable: (version: string) => `Versi ${version} tersedia`,
+  version: versionLabel,
 };

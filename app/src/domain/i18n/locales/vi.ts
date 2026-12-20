@@ -3,6 +3,8 @@
 import { themeNames } from './theme-names';
 import type { jaMessages } from './ja';
 
+const versionLabel = (version: string) => `Phiên bản ${version}`;
+
 /** ベトナム語の文言 */
 export const viMessages: typeof jaMessages = {
   common: {
@@ -194,7 +196,7 @@ export const viMessages: typeof jaMessages = {
     feedbackForm: 'Báo lỗi / yêu cầu tính năng',
     discordHint: 'Cũng chấp nhận báo lỗi và yêu cầu tính năng trên Discord.',
     discordServer: 'Mở máy chủ Discord',
-    version: (version: string) => `Phiên bản ${version}`,
+    version: versionLabel,
     clientUserIdLabel: 'ID người dùng ẩn danh',
     clientUserIdHint: 'Hãy kèm ID này khi báo lỗi hoặc liên hệ hỗ trợ.',
     clientUserIdCopy: 'Sao chép',
@@ -773,24 +775,27 @@ export const viMessages: typeof jaMessages = {
     loginAfterCourses:
       'Sau khi đăng nhập, danh sách khóa học sẽ được lưu và bạn quay lại cổng thông tin.',
   },
-  popup: {
-    sectionExtension: 'Tiện ích',
-    sectionOpen: 'Mở',
-    useLabel: 'Dùng KCGLMS+',
-    statusOn: 'Đang chạy trên cổng thông tin và King LMS',
-    statusOff: 'Đã tắt. Mọi trang hiển thị như ban đầu',
-    reloadNote: 'Khi chuyển, các trang đang mở sẽ được tải lại',
-    maintenance: 'Tạm dừng để bảo trì',
-    openPortal: 'Cổng sinh viên',
-    openKingLms: 'King LMS',
-    links: 'Liên kết',
-    website: 'Trang chính thức',
-    feedback: 'Báo lỗi / Đề xuất tính năng',
-    discord: 'Cộng đồng Discord',
-    privacy: 'Chính sách quyền riêng tư',
-    developer: 'Nhà phát triển',
-    upToDate: 'Đã là bản mới nhất',
-    updateAvailable: (version: string) => `Có phiên bản mới ${version}`,
-  },
   themeNames: themeNames.vi,
+};
+
+/** ツールバーのポップアップの文言 */
+export const viPopupMessages = {
+  sectionExtension: 'Tiện ích',
+  sectionOpen: 'Mở',
+  useLabel: 'Dùng KCGLMS+',
+  statusOn: 'Đang chạy trên cổng thông tin và King LMS',
+  statusOff: 'Đã tắt. Mọi trang hiển thị như ban đầu',
+  reloadNote: 'Khi chuyển, các trang đang mở sẽ được tải lại',
+  maintenance: 'Tạm dừng để bảo trì',
+  openPortal: 'Cổng sinh viên',
+  openKingLms: 'King LMS',
+  links: 'Liên kết',
+  website: 'Trang chính thức',
+  feedback: 'Báo lỗi / Đề xuất tính năng',
+  discord: 'Cộng đồng Discord',
+  privacy: 'Chính sách quyền riêng tư',
+  developer: 'Nhà phát triển',
+  upToDate: 'Đã là bản mới nhất',
+  updateAvailable: (version: string) => `Có phiên bản mới ${version}`,
+  version: versionLabel,
 };
