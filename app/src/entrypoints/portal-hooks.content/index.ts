@@ -5,10 +5,12 @@
  */
 
 import { PORTAL_CONTENT_SCRIPT_MATCHES } from '../../contract/origins';
+import { PORTAL_DEMO_DATA } from '../../services/extension/dev-modes';
 import {
   isExtensionBlocked,
   startExtensionOperationalWatch,
 } from '../../services/extension/runtime';
+import { installDemoPortalApi } from './portal-demo-hook';
 import { installFetchHook } from './portal-fetch-hook';
 import { installLogoffBridge } from './portal-logoff-bridge';
 import { installFetchBridge } from './portal-page-fetch-bridge';
@@ -21,6 +23,9 @@ export default defineContentScript({
 
   main() {
     startExtensionOperationalWatch();
+    // 開発用ビルドで「デモデータを使う」がオンのときだけ: 架空の API を、のぞくフックより先に入れる。
+    // 拡張をオフにしてオリジナルの画面を出しているときも効かせるので、止まっているかを見る前に入れる
+    if (PORTAL_DEMO_DATA) installDemoPortalApi();
     if (isExtensionBlocked()) return;
     installFetchHook();
     installXhrHook();

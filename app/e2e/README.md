@@ -29,6 +29,24 @@ export PORTAL_MS_PASSWORD='...'
 npm run test:e2e:flows
 ```
 
+## デモデータを使う（開発用ビルドのみ）
+
+ツールバーのメニューの「開発用」にある **デモデータを使う** をオンにすると、ポータルの API
+（`/portal/api/...`）の代わりに架空のデータが返ります。お知らせ・予定・返信・アンケートなどの
+中身が毎回同じになるので、画面の確認や E2E の期待値に使えます。ページの HTML から読む値
+（名前・送信者の一覧など）も架空の値に差し替えます。サインインは本物のポータルのままなので、
+`PORTAL_MS_*` は引き続き必要です。
+
+```ts
+import { setPortalDemoData } from '../support/storage-helpers';
+
+await setPortalDemoData(worker, true); // 開いているポータルのタブは自動で読み込み直す
+```
+
+- 架空のデータの中身: `src/domain/extension/portal-demo/`
+- 既読・お気に入り・返信などの変更はタブの `sessionStorage`（`kcglmsPlusDemoState`）に残り、タブを閉じると元に戻る
+- 配布用ビルド（`npm run zip`）ではメニューに出ず、デモデータもビルドから消える
+
 ## 設計
 
 - **1 ブラウザプロファイル共有**: ログインは worker 開始時に 1 回。
