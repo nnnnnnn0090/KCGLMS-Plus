@@ -274,7 +274,6 @@ export const jaMessages = {
     pageTop: 'ページ先頭へ',
   },
   home: {
-    kogiNews: '授業に関するお知らせ',
     title: 'ホーム',
     lastLogin: (raw: string) => `前回ログイン ${raw}`,
     kogiWeek: '今週の授業',
@@ -344,10 +343,6 @@ export const jaMessages = {
     title: 'お知らせ一覧',
     generalTab: 'お知らせ',
     lostPropertyTab: '拾得物',
-    nendoAria: '表示年度',
-    nendoButton: (year: string) => `${year} 年度`,
-    nendoShowing: (year: string) => `${year}年度のお知らせ一覧を表示しています。`,
-    nendoEmpty: (year: string) => `${year}年度のお知らせはありません。`,
     kindAria: 'お知らせの種類',
     kindAll: '全てのお知らせ',
     kindImportant: '重要なお知らせ',

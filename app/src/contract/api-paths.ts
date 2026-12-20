@@ -3,8 +3,6 @@
 import { PORTAL_ORIGIN } from './origins';
 
 export const PORTAL_API = {
-  newTopics: 'NewTopics',
-  kogiNews: 'KogiNews',
   userHtmlLink: 'UserHtmlLink',
   /** `UserHtmlLink/Me`（プロフィールのマイリンク。id と version が付く） */
   userHtmlLinkMe: 'Me',
@@ -34,9 +32,6 @@ export const PORTAL_API = {
   kyoshitsuChange: 'KyoshitsuChangeInfo',
   questionnaireInfo: 'questionnaireInfo',
 } as const;
-
-/** DeliveredNews 年度一覧 API のパス断片（pathname 上） */
-export const PORTAL_API_DELIVERED_NEWS_NENDO = '/api/DeliveredNews/Nendo/';
 
 /** `DeliveredNews/{id}` の後ろに続く、id ではない名前（一覧・検索・スターなど） */
 export const PORTAL_API_DELIVERED_NEWS_ACTIONS = {
@@ -121,15 +116,6 @@ export function pathIncludesPortalApiSegment(u: string, segment: string): boolea
     let p = new URL(u, location.href).pathname;
     while (p.length > 1 && p.endsWith('/')) p = p.slice(0, -1);
     return p.includes(`/api/${segment}`);
-  } catch {
-    return false;
-  }
-}
-
-/** pathname に特定の断片が含まれるか */
-export function pathnameIncludesFragment(u: string, fragment: string): boolean {
-  try {
-    return new URL(u, location.href).pathname.includes(fragment);
   } catch {
     return false;
   }

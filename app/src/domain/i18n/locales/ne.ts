@@ -277,7 +277,6 @@ export const neMessages: typeof jaMessages = {
     pageTop: 'माथि फर्कनुहोस्',
   },
   home: {
-    kogiNews: 'कक्षा सूचना',
     title: 'गृह',
     lastLogin: (raw: string) => `अन्तिम लगइन ${raw}`,
     kogiWeek: 'यो हप्ताका कक्षाहरू',
@@ -359,10 +358,6 @@ export const neMessages: typeof jaMessages = {
     keyword: 'कीवर्ड',
     keywordPlaceholder: 'फिल्टर प्रविष्ट गर्नुहोस्',
     clear: 'फिल्टर हटाउनुहोस्',
-    nendoAria: 'शैक्षिक वर्ष देखाउनुहोस्',
-    nendoButton: (year: string) => `${year} शैक्षिक वर्ष`,
-    nendoShowing: (year: string) => `${year} शैक्षिक वर्षका सूचना देखाइँदैछ।`,
-    nendoEmpty: (year: string) => `${year} शैक्षिक वर्षमा सूचना छैन।`,
     kindAria: 'सूचनाको प्रकार',
     kindAll: 'सबै सूचना',
     kindImportant: 'महत्त्वपूर्ण सूचना',

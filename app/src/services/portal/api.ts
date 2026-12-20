@@ -87,23 +87,6 @@ export const urls = {
   sonotaCalendar: (p: CalParams) => calUrl(PORTAL_API.sonotaCalendar, p),
 
   /** ホーム「未読の重要なお知らせ」 */
-  kogiNews(): string {
-    const u = new URL(`/portal/api/${PORTAL_API.kogiNews}/`, location.origin);
-    const ll = portalLastLoginRaw();
-    if (ll) u.searchParams.set('lastLogin', ll);
-    return u.href;
-  },
-
-  deliveredNendo(nendo: string | number, lastLogin: string): string {
-    const u = new URL(
-      `/portal/api/${PORTAL_API.deliveredNews}/Nendo/${encodeURIComponent(String(nendo))}/`,
-      location.origin,
-    );
-    const ll = String(lastLogin ?? '').trim();
-    if (ll) u.searchParams.set('lastLogin', ll);
-    return u.href;
-  },
-
   newsImportantHome: () => withLastLogin(`${PORTAL_API.newsImportantHome}/`),
   /** ホーム「最新の 30 件」 */
   newsTopCountHome: () => withLastLogin(`${PORTAL_API.newsTopCountHome}/`),

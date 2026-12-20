@@ -279,7 +279,6 @@ export const enMessages: typeof jaMessages = {
     pageTop: 'Back to top',
   },
   home: {
-    kogiNews: 'Class notices',
     title: 'Home',
     lastLogin: (raw: string) => `Last login ${raw}`,
     kogiWeek: "This Week's Classes",
@@ -360,10 +359,6 @@ export const enMessages: typeof jaMessages = {
     keyword: 'Keyword',
     keywordPlaceholder: 'Enter a filter',
     clear: 'Clear filters',
-    nendoAria: 'Display academic year',
-    nendoButton: (year: string) => `${year} academic year`,
-    nendoShowing: (year: string) => `Showing notices for the ${year} academic year.`,
-    nendoEmpty: (year: string) => `There are no notices for the ${year} academic year.`,
     kindAria: 'Notice type',
     kindAll: 'All notices',
     kindImportant: 'Important',

@@ -280,7 +280,6 @@ export const viMessages: typeof jaMessages = {
     pageTop: 'Về đầu trang',
   },
   home: {
-    kogiNews: 'Thông báo lớp học',
     title: 'Trang chủ',
     lastLogin: (raw: string) => `Đăng nhập lần trước ${raw}`,
     kogiWeek: 'Lớp học tuần này',
@@ -362,10 +361,6 @@ export const viMessages: typeof jaMessages = {
     keyword: 'Từ khóa',
     keywordPlaceholder: 'Nhập bộ lọc',
     clear: 'Xóa bộ lọc',
-    nendoAria: 'Hiển thị năm học',
-    nendoButton: (year: string) => `Năm học ${year}`,
-    nendoShowing: (year: string) => `Đang hiển thị thông báo năm học ${year}.`,
-    nendoEmpty: (year: string) => `Không có thông báo năm học ${year}.`,
     kindAria: 'Loại thông báo',
     kindAll: 'Tất cả thông báo',
     kindImportant: 'Thông báo quan trọng',

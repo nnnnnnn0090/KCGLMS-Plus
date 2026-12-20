@@ -279,7 +279,6 @@ export const idMessages: typeof jaMessages = {
     pageTop: 'Kembali ke atas',
   },
   home: {
-    kogiNews: 'Pengumuman kelas',
     title: 'Beranda',
     lastLogin: (raw: string) => `Login terakhir ${raw}`,
     kogiWeek: 'Kelas minggu ini',
@@ -361,10 +360,6 @@ export const idMessages: typeof jaMessages = {
     keyword: 'Kata kunci',
     keywordPlaceholder: 'Masukkan filter',
     clear: 'Hapus filter',
-    nendoAria: 'Tampilkan tahun akademik',
-    nendoButton: (year: string) => `Tahun akademik ${year}`,
-    nendoShowing: (year: string) => `Menampilkan pengumuman tahun akademik ${year}.`,
-    nendoEmpty: (year: string) => `Tidak ada pengumuman untuk tahun akademik ${year}.`,
     kindAria: 'Jenis pengumuman',
     kindAll: 'Semua pengumuman',
     kindImportant: 'Pengumuman penting',

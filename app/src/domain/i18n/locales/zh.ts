@@ -272,7 +272,6 @@ export const zhMessages: typeof jaMessages = {
     pageTop: '返回顶部',
   },
   home: {
-    kogiNews: '课程公告',
     title: '首页',
     lastLogin: (raw: string) => `上次登录 ${raw}`,
     kogiWeek: '本周课程',
@@ -353,10 +352,6 @@ export const zhMessages: typeof jaMessages = {
     keyword: '关键词',
     keywordPlaceholder: '输入筛选条件',
     clear: '清除筛选',
-    nendoAria: '显示学年',
-    nendoButton: (year: string) => `${year} 学年`,
-    nendoShowing: (year: string) => `正在显示 ${year} 学年的公告列表。`,
-    nendoEmpty: (year: string) => `${year} 学年暂无公告。`,
     kindAria: '公告类型',
     kindAll: '全部公告',
     kindImportant: '重要公告',

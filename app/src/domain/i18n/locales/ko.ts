@@ -278,7 +278,6 @@ export const koMessages: typeof jaMessages = {
     pageTop: '맨 위로',
   },
   home: {
-    kogiNews: '수업 공지',
     title: '홈',
     lastLogin: (raw: string) => `마지막 로그인 ${raw}`,
     kogiWeek: '이번 주 수업',
@@ -359,10 +358,6 @@ export const koMessages: typeof jaMessages = {
     keyword: '키워드',
     keywordPlaceholder: '필터 입력',
     clear: '필터 지우기',
-    nendoAria: '표시 학년도',
-    nendoButton: (year: string) => `${year} 학년도`,
-    nendoShowing: (year: string) => `${year} 학년도 공지 목록을 표시하고 있습니다.`,
-    nendoEmpty: (year: string) => `${year} 학년도 공지가 없습니다.`,
     kindAria: '공지 종류',
     kindAll: '모든 공지',
     kindImportant: '중요 공지',

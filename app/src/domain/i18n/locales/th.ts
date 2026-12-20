@@ -277,7 +277,6 @@ export const thMessages: typeof jaMessages = {
     pageTop: 'กลับด้านบน',
   },
   home: {
-    kogiNews: 'ประกาศชั้นเรียน',
     title: 'หน้าแรก',
     lastLogin: (raw: string) => `เข้าสู่ระบบล่าสุด ${raw}`,
     kogiWeek: 'ชั้นเรียนสัปดาห์นี้',
@@ -358,10 +357,6 @@ export const thMessages: typeof jaMessages = {
     keyword: 'คำสำคัญ',
     keywordPlaceholder: 'ใส่ตัวกรอง',
     clear: 'ล้างตัวกรอง',
-    nendoAria: 'แสดงปีการศึกษา',
-    nendoButton: (year: string) => `ปีการศึกษา ${year}`,
-    nendoShowing: (year: string) => `กำลังแสดงประกาศปีการศึกษา ${year}`,
-    nendoEmpty: (year: string) => `ไม่มีประกาศปีการศึกษา ${year}`,
     kindAria: 'ประเภทประกาศ',
     kindAll: 'ประกาศทั้งหมด',
     kindImportant: 'ประกาศสำคัญ',
