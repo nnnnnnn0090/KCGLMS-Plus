@@ -354,7 +354,6 @@ function KogiCalendarPanel(props: CalendarPanelConfig) {
               setBandCollapsed(next);
             }}
             swipeSignal={bandSwipeSignal}
-            todayIso={props.demoTodayIso}
             onAdd={openNew}
             onSelect={openPreview}
           />

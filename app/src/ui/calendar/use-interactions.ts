@@ -105,29 +105,24 @@ function attachCalendarTooltipAndContextMenu(
     revealTooltip(anchor, revision);
   }
 
-  function onMouseOver(e: MouseEvent) {
-    const hit = e.target instanceof Element ? e.target.closest('.p-cal-ev') : null;
-    if (!hit || !overlayRoot.contains(hit)) return;
+  /** 予定の上にいるなら、閉じるのをやめてその予定のツールチップを出す。予定の上なら true */
+  function hoverEventAt(target: EventTarget | null): boolean {
+    const hit = target instanceof Element ? target.closest('.p-cal-ev') : null;
+    if (!hit || !overlayRoot.contains(hit)) return false;
     if (hideTimer) {
       clearTimeout(hideTimer);
       hideTimer = 0;
     }
     if (hit !== activeHoverAnchor || hoverPopEl.hidden) showTooltip(hit);
+    return true;
+  }
+
+  function onMouseOver(e: MouseEvent) {
+    hoverEventAt(e.target);
   }
 
   function onMouseOut(e: MouseEvent) {
-    const rel = e.relatedTarget;
-    if (rel instanceof Node && overlayRoot.contains(rel)) {
-      const next = rel instanceof Element ? rel.closest('.p-cal-ev') : null;
-      if (next) {
-        if (hideTimer) {
-          clearTimeout(hideTimer);
-          hideTimer = 0;
-        }
-        if (next !== activeHoverAnchor || hoverPopEl.hidden) showTooltip(next);
-        return;
-      }
-    }
+    if (hoverEventAt(e.relatedTarget)) return;
     const revision = hoverRevision;
     hideTimer = window.setTimeout(() => {
       hideTimer = 0;
@@ -136,13 +131,7 @@ function attachCalendarTooltipAndContextMenu(
   }
 
   function onPointerMove(e: PointerEvent) {
-    const hit = e.target instanceof Element ? e.target.closest('.p-cal-ev') : null;
-    if (!hit || !overlayRoot.contains(hit)) return;
-    if (hideTimer) {
-      clearTimeout(hideTimer);
-      hideTimer = 0;
-    }
-    if (hit !== activeHoverAnchor || hoverPopEl.hidden) showTooltip(hit);
+    hoverEventAt(e.target);
   }
 
   function onKogiPrimaryClick(e: MouseEvent) {

@@ -14,7 +14,7 @@ describe('CustomScheduleBand', () => {
   beforeEach(() => {
     document.body.replaceChildren();
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-    vi.useFakeTimers();
+    vi.useFakeTimers({ now: new Date('2026-07-20T12:00:00+09:00') });
   });
 
   afterEach(() => {
@@ -37,7 +37,6 @@ describe('CustomScheduleBand', () => {
           collapsed: false,
           onCollapsedChange: () => undefined,
           swipeSignal,
-          todayIso: '2026-07-20',
           onAdd: () => undefined,
           onSelect: () => undefined,
         }),
