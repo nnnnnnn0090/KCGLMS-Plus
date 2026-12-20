@@ -89,8 +89,13 @@ export const storageRepo = {
   getCplanOverlay: () => readSetting('cplanOverlay'),
 
   /** 「みんなの活動」の注意書きに同意したか */
-  getCommunityDisclaimerAccepted: () => readKey(SK.communityDisclaimerAccepted, parseStoredFlag),
-  setCommunityDisclaimerAccepted: (v: boolean) => writeKey(SK.communityDisclaimerAccepted, v),
+  getCommunityDisclaimerAccepted: async () =>
+    (await readKey(SK.communityGateConsentV3, parseStoredFlag)) &&
+    (await readKey(SK.communityDisclaimerAccepted, parseStoredFlag)),
+  setCommunityDisclaimerAccepted: async (v: boolean) => {
+    await writeKey(SK.communityDisclaimerAccepted, v);
+    await writeKey(SK.communityGateConsentV3, v);
+  },
 
   /** 次にホームを開いたとき、課題カレンダーまでスクロールするか（1 回だけ） */
   getPortalScrollToAssignmentOnce: () => readKey(SK.portalScrollToAssignmentOnce, parseStoredFlag),

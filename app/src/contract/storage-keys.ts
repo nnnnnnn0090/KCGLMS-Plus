@@ -86,6 +86,8 @@ export const SK = {
   clientLastKnownVersion: 'portalThemeClientLastKnownVersion',
   /** 「みんなの活動」が学校公式サービスではないことへの初回同意 */
   communityDisclaimerAccepted: 'portalThemeCommunityDisclaimerAccepted',
+  /** 端末ごとのハッシュ送信への同意。旧版の同意や同期結果だけでは送信しない。 */
+  communityGateConsentV3: 'portalThemeCommunityGateConsentV3',
   /**
    * ツールバーのメニューで拡張機能をオフにしたら true（端末ローカルのみ・マイリンク同期対象外）。
    * 各ページは `localStorage` の写しで同期的に判定し、ここが変わったら写しを直して再読み込みする。

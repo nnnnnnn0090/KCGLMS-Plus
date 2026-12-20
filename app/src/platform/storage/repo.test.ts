@@ -31,6 +31,11 @@ describe('storageRepo', () => {
     expect(await storageRepo.getHome2WebMailOverlay()).toBe(false);
   });
 
+  it('requires local consent even when the old flag was synced', async () => {
+    stored[SK.communityDisclaimerAccepted] = true;
+    expect(await storageRepo.getCommunityDisclaimerAccepted()).toBe(false);
+  });
+
   it('writes and clears flags', async () => {
     await storageRepo.setCommunityDisclaimerAccepted(true);
     expect(await storageRepo.getCommunityDisclaimerAccepted()).toBe(true);

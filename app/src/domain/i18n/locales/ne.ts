@@ -242,6 +242,7 @@ export const neMessages: typeof jaMessages = {
       title: 'Campus Community is not an official school service',
       body: 'This community is independently provided by this extension. The school and its staff do not operate, review, endorse, or support it.',
       bullets: [
+        'हरेक पटक प्रवेश गर्दा तोकिएका लिङ्कका नाम र सूचना पठाउने निकायलाई एक पटक मात्र प्रयोग हुने अनियमित सङ्ख्यासँग मिलाएर बनाइएका ह्यास मात्र समुदायको सर्भरमा पठाइन्छन्। मूल नाम र सूचनाको पाठ पठाइँदैन।',
         'Posts and profile information are sent to a separate community server.',
         'Never enter or reuse your school login ID or password.',
         'Use posting and social features at your own discretion and responsibility.',

@@ -242,6 +242,7 @@ export const thMessages: typeof jaMessages = {
       title: 'Campus Community is not an official school service',
       body: 'This community is independently provided by this extension. The school and its staff do not operate, review, endorse, or support it.',
       bullets: [
+        'ทุกครั้งที่เข้าใช้ ระบบจะส่งเฉพาะค่าแฮชของชื่อลิงก์ที่กำหนดและผู้ส่งประกาศที่รวมกับค่าสุ่มแบบใช้ครั้งเดียวไปยังเซิร์ฟเวอร์ชุมชน โดยไม่ส่งชื่อจริงหรือเนื้อหาประกาศ',
         'Posts and profile information are sent to a separate community server.',
         'Never enter or reuse your school login ID or password.',
         'Use posting and social features at your own discretion and responsibility.',

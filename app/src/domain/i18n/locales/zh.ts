@@ -237,6 +237,7 @@ export const zhMessages: typeof jaMessages = {
       title: 'Campus Community is not an official school service',
       body: 'This community is independently provided by this extension. The school and its staff do not operate, review, endorse, or support it.',
       bullets: [
+        '每次进入时，系统会将指定链接名称和通知发送方分别与一次性随机数结合，仅向社区服务器发送哈希值。不会发送原始名称或通知正文。',
         'Posts and profile information are sent to a separate community server.',
         'Never enter or reuse your school login ID or password.',
         'Use posting and social features at your own discretion and responsibility.',

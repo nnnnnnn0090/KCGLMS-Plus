@@ -244,6 +244,7 @@ export const idMessages: typeof jaMessages = {
       title: 'Campus Community is not an official school service',
       body: 'This community is independently provided by this extension. The school and its staff do not operate, review, endorse, or support it.',
       bullets: [
+        'Setiap kali Anda masuk, hanya hash nama tautan resmi dan pengirim pengumuman yang digabungkan dengan angka acak sekali pakai yang dikirim ke server komunitas. Nama asli dan isi pengumuman tidak dikirim.',
         'Posts and profile information are sent to a separate community server.',
         'Never enter or reuse your school login ID or password.',
         'Use posting and social features at your own discretion and responsibility.',

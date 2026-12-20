@@ -243,6 +243,7 @@ export const koMessages: typeof jaMessages = {
       title: 'Campus Community is not an official school service',
       body: 'This community is independently provided by this extension. The school and its staff do not operate, review, endorse, or support it.',
       bullets: [
+        '입장할 때마다 지정 링크 이름과 공지 발신자에 일회용 난수를 조합한 해시값만 커뮤니티 서버로 보냅니다. 원래 이름과 공지 본문은 보내지 않습니다.',
         'Posts and profile information are sent to a separate community server.',
         'Never enter or reuse your school login ID or password.',
         'Use posting and social features at your own discretion and responsibility.',

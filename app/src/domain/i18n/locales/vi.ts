@@ -245,6 +245,7 @@ export const viMessages: typeof jaMessages = {
       title: 'Campus Community is not an official school service',
       body: 'This community is independently provided by this extension. The school and its staff do not operate, review, endorse, or support it.',
       bullets: [
+        'Mỗi lần bạn vào, máy chủ cộng đồng chỉ nhận mã băm của tên liên kết được chỉ định và bên gửi thông báo kết hợp với một số ngẫu nhiên dùng một lần. Tên gốc và nội dung thông báo không được gửi.',
         'Posts and profile information are sent to a separate community server.',
         'Never enter or reuse your school login ID or password.',
         'Use posting and social features at your own discretion and responsibility.',
