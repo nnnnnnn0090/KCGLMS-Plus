@@ -9,11 +9,44 @@ import { PORTAL_CP_AUTHORIZE_READY } from '../../contract/messages';
 
 const CAPTURE_HEADERS = ['X-CPAuthorize', 'X-Requested-With', 'Content-Type', 'Accept'];
 
-/** `X-CPAuthorize` を控えてあるか */
-export function hasPortalCpAuthorizeHeaders(): boolean {
-  const cap = window.__portalCapturedApiHeaders;
+/** ポータルが認証ヘッダーの名前を置くグローバル変数（`var _TokenHeaderName = 'X-CPAuthorize'`） */
+const PAGE_TOKEN_HEADER_GLOBAL = '_TokenHeaderName';
+/** ポータルが API のトークンを置く localStorage のキー */
+const PAGE_ACCESS_TOKEN_KEY = 'accessToken';
+
+function capturedHasAuthorize(cap: Record<string, string> | undefined): boolean {
   if (!cap) return false;
   return Object.keys(cap).some((k) => k.toLowerCase() === 'x-cpauthorize' && cap[k]);
+}
+
+/**
+ * ページが自分で使っている認証ヘッダーを、ページの変数と localStorage から組み立てる。
+ * 2026 年 12 月の更新後、ホーム以外のページはオーバーレイが要る API をページ自身が呼ばないことがあり、
+ * 通信を控えるのを待つと表示が遅れるため。値はこの MAIN ワールドの中だけで使う。
+ */
+function pageDerivedAuthHeaders(): Record<string, string> | null {
+  try {
+    const name = (window as unknown as Record<string, unknown>)[PAGE_TOKEN_HEADER_GLOBAL];
+    const token = window.localStorage.getItem(PAGE_ACCESS_TOKEN_KEY);
+    if (typeof name !== 'string' || !name.trim() || !token) return null;
+    return { [name.trim()]: `Bearer ${token}` };
+  } catch {
+    return null;
+  }
+}
+
+/** API を呼び直すときに付けるヘッダー。控えたものがなければページの値から組み立てる */
+export function portalAuthHeaders(): Record<string, string> {
+  const cap = window.__portalCapturedApiHeaders;
+  if (capturedHasAuthorize(cap)) return { ...cap };
+  return { ...(cap ?? {}), ...(pageDerivedAuthHeaders() ?? {}) };
+}
+
+/** `X-CPAuthorize` を控えてあるか（ページの値から組み立てられるときも含む） */
+export function hasPortalCpAuthorizeHeaders(): boolean {
+  if (capturedHasAuthorize(window.__portalCapturedApiHeaders)) return true;
+  const derived = pageDerivedAuthHeaders();
+  return derived != null && capturedHasAuthorize(derived);
 }
 
 function notifyCpAuthorizeReadyIfPresent(): void {

@@ -37,6 +37,14 @@ type PortalApiRequestMessage = {
   body?: string;
 };
 
+/** オーバーレイ → フック（multipart の API。返信の送信） */
+type PortalApiMultipartRequestMessage = {
+  type: typeof FETCH_HOOK.portalApiMultipartRequest;
+  id: string;
+  url: string;
+  fields: ReadonlyArray<readonly [string, string | File]>;
+};
+
 /** オーバーレイ → フック（logoff） */
 type LogoffTriggerMessage = {
   type: typeof FETCH_HOOK.logoffTrigger;
@@ -99,6 +107,7 @@ export type PageMessage =
   | ReplayRequestMessage
   | PageFetchRequestMessage
   | PortalApiRequestMessage
+  | PortalApiMultipartRequestMessage
   | LogoffTriggerMessage
   | KingLmsCoursesMessage
   | KingLmsAssignmentDueMessage
@@ -112,6 +121,7 @@ const FETCH_TO_HOOK = new Set<string>([
   FETCH_HOOK.replayRequest,
   FETCH_HOOK.pageFetch,
   FETCH_HOOK.portalApiRequest,
+  FETCH_HOOK.portalApiMultipartRequest,
   FETCH_HOOK.logoffTrigger,
 ]);
 const KING_LMS_TYPES = new Set<string>([
@@ -137,6 +147,9 @@ export function isPageMessage(data: unknown): data is PageMessage {
     if (type === FETCH_HOOK.pageFetch) return typeof msg.url === 'string';
     if (type === FETCH_HOOK.portalApiRequest) {
       return typeof msg.id === 'string' && typeof msg.url === 'string';
+    }
+    if (type === FETCH_HOOK.portalApiMultipartRequest) {
+      return typeof msg.id === 'string' && typeof msg.url === 'string' && Array.isArray(msg.fields);
     }
     return true;
   }
