@@ -3,6 +3,7 @@
  * リンク本体はポータル API。並び順・非表示は storage 経由でポータル同期。
  */
 
+import { PORTAL_HOST_TEXT } from '../../contract/dom';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { HOME2_MAIL_DIRECTORY_URL } from '../../contract/origins';
 import { useI18n } from '../i18n';
@@ -176,8 +177,17 @@ export function LinkEditor({ items, userLinks, editing }: LinkEditorProps) {
               href={r.url}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={
+                r.deco
+                  ? (e) => {
+                      // ポータルの指定リンクと同じく、決まった大きさの別ウィンドウで開く
+                      e.preventDefault();
+                      window.open(r.url, '_blank', `${r.deco},noopener,noreferrer`);
+                    }
+                  : undefined
+              }
               id={
-                r.midashi === '学生出欠登録'
+                r.midashi === PORTAL_HOST_TEXT.attendanceLinkTitle
                   ? 'p-shortcut-attendance'
                   : linkKey(r.url) === linkKey(HOME2_MAIL_DIRECTORY_URL)
                     ? 'p-shortcut-webmail'
