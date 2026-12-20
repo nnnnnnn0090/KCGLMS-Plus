@@ -8,8 +8,9 @@ import type { I18nMessages } from '../../domain/i18n/messages';
  * - tour: 初期設定（テーマ・フォント・週の始まり・キャラクター・同期）
  * - spotlight: ホームの案内（周りを暗くして機能を1つずつ紹介）
  * - done: 完了のカード
+ * - confetti: 完了のカードが消えた後の紙吹雪
  */
-export type TourPhase = 'loading' | 'language' | 'tour' | 'spotlight' | 'done' | 'off';
+export type TourPhase = 'loading' | 'language' | 'tour' | 'spotlight' | 'done' | 'confetti' | 'off';
 
 /** 初期設定の手順 1 つ */
 export interface TourStep {

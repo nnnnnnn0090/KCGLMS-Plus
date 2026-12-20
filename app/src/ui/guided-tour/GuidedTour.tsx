@@ -28,6 +28,7 @@ import {
 import { GuidedTourSteps } from './GuidedTourSteps';
 import { isSetupDockStep, scrollThemePreviewToCalendar } from './setup-scroll';
 import { SpotlightTour } from './SpotlightTour';
+import { TourConfetti } from './TourConfetti';
 import type { GuidedTourProps, TourPhase, TourStep } from './types';
 
 function prefersReducedMotion(): boolean {
@@ -145,10 +146,12 @@ export function GuidedTour({ route, settingsReady, guidedTourReplayToken = 0 }: 
       celebrationTimerRef.current = window.setTimeout(() => {
         celebrationTimerRef.current = null;
         overlayRoot.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-        setPhase('off');
+        setPhase('confetti');
       }, FINISH_FADE_MS);
     }, FINISH_WAIT_MS);
   }, [celebrating, overlayRoot]);
+
+  const endConfetti = useCallback(() => setPhase('off'), []);
 
   /** 下のドックを閉じるアニメーションのあとで次へ進む */
   const leaveStep = useCallback(
@@ -238,6 +241,8 @@ export function GuidedTour({ route, settingsReady, guidedTourReplayToken = 0 }: 
       />
     );
   }
+
+  if (phase === 'confetti') return <TourConfetti onFinish={endConfetti} />;
 
   if ((phase !== 'tour' && phase !== 'done') || !currentStep) return null;
 

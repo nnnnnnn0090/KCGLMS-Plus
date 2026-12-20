@@ -95,6 +95,14 @@
   pointer-events: none;
   animation: p-tour-dim-out 0.36s ease-out forwards;
 }
+#portal-overlay .p-tour-confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 85;
+  pointer-events: none;
+}
 #portal-overlay .p-tour-dim-full {
   position: absolute;
   inset: 0;
