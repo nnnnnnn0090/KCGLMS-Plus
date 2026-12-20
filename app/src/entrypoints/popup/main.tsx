@@ -16,9 +16,10 @@ import {
   EXTENSION_PROMO_ORIGIN,
   KING_LMS_ORIGIN,
   PORTAL_COMMUNITY_DISCORD_INVITE_URL,
-  PORTAL_ORIGIN,
 } from '../../contract/origins';
+import { PORTAL_HOME_URL } from '../../contract/api-paths';
 import { storageClient } from '../../platform/storage/client';
+import { PORTAL_DEV_BUILD } from '../../contract/distribution-build';
 import { themeChoiceFromStorage } from '../../domain/settings/settings';
 import { resolveThemeTokens } from '../../domain/themes/custom-themes';
 import type { ThemeTokens } from '../../domain/themes/theme-tokens';
@@ -34,7 +35,6 @@ import { checkExtensionUpdateAvailable } from '../../services/extension/latest-v
 import { buildKingLmsSamlLoginUrl } from '../../domain/king-lms/navigation-urls';
 import './style.css';
 
-const PORTAL_HOME_URL = `${PORTAL_ORIGIN}/portal/`;
 /** ログインしていなくても学校のサインインを経てコース一覧に着く */
 const KING_LMS_HOME_URL = buildKingLmsSamlLoginUrl(`${KING_LMS_ORIGIN}/ultra/course`);
 const AUTHOR_NAME = EXTENSION_AUTHOR_PROFILE_URL.split('/').pop() ?? '';
@@ -107,6 +107,58 @@ function XLogo() {
         d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
       />
     </svg>
+  );
+}
+
+/** 開発用の切り替え 1 つ。各ページはこの値の変化を受けて、写しを直して読み込み直す */
+function DevSwitch({
+  storageKey,
+  label,
+  hint,
+}: {
+  storageKey: string;
+  label: string;
+  hint: string;
+}) {
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => {
+    void storageClient.get(storageKey).then((data) => setOn(data[storageKey] === true));
+  }, [storageKey]);
+  const toggle = () => {
+    if (on === null) return;
+    setOn(!on);
+    void storageClient.set({ [storageKey]: !on });
+  };
+  return (
+    <label className={`p-settings-switch-row${on === null ? ' is-disabled' : ''}`}>
+      <span>
+        <span className="pp-switch-label">{label}</span>
+        <span className="p-settings-hint">{hint}</span>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={on === true}
+        disabled={on === null}
+        onChange={toggle}
+      />
+      <span className="p-settings-switch-track" aria-hidden="true" />
+    </label>
+  );
+}
+
+/** 開発用ビルドだけに出す切り替え（マスタースイッチに従わない・デモデータを使う） */
+function DeveloperSection({ t }: { t: ReturnType<typeof popupMessagesForLanguage> }) {
+  return (
+    <section className="p-settings-section">
+      <div className="p-settings-section-title">{t.sectionDeveloper}</div>
+      <DevSwitch
+        storageKey={SK.devIgnoreMasterSwitch}
+        label={t.ignoreMasterSwitch}
+        hint={t.ignoreMasterSwitchHint}
+      />
+      <DevSwitch storageKey={SK.devPortalDemoData} label={t.demoData} hint={t.demoDataHint} />
+    </section>
   );
 }
 
@@ -201,6 +253,8 @@ function Popup() {
             </p>
           ) : null}
         </section>
+
+        {PORTAL_DEV_BUILD ? <DeveloperSection t={t} /> : null}
 
         <section className="p-settings-section">
           <div className="p-settings-section-title">{t.sectionOpen}</div>
