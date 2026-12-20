@@ -104,7 +104,7 @@ export function syncPortalThemeTokens(t: ThemeTokens): void {
   ensurePortalBackdrop();
 }
 
-/** キャリアプランの画面の背景を当てる（テーマによらず固定色） */
+/** キャンパスプランの画面の背景を当てる（テーマによらず固定色） */
 export function syncCplanSurfaceRuntime(): void {
   upsertRuntimeCss(CPLAN_RUNTIME_STYLE_KEY, cplanSurfaceCss());
   markPortalSurface();

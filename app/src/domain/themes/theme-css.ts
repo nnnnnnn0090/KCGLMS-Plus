@@ -11,7 +11,7 @@ import type { ThemeTokens } from './theme-tokens';
 /** 起動カバー・固定背景の重なり順（ホストページより上、拡張の画面より下） */
 const PORTAL_BACKDROP_Z = ZINDEX.portalBackdrop;
 
-/** キャリアプランの画面の背景色（テーマによらず固定） */
+/** キャンパスプランの画面の背景色（テーマによらず固定） */
 const CPLAN_SURFACE_BG = '#111111';
 
 /** アバターの縁取りの色。背景が明るければ黒、暗ければ白 */
@@ -52,7 +52,7 @@ export function portalHeadThemeCss(t: ThemeTokens): string {
   );
 }
 
-/** キャリアプランの画面用の背景 CSS（ホストページ・オーバーレイ・起動カバー） */
+/** キャンパスプランの画面用の背景 CSS（ホストページ・オーバーレイ・起動カバー） */
 export function cplanSurfaceCss(): string {
   return (
     `html.${PORTAL_SURFACE_CLASS},body.${PORTAL_SURFACE_CLASS}{background-color:${CPLAN_SURFACE_BG};overflow:hidden}` +

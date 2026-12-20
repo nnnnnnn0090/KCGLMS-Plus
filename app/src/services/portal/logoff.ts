@@ -3,14 +3,14 @@
  * `javascript:` や PostBack のリンクは、MAIN ワールドで押す。
  */
 
-import { PORTAL_DOM } from '../../contract/dom';
+import { PORTAL_DOM, PORTAL_HOST_DOM } from '../../contract/dom';
 import { postLogoffTrigger } from '../../platform/messaging/page-bus';
 
 /** 拡張オーバーレイ外の `li.logoff` 内アンカー */
 export function findHostLogoffAnchor(
   overlayRootId = PORTAL_DOM.overlayRoot,
 ): HTMLAnchorElement | null {
-  for (const li of document.querySelectorAll('li.logoff')) {
+  for (const li of document.querySelectorAll(PORTAL_HOST_DOM.logoffItem)) {
     if (!(li instanceof HTMLElement)) continue;
     if (li.closest(`#${overlayRootId}`)) continue;
     const a = li.querySelector('a');
