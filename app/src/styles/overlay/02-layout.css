@@ -42,6 +42,7 @@
 #portal-overlay .p-header.is-nav-stacked .p-header-inner {
   flex-wrap: wrap;
   row-gap: 0.45rem;
+  padding-bottom: 0;
 }
 #portal-overlay .p-header.is-nav-stacked .p-site-nav {
   order: 1;
@@ -49,7 +50,7 @@
   flex-wrap: wrap;
   row-gap: 0.2rem;
   column-gap: 0.15rem;
-  padding-top: 0.45rem;
+  padding-block: 0.45rem;
   border-top: 1px solid var(--p-border);
 }
 #portal-overlay .p-header.is-nav-stacked .p-nav-btn {
@@ -117,7 +118,7 @@
   left: 0;
   padding: 0.5rem;
   border-radius: 12px;
-  background: var(--p-bg2);
+  background: var(--p-bg);
   border: 1px solid var(--p-border);
   box-shadow: 0 16px 48px var(--p-shadow-strong);
   z-index: 60;
@@ -125,7 +126,6 @@
   flex-direction: column;
   gap: 0.15rem;
   min-width: 12rem;
-  backdrop-filter: blur(8px);
 }
 /* 画面の右からはみ出すときは右端にそろえる（HeaderNav が付ける） */
 #portal-overlay .p-nav-dd.is-align-end .p-nav-dd-panel {
@@ -136,7 +136,7 @@
   display: block;
   padding: 0.55rem 0.7rem;
   border-radius: 8px;
-  color: var(--p-text-muted);
+  color: var(--p-text);
   font-size: 0.8rem;
   font-weight: 500;
   text-decoration: none;
