@@ -1,153 +1,33 @@
 /**
- * お知らせの詳細ページ。本文、掲載の情報、添付ファイルを出す。
- * 添付ファイルは元のページ（Knockout）の仕組みでしか開けないので、
- * 元のページにある同じ名前のリンクを代わりに押す。
+ * お知らせの詳細ページ（2026 年 12 月のポータル更新後の形）。
+ *
+ * - 本文: エディタで書かれた本文（`naiyoHtml`）があれば無害化して出し、なければテキストの本文
+ * - 掲載情報: 掲載日時と掲載期限、配信元、カテゴリ、配信部署、期限
+ * - 添付ファイル: ポータルの API で直接取る（取れなければ元のページのリンクを押す）
+ * - スターの付け外し
+ * - 返信: 一覧、未読の線、既読・未読に戻す・削除、添付ファイルつきの返信
  */
 
-import { useState, useCallback, useEffect, useRef, type ReactNode } from 'react';
-import { urls } from '../../services/portal/api';
-import { pageFetch } from '../../services/portal/page-fetch';
+import { useCallback, useEffect, useState } from 'react';
+import { PORTAL_PAGE_PATHS } from '../../contract/api-paths';
+import {
+  downloadNewsAttachment,
+  downloadNewsReplyAttachment,
+  fetchNewsDetail,
+  setNewsFavourite,
+} from '../../services/portal/news';
 import type { PortalCapturedMessage } from '../../domain/portal/types';
 import { usePortalMessage } from '../hooks/usePortalMessage';
-import {
-  type NewsDetailPayload,
-  reduceNewsDetailPortalMessage,
-} from '../../domain/portal/messages-pages';
-import { formatMessageBody } from '../../lib/dom';
+import { reduceNewsDetailPortalMessage } from '../../domain/portal/messages-pages';
+import type { NewsAttachment, NewsDetail } from '../../domain/portal/news';
 import { PageShell } from '../layout/PageShell';
 import { useI18n } from '../i18n';
-import { type I18nMessages } from '../../domain/i18n/messages';
-
-// ─── 型 ───────────────────────────────────────────────────────────────────
-
-type NewsDetail = NewsDetailPayload;
+import { AttachmentButtons, findPortalAttachmentLink } from '../news/NewsAttachments';
+import { DetailBodyPanel, DetailHead, DetailMetaBody, DetailNotices } from '../news/NewsDetailMeta';
+import { ReplySection } from '../news/NewsReplySection';
 
 interface DetailPageProps {
   newsDetailId: string;
-}
-
-// ─── 添付ファイル ──────────────────────────────────────────────────────────
-
-/** ポータル元 DOM の添付ファイルリンクをファイル名で検索する（Knockout バインドが本体） */
-function findPortalAttachmentLink(filename: string): HTMLAnchorElement | null {
-  const want = String(filename).replace(/\s+/g, ' ').trim();
-  if (!want) return null;
-  return (
-    [
-      ...document.querySelectorAll<HTMLAnchorElement>(
-        '.attachments ul.fileList a, ul.fileList li a',
-      ),
-    ]
-      .filter((el) => !el.closest('#portal-overlay'))
-      .find((a) => {
-        const span = a.querySelector('[data-bind*="filename"]');
-        const label = String((span && span.textContent) || a.textContent || '')
-          .replace(/\s+/g, ' ')
-          .trim();
-        return label === want;
-      }) ?? null
-  );
-}
-
-function AttachmentList({ files }: { files: unknown[] }) {
-  const { t } = useI18n();
-  const listRef = useRef<HTMLUListElement>(null);
-
-  // 委譲クリックで元 DOM のリンクを呼び出す
-  useEffect(() => {
-    const el = listRef.current;
-    if (!el) return;
-    function onClick(e: MouseEvent) {
-      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a.p-news-detail-file-proxy');
-      if (!a || !el!.contains(a)) return;
-      e.preventDefault();
-      const name = (a.dataset.filename ?? a.textContent ?? '').replace(/\s+/g, ' ').trim();
-      findPortalAttachmentLink(name)?.click();
-    }
-    el.addEventListener('click', onClick);
-    return () => el.removeEventListener('click', onClick);
-  }, []);
-
-  const items = files.flatMap((f, i) => {
-    let name: string;
-    if (typeof f === 'string') {
-      name = String(f).trim();
-    } else if (f && typeof f === 'object') {
-      const fo = f as Record<string, unknown>;
-      name = String(fo.filename ?? fo.fileName ?? fo.name ?? t.common.file).trim();
-    } else {
-      name = t.common.file;
-    }
-    if (!name) return [];
-    return [
-      <li key={i}>
-        <a href="#" className="p-news-detail-file-proxy" data-filename={name}>
-          {name}
-        </a>
-      </li>,
-    ];
-  });
-
-  if (items.length === 0) return null;
-  return (
-    <ul className="p-news-detail-file-list" ref={listRef}>
-      {items}
-    </ul>
-  );
-}
-
-// ─── 掲載情報 ──────────────────────────────────────────────────────────────
-
-interface MetaRow {
-  key: string;
-  val: ReactNode;
-}
-
-/** 掲載日・送信者・分類のうち、値のあるものだけを返す */
-function detailMetaRows(detail: NewsDetail, t: I18nMessages): MetaRow[] {
-  const isUrgent = String(detail.importanceCd) === '02';
-  return [
-    {
-      key: t.detailPage.postedAt,
-      val: (
-        <span className="p-news-detail-date-line">
-          <span>{String(detail.newsDate ?? '').trim()}</span>
-          {isUrgent && (
-            <span className="p-news-urgent-badge" aria-hidden="true">
-              {t.newsList.urgent}
-            </span>
-          )}
-        </span>
-      ),
-    },
-    { key: t.detailPage.sender, val: String(detail.sender ?? '').trim() },
-    { key: t.detailPage.category, val: String(detail.category ?? '').trim() },
-  ].filter((r) => r.val);
-}
-
-function DetailMetaBody({ detail, t }: { detail: NewsDetail | null; t: I18nMessages }) {
-  if (!detail) return <p className="p-empty">{t.common.loading}</p>;
-  const metaRows = detailMetaRows(detail, t);
-  if (metaRows.length === 0) return <p className="p-empty">{t.common.noInfo}</p>;
-  return (
-    <div className="p-news-detail-meta-grid">
-      {metaRows.map((r) => (
-        <div key={r.key} className="p-news-detail-meta-row">
-          <span className="p-news-detail-meta-k">{r.key}</span>
-          <span className="p-news-detail-meta-v">{r.val}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function detailTitle(detail: NewsDetail | null, t: I18nMessages): string {
-  if (!detail) return t.common.loading;
-  return String(detail.title ?? '').trim() || t.detailPage.fallbackTitle;
-}
-
-function detailFiles(detail: NewsDetail | null): unknown[] {
-  return detail && Array.isArray(detail.attachmentFiles) ? detail.attachmentFiles : [];
 }
 
 // ─── コンポーネント ────────────────────────────────────────────────────────
@@ -156,75 +36,131 @@ function detailFiles(detail: NewsDetail | null): unknown[] {
 export function DetailPage({ newsDetailId }: DetailPageProps) {
   const { t } = useI18n();
   const [detail, setDetail] = useState<NewsDetail | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [starBusy, setStarBusy] = useState(false);
 
-  // 詳細データをフェッチ
-  useEffect(() => {
-    pageFetch(urls.deliveredDetail(newsDetailId));
+  const reload = useCallback(() => {
+    void fetchNewsDetail(newsDetailId).then((d) => {
+      if (d && d.id === newsDetailId) {
+        setDetail(d);
+        setLoadFailed(false);
+      } else {
+        setDetail((prev) => {
+          if (!prev) setLoadFailed(true);
+          return prev;
+        });
+      }
+    });
   }, [newsDetailId]);
 
+  useEffect(() => {
+    setDetail(null);
+    setLoadFailed(false);
+    reload();
+  }, [reload]);
+
+  // ポータル自身が取った詳細も受け取る（代理ログインの情報つきで取るため）
   const handleMessage = useCallback(
     (msg: PortalCapturedMessage) => {
       setDetail((prev) => reduceNewsDetailPortalMessage(prev, msg, newsDetailId));
     },
     [newsDetailId],
   );
-
   usePortalMessage(handleMessage);
 
-  const title = detailTitle(detail, t);
-  const bodyHtml = detail ? formatMessageBody(String(detail.naiyo ?? '')) : '';
-  const files = detailFiles(detail);
+  const downloadAttachment = useCallback(
+    async (file: NewsAttachment) => {
+      const ok =
+        file.fileId !== '' &&
+        (await downloadNewsAttachment(newsDetailId, file.fileId, file.filename));
+      if (ok) return true;
+      const hostLink = findPortalAttachmentLink(file.filename);
+      if (hostLink) {
+        hostLink.click();
+        return true;
+      }
+      setNotice(t.detailPage.downloadFailed);
+      return false;
+    },
+    [newsDetailId, t],
+  );
+
+  const downloadReplyAttachment = useCallback(
+    async (file: NewsAttachment) => {
+      const ok =
+        file.fileId !== '' && (await downloadNewsReplyAttachment(newsDetailId, file.fileId));
+      if (!ok) setNotice(t.detailPage.downloadFailed);
+      return ok;
+    },
+    [newsDetailId, t],
+  );
+
+  async function toggleStar() {
+    if (!detail || starBusy) return;
+    const next = !detail.favourite;
+    setStarBusy(true);
+    setDetail({ ...detail, favourite: next });
+    const res = await setNewsFavourite(detail.id, next);
+    setStarBusy(false);
+    if (!res.ok) {
+      setDetail((prev) => (prev ? { ...prev, favourite: !next } : prev));
+      setNotice(res.message || t.newsPage.starFailed);
+    }
+  }
 
   return (
     <PageShell
       variant="news"
       head={
-        <div className="p-main-head">
-          <div className="p-news-detail-head-block">
-            <a className="p-news-detail-back" href="/portal/News">
-              {t.detailPage.backToList}
-            </a>
-            <h1 className="p-news-detail-title">{title}</h1>
-          </div>
-        </div>
+        <DetailHead
+          detail={detail}
+          loadFailed={loadFailed}
+          starBusy={starBusy}
+          onToggleStar={() => void toggleStar()}
+        />
       }
     >
       <div className="p-stack">
+        <DetailNotices detail={detail} loadFailed={loadFailed} notice={notice} />
+
         {/* 掲載情報 */}
         <section className="p-panel">
           <span className="p-panel-head">{t.detailPage.postedInfo}</span>
           <div className="p-panel-body">
-            <DetailMetaBody detail={detail} t={t} />
+            <DetailMetaBody detail={detail} />
           </div>
         </section>
 
         {/* 本文 */}
-        <section className="p-panel p-panel-kino">
-          <span className="p-panel-head">{t.detailPage.body}</span>
-          <div id="p-news-detail-body" className="p-panel-body p-kino-message">
-            {detail ? (
-              <div dangerouslySetInnerHTML={{ __html: bodyHtml }} />
-            ) : (
-              <p className="p-empty">{t.common.loading}</p>
-            )}
-          </div>
-        </section>
+        {!detail?.deleted ? <DetailBodyPanel detail={detail} loadFailed={loadFailed} /> : null}
 
         {/* 添付ファイル */}
-        {files.length > 0 && (
+        {detail && detail.attachments.length > 0 && !detail.deleted ? (
           <section className="p-panel" id="p-news-detail-attachments">
             <span className="p-panel-head">{t.detailPage.attachments}</span>
             <div className="p-panel-body">
-              <AttachmentList files={files} />
+              <AttachmentButtons files={detail.attachments} onDownload={downloadAttachment} />
             </div>
           </section>
-        )}
+        ) : null}
+
+        {/* 返信 */}
+        {detail && detail.replyable && !detail.deleted ? (
+          <ReplySection
+            key={detail.id}
+            detail={detail}
+            onChanged={reload}
+            onDownload={downloadReplyAttachment}
+            setNotice={setNotice}
+          />
+        ) : null}
 
         <div className="p-news-detail-foot">
-          <a className="p-nav-btn" href="/portal/">
+          <a className="p-nav-btn" href={PORTAL_PAGE_PATHS.home}>
             {t.common.home}
           </a>
-          <a className="p-nav-btn" href="/portal/News">
+          <a className="p-nav-btn" href={PORTAL_PAGE_PATHS.newsList}>
             {t.detailPage.backToList}
           </a>
         </div>
