@@ -5,8 +5,8 @@
  * 合わせると、どちらに合わせるかを改めて聞かずにポータル側を反映する。
  */
 
-import { useEffect, useState, type ReactNode, type RefObject } from 'react';
-import type { I18nMessages } from '../../domain/i18n/messages';
+import { useEffect, useState } from 'react';
+import type { TourStepCardProps } from './types';
 import {
   alignWithPortalSyncData,
   getPortalMyLinksSyncEnabled,
@@ -16,15 +16,8 @@ import {
 
 type SyncPhase = 'idle' | 'working' | 'done' | 'later' | 'choose';
 
-interface TourSyncStepProps {
-  stepId: string;
+interface TourSyncStepProps extends TourStepCardProps {
   existing?: boolean;
-  t: I18nMessages;
-  cardRef: RefObject<HTMLDivElement | null>;
-  dockExiting: boolean;
-  previewGuard: ReactNode;
-  progress: ReactNode;
-  actions: ReactNode;
 }
 
 /** 初期設定の同期の手順（マイリンクで設定を同期するか、ほかの端末の設定に合わせるか） */

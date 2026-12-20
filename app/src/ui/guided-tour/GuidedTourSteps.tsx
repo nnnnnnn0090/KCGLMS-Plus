@@ -183,10 +183,7 @@ export function GuidedTourSteps({
 
             <div className="p-tour-theme-footer">
               <p>
-                {t.guidedTour.themeHint}{' '}
-                {language === 'ja'
-                  ? '設定では、独自テーマも作成できます。'
-                  : 'You can also create a custom theme later in Settings.'}
+                {t.guidedTour.themeHint} {t.guidedTour.customThemeHint}
               </p>
               {renderActions()}
             </div>

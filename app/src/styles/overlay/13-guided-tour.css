@@ -156,13 +156,6 @@
   line-height: 1;
   letter-spacing: 0.08em;
 }
-#portal-overlay .p-tour-card-topline {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 0.9rem;
-}
 
 /* 進捗 */
 #portal-overlay .p-tour-progress {
