@@ -23,6 +23,12 @@ export function pickUnderscore(obj: Record<string, unknown> | null, key: string)
   return pick(obj, [key, `_${key}`]);
 }
 
+/** 届いたものが機能メッセージ（画面上部のお知らせ）なら、その中身を返す */
+export function kinoFromPortalMessage(msg: PortalCapturedMessage): KinoMessagePayload | null {
+  if (msg.type !== MSG.kinoMessage || msg.data === undefined) return null;
+  return isKinoMessagePayload(msg.data) ? msg.data : null;
+}
+
 /** お知らせ一覧の画面の内容 */
 export interface NewsListPortalState {
   kinoData: KinoMessagePayload | null;
