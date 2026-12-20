@@ -135,6 +135,35 @@
   scrollbar-width: thin;
   scrollbar-color: var(--p-scroll-thumb) var(--p-scroll-track);
 }
+#portal-overlay
+  :where(
+    .p-header,
+    .p-main-head,
+    .p-panel-head,
+    .p-cal-toolbar,
+    .p-site-footer,
+    .p-nav-btn,
+    .p-shortcut,
+    .p-link-edit-item,
+    button,
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="toolbar"]
+  ) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+#portal-overlay
+  :where(
+    .p-news-detail-title,
+    input,
+    textarea,
+    [contenteditable]:not([contenteditable="false"])
+  ) {
+  -webkit-user-select: text;
+  user-select: text;
+}
 #portal-overlay > .p-overlay-scroller::-webkit-scrollbar {
   width: 12px;
   height: 12px;
@@ -322,6 +351,7 @@
 #portal-overlay .p-header.is-nav-stacked .p-header-inner {
   flex-wrap: wrap;
   row-gap: 0.45rem;
+  padding-bottom: 0;
 }
 #portal-overlay .p-header.is-nav-stacked .p-site-nav {
   -moz-column-gap: 0.15rem;
@@ -330,7 +360,7 @@
   flex: 100%;
   order: 1;
   gap: 0.2rem 0.15rem;
-  padding-top: 0.45rem;
+  padding-block: 0.45rem;
 }
 #portal-overlay .p-header.is-nav-stacked .p-nav-btn {
   padding: 0.35rem 0.6rem;
@@ -391,12 +421,10 @@
   animation: p-scale-in var(--p-pop-dur) var(--p-enter-ease) both;
 }
 #portal-overlay .p-nav-dd-panel {
-  background: var(--p-bg2);
+  background: var(--p-bg);
   border: 1px solid var(--p-border);
   box-shadow: 0 16px 48px var(--p-shadow-strong);
   z-index: 60;
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
   border-radius: 12px;
   flex-direction: column;
   gap: 0.15rem;
@@ -412,7 +440,7 @@
   right: 0;
 }
 #portal-overlay .p-nav-dd-panel a {
-  color: var(--p-text-muted);
+  color: var(--p-text);
   border-radius: 8px;
   padding: 0.55rem 0.7rem;
   font-size: 0.8rem;
@@ -6007,6 +6035,14 @@
 #portal-overlay .p-tour-root.is-finishing {
   pointer-events: none;
   animation: 0.36s ease-out forwards p-tour-dim-out;
+}
+#portal-overlay .p-tour-confetti {
+  z-index: 85;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  position: fixed;
+  inset: 0;
 }
 #portal-overlay .p-tour-dim-full {
   z-index: 0;
