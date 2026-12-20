@@ -247,6 +247,7 @@ npm run zip:firefox    # Firefox配布ZIP
 
 ```bash
 npm run lint
+npm run conventions
 npx tsc --noEmit
 npx depcruise src --config .dependency-cruiser.cjs
 npm run type-coverage
@@ -325,7 +326,7 @@ contract → platform / domain → services → ui → entrypoints
 
 学生ポータルとKing LMSでは、ページ本体と同じ実行環境に置いた最小限のフックが対象APIの応答を受け取り、`postMessage` で隔離されたコンテンツスクリプトへ渡します。サービス層がその情報を検証・保存し、UI層がReactオーバーレイとして描画します。
 
-レイヤ違反はdependency-cruiser、型の抜けはtype-coverage、外部に見える契約変更はgoldenテストで検出します。
+レイヤ違反はdependency-cruiser、型の抜けはtype-coverage、外部に見える契約変更はgoldenテストで検出します。使われていないコード・翻訳を通さない文言・テーマ変数を使わない色などの決まりごとは `npm run conventions`（`app/scripts/check-conventions.mjs`）で検出します。
 
 </details>
 

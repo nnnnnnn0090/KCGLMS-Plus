@@ -47,6 +47,36 @@ export default tseslint.config(
     rules: { 'max-lines': 'off', complexity: 'off' },
   },
   {
+    // 外とつながる値（ポータルのパス・オーバーレイの id・学校のサイトの URL）は contract に 1 か所だけ書く
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/contract/**', 'src/**/*.test.{ts,tsx}', 'src/domain/extension/portal-demo/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'Literal[value=/^\\/portal(\\/|$)/], TemplateElement[value.raw=/^\\/portal(\\/|$)/]',
+          message: 'ポータルのパスは contract/api-paths の PORTAL_PAGE_PATHS などを使う',
+        },
+        {
+          selector:
+            'Literal[value=/#portal-overlay/], TemplateElement[value.raw=/#portal-overlay/]',
+          message: 'オーバーレイの id は contract/dom の PORTAL_DOM.overlayRoot を使う',
+        },
+        {
+          selector: 'Literal[value=/kcg\\.ac\\.jp/], TemplateElement[value.raw=/kcg\\.ac\\.jp/]',
+          message: '学校のサイトの URL は contract/origins の定数から作る',
+        },
+      ],
+    },
+  },
+  {
+    // コンソールへは lib/debug（開発用）か lib/report-failure（失敗の記録）を通して出す
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/lib/debug.ts', 'src/lib/report-failure.ts', 'src/**/*.test.{ts,tsx}'],
+    rules: { 'no-console': 'error' },
+  },
+  {
     // ui はブラウザ API を直接使わない。必要なものは services から受け取る
     files: ['src/ui/**/*.{ts,tsx}'],
     ignores: ['src/ui/**/*.test.{ts,tsx}'],

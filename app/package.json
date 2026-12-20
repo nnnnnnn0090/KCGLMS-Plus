@@ -15,6 +15,7 @@
     "postinstall": "wxt prepare",
     "sync:boundary": "node scripts/sync-community-boundary.mjs",
     "lint": "eslint . --max-warnings 0",
+    "conventions": "node scripts/check-conventions.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"e2e/**/*.ts\" \"scripts/**/*.{mjs,ts}\" \"*.{ts,mjs,cjs}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"e2e/**/*.ts\" \"scripts/**/*.{mjs,ts}\" \"*.{ts,mjs,cjs}\"",
     "type-coverage": "type-coverage --at-least 99.3 --strict",
