@@ -127,7 +127,7 @@ export function useSettingsPopoverLayout(
     const raf = window.requestAnimationFrame(clamp);
     window.addEventListener('resize', clamp);
     window.addEventListener('scroll', clamp, true);
-    const headerActions = document.querySelector('#portal-overlay .p-header-actions');
+    const headerActions = document.querySelector(`#${PORTAL_DOM.overlayRoot} .p-header-actions`);
     const roHeader = new ResizeObserver(clamp);
     if (headerActions instanceof HTMLElement) roHeader.observe(headerActions);
     const roDialog = new ResizeObserver(clamp);
@@ -144,7 +144,7 @@ export function useSettingsPopoverLayout(
 }
 
 /** パネルの外側として扱わない要素（設定ボタン自体はヘッダー側でトグル処理する） */
-const INSIDE_IDS = ['p-changelog-modal-root', 'p-licenses-modal-root', 'p-open-settings'];
+const INSIDE_IDS = ['p-settings-modal-root', 'p-licenses-modal-root', 'p-open-settings'];
 
 function isInsideSettingsUi(target: Node, pop: HTMLElement | null): boolean {
   if (pop?.contains(target)) return true;
