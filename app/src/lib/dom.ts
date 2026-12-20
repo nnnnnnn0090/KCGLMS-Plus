@@ -36,6 +36,53 @@ export function sanitizeHostHtml(raw: string): string {
   return doc.body.innerHTML;
 }
 
+/** リッチテキスト（Quill などのエディタが作る HTML）で通すタグ */
+const RICH_TEXT_TAGS = [
+  ...HOST_HTML_TAGS,
+  'blockquote',
+  'code',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'hr',
+  'pre',
+  's',
+  'sub',
+  'sup',
+  'u',
+] as const;
+
+/** エディタの見た目のクラス（`ql-align-center` など）だけを残す */
+const RICH_TEXT_CLASS_RE = /^ql-(?:align|indent|size|font|direction)-[a-z0-9-]+$/;
+
+/**
+ * エディタで書かれた本文（ホストページ由来の HTML）を表示用に無害化する。
+ * 色などの `style` はテーマと合わないので外し、配置や字下げのクラスだけ残す。
+ */
+export function sanitizeRichTextHtml(raw: string): string {
+  const sanitized = DOMPurify.sanitize(String(raw ?? ''), {
+    ALLOWED_TAGS: [...RICH_TEXT_TAGS],
+    ALLOWED_ATTR: [...HOST_HTML_ATTR],
+  });
+  const doc = new DOMParser().parseFromString(sanitized, 'text/html');
+  for (const el of doc.body.querySelectorAll('[class]')) {
+    const kept = [...el.classList].filter((c) => RICH_TEXT_CLASS_RE.test(c));
+    if (kept.length > 0) el.setAttribute('class', kept.join(' '));
+    else el.removeAttribute('class');
+  }
+  for (const anchor of doc.body.querySelectorAll('a[href]')) {
+    anchor.setAttribute('target', '_blank');
+    anchor.setAttribute('rel', 'noopener noreferrer');
+  }
+  return doc.body.innerHTML;
+}
+
+/** 文字列が HTML のタグを含むか（プレーンテキストとして扱ってよいかの判定） */
+export function looksLikeHtml(raw: string): boolean {
+  return /<(?:[a-z][a-z0-9]*)(?:\s[^>]*)?\/?>/i.test(String(raw ?? ''));
+}
+
 // ─── HTML エスケープ ───────────────────────────────────────────────────────
 
 /** テキストノード挿入用エスケープ */
