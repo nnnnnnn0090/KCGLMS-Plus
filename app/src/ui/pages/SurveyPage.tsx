@@ -4,6 +4,8 @@
  */
 
 import { useState, useCallback, useEffect } from 'react';
+import { PORTAL_PAGE_PATHS } from '../../contract/api-paths';
+import { PORTAL_HOST_TEXT } from '../../contract/dom';
 import { urls } from '../../services/portal/api';
 import { pageFetch } from '../../services/portal/page-fetch';
 import { currentNendo } from '../../domain/calendar/dates';
@@ -61,13 +63,13 @@ function parseSurveyRow(row: Row) {
   };
 }
 
-/** 現行ポータル: /Questionnaire/Detail/{nendo}/{questionnaireCd}/{kogiCd}/{periodCd}/{periodNo} */
+/** 回答画面の URL（アンケートの回答画面のパスの後ろに /{nendo}/{questionnaireCd}/{kogiCd}/{periodCd}/{periodNo}） */
 function buildDetailHrefParsed(s: ReturnType<typeof parseSurveyRow>): string {
   const { nendo, questionnaireCd, kogiCd, periodCd, periodNo } = s;
   if (nendo && questionnaireCd && kogiCd && periodCd && periodNo) {
     try {
       return new URL(
-        `/portal/Questionnaire/Detail/${encodeURIComponent(nendo)}/${encodeURIComponent(questionnaireCd)}/${encodeURIComponent(kogiCd)}/${encodeURIComponent(periodCd)}/${encodeURIComponent(periodNo)}`,
+        `${PORTAL_PAGE_PATHS.questionnaireDetail}/${encodeURIComponent(nendo)}/${encodeURIComponent(questionnaireCd)}/${encodeURIComponent(kogiCd)}/${encodeURIComponent(periodCd)}/${encodeURIComponent(periodNo)}`,
         location.origin,
       ).href;
     } catch {
@@ -101,7 +103,7 @@ function applyFilters(raw: Row[], onlyUnanswered: boolean, kogiKw: string, kyoin
   if (onlyUnanswered) {
     list = list.filter((row) => {
       const ex = pickRaw(row, ['existsAnswer']);
-      return ex.length > 0 && ex.includes('未回答');
+      return ex.length > 0 && ex.includes(PORTAL_HOST_TEXT.surveyUnanswered);
     });
   }
   const fk = kogiKw.trim();
